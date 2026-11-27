@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#087b55">
+<title>Madeena Quran Learning | Orang Tua</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#087b55;--deep:#064832;--mint:#e8f7f0;--gold:#efc76e;--bg:#f3f6f4;--ink:#172b25;--muted:#718079;--line:#e3ebe6;--white:#fff;--shadow:0 12px 32px #123c2b0c;--red:#b9433c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+#loginView{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 5%,#2baa7c 0,#087b55 42%,#064832 100%)}.login-card{width:min(430px,100%);background:#fff;border-radius:27px;padding:29px;box-shadow:0 24px 70px #002c1d4d}.brand{font-weight:950;font-size:22px;letter-spacing:.5px;color:var(--deep)}.brand span{color:#d6a43c}.login-card h1{font-size:24px;margin:28px 0 7px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:800;color:#40564c}.field input{width:100%;padding:14px;border:1px solid #dbe5df;border-radius:13px;outline:0}.field input:focus{border-color:#58a985;box-shadow:0 0 0 3px #58a98520}.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:#fff;font-weight:850}.btn.full{width:100%;padding:14px}.error{color:var(--red);font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:11px}.hint{font-size:11px;color:var(--muted);line-height:1.5}
+#app{display:none;min-height:100dvh}.layout{width:min(100%,1120px);margin:auto;padding:0 22px 50px}.topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:14px}.brand-lock{display:flex;align-items:center;gap:10px;font-weight:950;color:var(--deep)}.brand-lock img{width:38px;height:38px;object-fit:contain;border-radius:10px;background:white}.top-actions{display:flex;align-items:center;gap:10px}.top-actions button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;color:var(--deep);font-weight:750}.hero{background:linear-gradient(125deg,#07543d,#087b55 58%,#18a276);border-radius:26px;padding:26px;color:#fff;position:relative;overflow:hidden;box-shadow:0 15px 35px #087b5524}.hero:after{content:'۞';position:absolute;right:25px;top:-28px;font-size:150px;color:#ffffff12}.hero small{color:#d8f0e5;font-weight:700}.hero h1{font-size:clamp(23px,4vw,34px);margin:8px 0}.hero p{max-width:620px;color:#e2f3eb;font-size:13px;line-height:1.65;margin:0}.hero-bottom{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hero-chip{border:1px solid #ffffff40;background:#ffffff16;padding:8px 12px;border-radius:30px;font-size:11px;font-weight:750}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:27px 0 13px}.section-head h2{font-size:19px;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.select-child{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);max-width:220px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}.stat .ico{width:35px;height:35px;border-radius:11px;background:var(--mint);display:grid;place-items:center;font-size:17px}.stat small{display:block;color:var(--muted);font-size:11px;margin-top:12px}.stat strong{font-size:25px;display:block;margin-top:3px}.child-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:var(--shadow)}.child-avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(140deg,#dff4e8,#f8e9c5);font-size:23px;font-weight:900;color:var(--deep);flex-shrink:0}.child-info{min-width:0;flex:1}.child-info h3{margin:0;font-size:16px}.child-info p{margin:5px 0 0;font-size:11px;color:var(--muted)}.institution{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#38624e;font-weight:800}.institution img{width:23px;height:23px;object-fit:contain;border-radius:6px;background:#f6faf7}.program-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.program{border-radius:17px;padding:15px;background:#fff;border:1px solid var(--line)}.program small{color:var(--muted);font-size:11px}.program strong{display:block;font-size:23px;margin-top:7px}.program span{font-size:11px;color:#387456}.progress-track{height:7px;background:#edf2ee;border-radius:9px;margin-top:12px;overflow:hidden}.progress-track i{height:100%;display:block;background:linear-gradient(90deg,#087b55,#55bd8c);border-radius:9px}.history{display:grid;gap:10px}.record{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.record-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.record h3{font-size:13px;margin:0}.record time{font-size:10px;color:var(--muted);white-space:nowrap}.record p{font-size:12px;line-height:1.55;color:#53665c;margin:8px 0 0}.tag{display:inline-flex;background:var(--mint);color:#176044;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:850;margin-top:8px}.empty,.error-box{background:#fff;border:1px dashed #cbd9d0;border-radius:16px;padding:20px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.error-box{color:var(--red);border-color:#efc8c5}.footer-note{font-size:11px;color:var(--muted);line-height:1.6;margin:20px 0}.loading{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:760px){.layout{padding:0 14px 35px}.topbar{padding:13px 0}.hero{padding:22px 19px}.stats{grid-template-columns:repeat(2,1fr)}.program-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.select-child{max-width:100%;width:100%}.record-top{flex-direction:column;gap:5px}.record time{white-space:normal}}
+
+/* Premium mobile-first family portal */
+#loginView{min-height:100dvh;display:block;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at 8% 5%,#267e5d 0,transparent 35%),linear-gradient(145deg,#062f24 0%,#07543d 55%,#0c7753 100%);position:relative;overflow:hidden}
+#loginView:before{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff16;border-radius:50%;right:-150px;top:-170px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+.auth-shell{width:min(100%,1060px);min-height:calc(100dvh - 2 * clamp(16px,4vw,48px));margin:auto;display:grid;grid-template-columns:1fr minmax(340px,430px);grid-template-rows:auto 1fr auto;gap:24px 8%;align-items:center;position:relative;z-index:1}
+.auth-brand{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:#fff}.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#f3d58d,#c89a45);display:grid;place-items:center;color:#174a35;font-size:26px;box-shadow:0 8px 24px #001c1255}.auth-brand .brand{color:#fff;font-size:17px}.auth-brand .brand span{color:#f1d18a}.auth-brand small{font-size:9px;letter-spacing:2px;color:#c7e5d7;font-weight:800}
+.auth-intro{color:#fff;padding:20px 0}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#e8cb8b}.auth-intro h1{font-size:clamp(36px,5vw,60px);line-height:1.06;letter-spacing:-1.8px;margin:18px 0}.auth-intro h1 em{font-style:normal;color:#f0d18d}.auth-intro p{font-size:14px;line-height:1.8;color:#d2e9df;max-width:430px}.auth-perks{display:grid;gap:13px;margin-top:30px;color:#e8f5ef;font-size:12px;font-weight:700}.auth-perks span: first-letter{color:#f1d18a}
+.login-card{width:100%;background:#fff;border-radius:26px;padding:25px;box-shadow:0 30px 90px #001b124d;border:1px solid #ffffffb8}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f6f2;border-radius:13px;padding:4px;gap:4px;margin-bottom:23px}.auth-tab{border:0;border-radius:10px;padding:11px 6px;background:transparent;color:#708078;font-weight:850;font-size:12px}.auth-tab.active{background:#fff;color:#07543d;box-shadow:0 3px 12px #173e2b12}.login-card h2{font-size:20px;margin:0 0 5px;color:#123d2d}.login-card>section>p{font-size:12px;margin:0 0 18px}.login-card .field{margin:12px 0}.login-card .field label{font-size:11px}.login-card .field input{background:#fbfdfb;padding:13px 14px;border-radius:12px}.btn.full{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:17px;box-shadow:0 8px 18px #087b5525}.btn.full span{font-size:18px}.auth-foot{font-size:10px;color:#87948d;line-height:1.6;margin:18px 0 0;text-align:center}.auth-bottom{grid-column:1/-1;text-align:center;color:#c6e0d4;font-size:10px}.auth-bottom span{color:#e7c985;padding:0 5px}.success-note{margin-top:12px;padding:12px;border-radius:12px;background:#eaf7ef;color:#176044;font-size:12px;line-height:1.6}
+@media(max-width:760px){#loginView{padding:14px;display:block}.auth-shell{min-height:calc(100dvh - 28px);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;width:min(100%,470px)}.auth-brand{padding:8px 3px 0}.auth-intro{padding:10px 4px 2px}.auth-intro h1{font-size:35px;margin:9px 0}.auth-intro p{font-size:12px;line-height:1.6;margin:0}.auth-perks{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.auth-perks span{font-size:9px;background:#ffffff14;border:1px solid #ffffff20;border-radius:30px;padding:7px 9px}.login-card{padding:19px;border-radius:22px;margin-top:3px}.auth-bottom{margin-top:auto;padding:10px 4px 3px;font-size:9px}.stats{gap:9px}.stat{padding:13px;border-radius:15px}.stat strong{font-size:22px}.child-card{align-items:flex-start;padding:13px}.child-avatar{width:46px;height:46px;border-radius:14px}.program-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.program{padding:12px;border-radius:14px}.program strong{font-size:19px}.program small,.program span{font-size:10px}.record{padding:13px;border-radius:14px}}
+@media(max-width:370px){.program-grid{grid-template-columns:1fr}.auth-intro h1{font-size:31px}}
+
+
+/* MADEENA FAMILY APP — mobile experience */
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+  body{background:#f4f7f5}
+  #app{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .layout{width:100%;max-width:560px;padding:0 0 24px;margin:0 auto}
+  .topbar{position:sticky;top:0;z-index:20;background:#f4f7f5eF;backdrop-filter:blur(14px);padding:11px 16px;border-bottom:1px solid #e7eee9}
+  .brand-lock{font-size:12px;letter-spacing:.25px;gap:7px}
+  .brand-lock img{width:32px;height:32px}
+  .top-actions{gap:6px}.top-actions #parentName{display:none}
+  .top-actions button{border:0;background:#e7f3ec;padding:9px 12px;border-radius:11px;font-size:11px;color:#07543d}
+  .hero{margin:13px 13px 0;border-radius:23px;padding:22px 19px 20px;min-height:190px;box-shadow:0 13px 28px #07543d24}
+  .hero small{font-size:9px;letter-spacing:1.3px}
+  .hero h1{font-size:25px;line-height:1.17;margin:11px 0 8px;letter-spacing:-.5px}
+  .hero p{font-size:11px;line-height:1.6;max-width:310px}
+  .hero-bottom{gap:6px;margin-top:14px;max-width:310px}
+  .hero-chip{font-size:9px;padding:7px 9px;border-color:#ffffff35}
+  #parentProfile{margin:13px 13px 0!important;border:1px solid #e6eee8;border-radius:19px;padding:15px;box-shadow:0 5px 18px #153d2b08}
+  #parentProfile .record-top h3{font-size:14px}
+  #parentProfile .record-top p{font-size:11px;line-height:1.5;color:#78877f}
+  #parentProfile .field{margin:12px 0}
+  #parentProfile .field label{font-size:10px}
+  #parentProfile select{font-size:13px!important;min-height:45px}
+  #requestInstitutionBtn{width:100%;min-height:44px;font-size:12px}
+  #institutionRequestStatus{font-size:10px;line-height:1.5}
+  .section-head{margin:22px 15px 12px;gap:8px;align-items:flex-start;flex-direction:column}
+  .section-head h2{font-size:17px;letter-spacing:-.3px}
+  .section-head p{font-size:10px}
+  .select-child{width:100%;max-width:none;min-height:44px;font-size:13px;border-radius:13px;background:#fff}
+  #childPanel{padding:0 13px}
+  .child-card{border:1px solid #e7eee9;border-radius:19px;padding:14px;box-shadow:0 5px 18px #153d2b08;gap:11px}
+  .child-avatar{width:48px;height:48px;border-radius:15px;font-size:19px}
+  .child-info h3{font-size:14px}.child-info p{font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+  .institution{font-size:10px;flex-wrap:wrap}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+  .stat{border:1px solid #e7eee9;border-radius:17px;padding:13px;box-shadow:0 5px 16px #153d2b07;min-height:112px}
+  .stat .ico{width:34px;height:34px;border-radius:12px;font-size:16px}
+  .stat small{font-size:10px;margin-top:10px}.stat strong{font-size:24px;margin-top:2px;color:#07543d}
+  .program-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .program{padding:12px 10px;border-radius:15px;min-width:0}
+  .program small{font-size:9px}.program strong{font-size:19px}.program span{font-size:9px}
+  .record{border-radius:16px;padding:13px}
+  .record-top{flex-direction:row;align-items:flex-start}
+  .record h3{font-size:12px;line-height:1.45}.record time{font-size:9px;white-space:normal;text-align:right}
+  .record p{font-size:11px;line-height:1.55}
+  .tag{font-size:9px;padding:5px 8px}
+  .history{gap:8px}
+  .footer-note{margin:18px 16px 0;font-size:10px}
+  .mobile-bottom-nav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #e5ede7;box-shadow:0 -8px 28px #143c290e}
+  .mobile-nav-item{border:0;background:transparent;color:#839188;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;min-height:49px}
+  .mobile-nav-item .nav-symbol{font-size:21px;line-height:1;font-weight:800}
+  .mobile-nav-item small{font-size:9px;font-weight:800;letter-spacing:.1px}
+  .mobile-nav-item.active{color:#087b55}
+  .mobile-nav-item.active .nav-symbol{background:#e6f5ec;border-radius:12px;min-width:43px;padding:5px 10px;text-align:center}
+  .empty,.error-box{border-radius:17px;padding:22px 16px;font-size:11px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:23px}.hero{padding:19px 16px}
+  .program-grid{grid-template-columns:1fr}
+  .program{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+  .program .progress-track{grid-column:1/-1;margin-top:6px}
+  .record-top{flex-direction:column}.record time{text-align:left}
+}
+
+</style></head>
+<body>
+<div id="loginView"><div class="auth-shell"><div class="auth-brand"><div class="brand-mark">۞</div><div><div class="brand">MADEENA <span>QURAN</span></div><small>LEARNING • FAMILY PORTAL</small></div></div><div class="auth-intro"><span class="eyebrow">PORTAL KELUARGA</span><h1>Temani langkah<br><em>Qur’ani</em> buah hati.</h1><p>Pantau perkembangan belajar Al-Qur’an anak, kapan pun Ayah dan Bunda membutuhkannya.</p><div class="auth-perks"><span>✓ Progres Iqro, Tahsin & Tahfidz</span><span>✓ Riwayat penilaian pembimbing</span><span>✓ Akses pribadi dan aman</span></div></div><div class="login-card"><div class="auth-tabs"><button type="button" class="auth-tab active" id="showLoginTab">Masuk</button><button type="button" class="auth-tab" id="showRegisterTab">Daftar Orang Tua</button></div><section id="loginPane"><h2>Selamat datang kembali</h2><p class="muted">Masuk ke akun keluarga Anda.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required placeholder="nama@email.com"></div><div class="field"><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"></div><button class="btn full" type="submit" id="loginBtn">Masuk ke Dashboard <span>→</span></button><div id="loginError" class="error"></div></form></section><section id="registerPane" class="hidden"><h2>Buat akun orang tua</h2><p class="muted">Daftar sendiri menggunakan email aktif dan kata sandi pilihan Anda.</p><form id="registerForm"><div class="field"><label>Nama lengkap Ayah/Bunda</label><input id="regName" type="text" autocomplete="name" required placeholder="Nama lengkap"></div><div class="field"><label>Pilih lembaga tempat anak belajar (boleh dipilih nanti)</label><select id="regInstitution" style="width:100%;padding:14px;border:1px solid #dbe5df;border-radius:13px;background:#fbfdfb"><option value="">Pilih nanti setelah login</option></select></div><div class="field"><label>Nomor WhatsApp</label><input id="regPhone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div><div class="field"><label>Email aktif</label><input id="regEmail" type="email" autocomplete="email" required placeholder="nama@email.com"></div><div class="field"><label>Buat kata sandi</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></div><div class="field"><label>Ulangi kata sandi</label><input id="regPassword2" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi kata sandi"></div><button class="btn full" type="submit" id="registerBtn">Buat Akun Orang Tua <span>→</span></button><div id="registerError" class="error"></div><div id="registerSuccess" class="success-note hidden"></div></form></section><p class="auth-foot">Dengan mendaftar, Anda menyetujui penggunaan data akun untuk layanan pemantauan pembelajaran anak.</p></div><div class="auth-bottom">Madeena Quran Learning <span>•</span> Belajar dengan hati, bertumbuh bersama Al-Qur’an</div></div></div>
+<div id="app"><div class="layout"><header class="topbar"><div class="brand-lock" id="brandLock"><span style="font-size:19px">۞</span><span>MADEENA QURAN LEARNING</span></div><div class="top-actions"><span id="parentName" class="muted" style="font-size:12px;font-weight:800"></span><button id="logoutBtn">Keluar</button></div></header>
+<section class="hero" id="homeSection"><small>PORTAL KELUARGA • MADEENA QURAN LEARNING</small><h1>Assalamu’alaikum,<br><span id="heroName">Ayah/Bunda</span> 👋</h1><p>Setiap huruf yang dipelajari adalah langkah kebaikan. Di sini Ayah dan Bunda dapat melihat perkembangan belajar, hasil penilaian, dan catatan pembimbing untuk anak.</p><div class="hero-bottom"><span class="hero-chip">📖 Pantau Iqro & Tahsin</span><span class="hero-chip">۞ Pantau Tahfidz</span><span class="hero-chip">🔒 Data pribadi anak terlindungi</span></div></section>
+<section class="record" id="parentProfile" style="margin-top:18px"><div class="record-top"><div><h3>Profil & Lembaga Orang Tua</h3><p>Pilih lembaga tempat anak belajar. Permintaan akan dikirim ke admin lembaga untuk diverifikasi.</p></div></div><div class="field"><label>Lembaga</label><select id="profileInstitution" style="width:100%;padding:13px;border:1px solid #dbe5df;border-radius:12px;background:#fff"><option value="">Memuat daftar lembaga...</option></select></div><button class="btn" id="requestInstitutionBtn" type="button">Pilih / Ajukan ke Lembaga</button><div id="institutionRequestStatus" class="hint" style="margin-top:10px"></div></section>
+<div class="section-head"><div><h2>Santri dalam Keluarga</h2><p>Pilih nama anak untuk melihat perkembangannya.</p></div><select id="childSelect" class="select-child" aria-label="Pilih anak"></select></div>
+<div id="childPanel"><div class="loading">Memuat data anak...</div></div>
+<p class="footer-note">Informasi progres bersumber dari catatan pembelajaran yang disimpan pembimbing. Dashboard ini hanya untuk melihat perkembangan; orang tua tidak dapat mengubah hasil penilaian.</p>
+</div>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigasi utama">
+  <button type="button" class="mobile-nav-item active" data-target="homeSection"><span class="nav-symbol">⌂</span><small>Beranda</small></button>
+  <button type="button" class="mobile-nav-item" data-target="childPanel"><span class="nav-symbol">▤</span><small>Perkembangan</small></button>
+  <button type="button" class="mobile-nav-item" data-target="parentProfile"><span class="nav-symbol">◎</span><small>Profil</small></button>
+</nav>
+</div>
+<script>
+const SUPABASE_URL='https://ydiuaazfozbsrxwefzje.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'madeena-orangtua-auth',persistSession:true,autoRefreshToken:true}});
+let currentUser=null,guardianProfile=null,children=[],selectedChildId=null,allRecords=[],institutionMap=new Map(),classMap=new Map(),mentorNamesByClass=new Map();window.__guardianClassRows=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>String(n||'A').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'A';
+const dateFmt=v=>{if(!v)return 'Tanggal tidak dicantumkan';const d=new Date(v+'T00:00:00');return isNaN(d)?esc(v):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});};
+const statusLabel=v=>({lanjut:'Lanjut',perbaiki:'Perlu Perbaikan',ulang:'Ulangi Kembali',lancar:'Lancar',perlu_ulang:'Perlu Diulang',belum_setor:'Belum Setor',hafal:'Hafal',murojaah:'Murojaah'}[v]||v||'Belum dinilai');
+function showLogin(msg=''){ $('loginView').style.display='grid';$('app').style.display='none';$('loginError').textContent=msg; }
+function showApp(){ $('loginView').style.display='none';$('app').style.display='block'; }
+function learningLabel(r){if(r.learning_type==='iqro'){const book=String(r.book_code||'Iqro').replace('iqro_','Iqro ').replaceAll('_',' ');return `${book} • Halaman ${r.page_number??'-'}`;}const type=r.learning_type==='tahfidz'?'Tahfidz':'Tahsin';return `${type} • ${r.surah_name||'Surat'} • Juz ${r.juz_number??'-'} • Halaman ${r.page_number??'-'}${Number(r.block_number)>0?' • Blok '+r.block_number:''}`;}
+async function loadInstitutionChoices(selectId,selected=''){
+ const el=$(selectId); if(!el)return;
+ const {data,error}=await db.rpc('guardian_available_institutions');
+ if(error)throw new Error('Daftar lembaga belum tersedia. Jalankan SQL tambahan terlebih dahulu. '+error.message);
+ el.innerHTML='<option value="">Pilih lembaga</option>'+(data||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.name)}</option>`).join('');
+}
+async function showInstitutionRequest(){
+ await loadInstitutionChoices('profileInstitution');
+ const {data,error}=await db.from('guardian_registration_requests').select('institution_id,status,created_at').eq('guardian_user_id',currentUser.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+ if(error)throw error;
+ if(data){$('profileInstitution').value=data.institution_id;$('institutionRequestStatus').textContent='Status permintaan terakhir: '+({pending:'Menunggu verifikasi Admin Lembaga',approved:'Sudah disetujui',rejected:'Ditolak; Anda dapat memilih lembaga kembali'}[data.status]||data.status);}
+ else $('institutionRequestStatus').textContent='Belum memilih lembaga.';
+}
+$('requestInstitutionBtn').addEventListener('click',async()=>{const id=$('profileInstitution').value;if(!id){$('institutionRequestStatus').textContent='Silakan pilih lembaga terlebih dahulu.';return;}const b=$('requestInstitutionBtn');b.disabled=true;b.textContent='Mengirim...';try{const {data,error}=await db.rpc('guardian_request_institution',{p_institution_id:id});if(error)throw error;$('institutionRequestStatus').textContent='Permintaan berhasil dikirim. Admin lembaga akan melihat nama, email, dan UUID akun Anda.';}catch(e){$('institutionRequestStatus').textContent=e.message||String(e);}finally{b.disabled=false;b.textContent='Pilih / Ajukan ke Lembaga';}});
+async function loadGuardian(){
+ let p=await db.from('profiles').select('id,full_name,email,phone,avatar_url,is_active').eq('id',currentUser.id).maybeSingle();if(p.error)throw p.error;if(!p.data){const meta=currentUser.user_metadata||{};const ins=await db.from('profiles').insert({id:currentUser.id,full_name:meta.full_name||currentUser.email?.split('@')[0]||'Orang Tua',email:currentUser.email||null,phone:meta.phone||null}).select('id,full_name,email,phone,avatar_url,is_active').single();if(ins.error)throw new Error('Akun berhasil login, tetapi profil belum tersedia. Pastikan trigger profil Auth aktif atau izin pembuatan profil sendiri tersedia. '+ins.error.message);p={data:ins.data,error:null};}guardianProfile=p.data;if(guardianProfile.is_active===false)throw new Error('Akun orang tua sedang nonaktif. Hubungi Admin Lembaga.');
+ $('parentName').textContent=guardianProfile.full_name||'Orang Tua';$('heroName').textContent=guardianProfile.full_name||'Ayah/Bunda';try{await showInstitutionRequest();}catch(e){$('institutionRequestStatus').textContent=e.message||String(e);}
+ const l=await db.from('student_guardians').select('student_id,relationship,is_primary').eq('guardian_user_id',currentUser.id);if(l.error)throw l.error;
+ const ids=[...new Set((l.data||[]).map(x=>x.student_id).filter(Boolean))];
+ if(!ids.length){children=[];renderNoChildren();return;}
+ const s=await db.from('students').select('id,full_name,student_code,nickname,school_level,school_grade,institution_id,is_active').in('id',ids).order('full_name');if(s.error)throw s.error;
+ children=(s.data||[]).filter(x=>x.is_active!==false);
+ if(!children.length){renderNoChildren();return;}
+ const instIds=[...new Set(children.map(x=>x.institution_id).filter(Boolean))];institutionMap=new Map();
+ if(instIds.length){const ir=await db.from('institutions').select('id,name,logo_url').in('id',instIds);if(!ir.error)(ir.data||[]).forEach(x=>institutionMap.set(x.id,x));}
+ const [rr,cm]=await Promise.all([
+  db.from('v_student_learning_progress').select('id,student_id,student_name,learning_type,juz_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at').in('student_id',ids).order('assessment_date',{ascending:false}).order('created_at',{ascending:false}).limit(2000),
+  db.from('class_members').select('student_id,class_id,is_active').in('student_id',ids).eq('is_active',true)
+ ]);
+ if(rr.error)throw new Error('Data progres belum dapat dibaca. Pastikan migrasi workflow v3 sudah dijalankan dan izin orang tua pada view progres sudah aktif. Detail: '+rr.error.message);
+ allRecords=rr.data||[];classMap=new Map();mentorNamesByClass=new Map();window.__guardianClassRows=cm.error?[]:(cm.data||[]);
+ if(!cm.error){
+  const classIds=[...new Set((cm.data||[]).map(x=>x.class_id).filter(Boolean))];
+  if(classIds.length){
+   const cr=await db.from('classes').select('id,name,program_id').in('id',classIds);
+   if(!cr.error)(cr.data||[]).forEach(x=>classMap.set(x.id,x));
+   const mr=await db.from('class_mentors').select('class_id,mentor_user_id,is_active').in('class_id',classIds).eq('is_active',true);
+   if(!mr.error && mr.data?.length){
+    const mentorIds=[...new Set(mr.data.map(x=>x.mentor_user_id).filter(Boolean))];
+    const pr=mentorIds.length?await db.from('profiles').select('id,full_name').in('id',mentorIds):{data:[],error:null};
+    if(!pr.error){const names=new Map((pr.data||[]).map(x=>[x.id,x.full_name]));for(const row of mr.data){const arr=mentorNamesByClass.get(row.class_id)||[];const n=names.get(row.mentor_user_id);if(n&&!arr.includes(n))arr.push(n);mentorNamesByClass.set(row.class_id,arr);}}
+   }
+  }
+ }
+ const sel=$('childSelect');sel.innerHTML=children.map(c=>`<option value="${esc(c.id)}">${esc(c.full_name)}</option>`).join('');selectedChildId=children[0].id;sel.value=selectedChildId;sel.onchange=()=>{selectedChildId=sel.value;renderChild();};
+ renderChild();
+}
+function renderNoChildren(){ $('childSelect').innerHTML='<option>Belum ada anak terhubung</option>';$('childPanel').innerHTML='<div class="empty"><div style="font-size:28px;margin-bottom:8px">👨‍👩‍👧</div><b>Belum ada santri yang terhubung.</b><br>Akun Anda sudah terdaftar. Agar data anak tampil, ajukan penghubungan akun kepada lembaga tempat anak belajar.</div>'; }
+function renderChild(){
+ const child=children.find(x=>x.id===selectedChildId);if(!child)return renderNoChildren();
+ const records=allRecords.filter(r=>r.student_id===child.id);const count=t=>records.filter(r=>r.learning_type===t).length;
+ const inst=institutionMap.get(child.institution_id);const school=[child.school_level,child.school_grade?`Kelas ${child.school_grade}`:''].filter(Boolean).join(' • ')||'Jenjang sekolah belum diisi';const linkedClassRows=(window.__guardianClassRows||[]).filter(x=>x.student_id===child.id).map(x=>classMap.get(x.class_id)).filter(Boolean);const classText=linkedClassRows.map(c=>c.name).filter(Boolean);const mentorText=[...new Set(linkedClassRows.flatMap(c=>mentorNamesByClass.get(c.id)||[]))];
+ const instHtml=inst?`<div class="institution">${inst.logo_url?`<img src="${esc(inst.logo_url)}" alt="Logo lembaga">`:''}<span>${esc(inst.name)}</span></div>`:'<div class="institution">Lembaga belum tersedia</div>';
+ const latest=records.slice(0,25).map(r=>`<article class="record"><div class="record-top"><div><h3>${esc(learningLabel(r))}</h3><span class="tag">${esc(statusLabel(r.status))}</span></div><time>${esc(dateFmt(r.assessment_date))}</time></div><p>${esc(r.notes||'Tidak ada catatan tambahan dari pembimbing.')}</p></article>`).join('');
+ const max=Math.max(count('iqro'),count('tahsin'),count('tahfidz'),1);
+ $('childPanel').innerHTML=`<section class="child-card"><div class="child-avatar">${esc(initials(child.full_name))}</div><div class="child-info"><h3>${esc(child.full_name)}</h3><p>${esc(school)}${child.student_code?' • ID '+esc(child.student_code):''}</p>${instHtml}${classText.length?`<p style="margin-top:7px">Kelas: ${esc(classText.join(', '))}</p>`:''}${mentorText.length?`<p style="margin-top:4px">Pembimbing: ${esc(mentorText.join(', '))}</p>`:''}</div></section>
+ <div class="section-head"><div><h2>Ringkasan Pembelajaran</h2><p>${records.length} catatan penilaian tersimpan</p></div></div>
+ <div class="stats"><div class="stat"><div class="ico">📗</div><small>Catatan Iqro</small><strong>${count('iqro')}</strong></div><div class="stat"><div class="ico">📖</div><small>Catatan Tahsin</small><strong>${count('tahsin')}</strong></div><div class="stat"><div class="ico">۞</div><small>Catatan Tahfidz</small><strong>${count('tahfidz')}</strong></div><div class="stat"><div class="ico">📝</div><small>Total Penilaian</small><strong>${records.length}</strong></div></div>
+ <div class="section-head"><div><h2>Aktivitas Belajar</h2><p>Perbandingan jumlah catatan pembelajaran.</p></div></div><div class="program-grid"><div class="program"><small>Iqro</small><strong>${count('iqro')}</strong><span>catatan</span><div class="progress-track"><i style="width:${Math.round(count('iqro')/max*100)}%"></i></div></div><div class="program"><small>Tahsin Mushaf</small><strong>${count('tahsin')}</strong><span>catatan</span><div class="progress-track"><i style="width:${Math.round(count('tahsin')/max*100)}%"></i></div></div><div class="program"><small>Tahfidz</small><strong>${count('tahfidz')}</strong><span>catatan</span><div class="progress-track"><i style="width:${Math.round(count('tahfidz')/max*100)}%"></i></div></div></div>
+ <div class="section-head"><div><h2>Riwayat Penilaian</h2><p>Menampilkan maksimal 25 catatan terbaru.</p></div></div><div class="history">${latest||'<div class="empty">Belum ada catatan pembelajaran untuk santri ini. Riwayat akan muncul setelah pembimbing menginput penilaian.</div>'}</div>`;
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Memeriksa akun...';$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;currentUser=data.user;if(currentUser.user_metadata?.requested_institution_id){await db.rpc('guardian_request_institution',{p_institution_id:currentUser.user_metadata.requested_institution_id});}await loadGuardian();showApp();}catch(err){$('loginError').textContent=err.message||String(err);await db.auth.signOut();}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Masuk ke Dashboard';}});
+function setAuthMode(mode){const login=mode==='login';$('loginPane').classList.toggle('hidden',!login);$('registerPane').classList.toggle('hidden',login);$('showLoginTab').classList.toggle('active',login);$('showRegisterTab').classList.toggle('active',!login);$('loginError').textContent='';$('registerError').textContent='';$('registerSuccess').classList.add('hidden');}
+$('showLoginTab').addEventListener('click',()=>setAuthMode('login'));
+$('showRegisterTab').addEventListener('click',async()=>{setAuthMode('register');try{await loadInstitutionChoices('regInstitution');}catch(e){$('registerError').textContent=e.message||String(e);}});
+$('registerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('regName').value.trim(),email=$('regEmail').value.trim(),phone=$('regPhone').value.trim(),pass=$('regPassword').value,pass2=$('regPassword2').value;const err=$('registerError'),ok=$('registerSuccess'),btn=$('registerBtn');err.textContent='';ok.classList.add('hidden');if(pass!==pass2){err.textContent='Kata sandi dan ulangannya belum sama.';return;}if(pass.length<8){err.textContent='Kata sandi minimal 8 karakter.';return;}btn.disabled=true;btn.textContent='Membuat akun...';try{const {data,error}=await db.auth.signUp({email,password:pass,options:{data:{full_name:name,phone,account_type:'parent',requested_institution_id:$('regInstitution').value||null}}});if(error)throw error;if(data.session&&data.user){currentUser=data.user;if($('regInstitution').value)await db.rpc('guardian_request_institution',{p_institution_id:$('regInstitution').value});await loadGuardian();showApp();}else{ok.textContent='Pendaftaran berhasil. Silakan buka email '+email+' untuk konfirmasi akun, lalu kembali ke halaman ini dan masuk. Setelah akun aktif, pilih lembaga dari menu profil untuk mengirim permintaan.';ok.classList.remove('hidden');$('registerForm').reset();} }catch(ex){err.textContent=ex.message||String(ex);}finally{btn.disabled=false;btn.innerHTML='Buat Akun Orang Tua <span>→</span>';}});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;showLogin();});
+// Navigasi bawah khusus layar ponsel: berpindah ke bagian terkait tanpa mengubah data.
+document.querySelectorAll('.mobile-nav-item').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.mobile-nav-item').forEach(x=>x.classList.toggle('active',x===btn));
+ const target=$(btn.dataset.target); if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
+(async()=>{try{const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(session){currentUser=session.user;await loadGuardian();showApp();}else showLogin();}catch(e){showLogin(e.message||String(e));}})();
+</script></body></html>
