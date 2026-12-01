@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Madeena Quran | Super Admin</title>
+<title>YPI AT-TARTIL | Super Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
@@ -112,7 +112,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
 
 <section id="dashboardPage" class="app hidden">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-badge"><i data-lucide="book-open" class="ico"></i></div><span>MADEENA QURAN</span></div>
+    <div class="brand"><div class="brand-badge"><i data-lucide="book-open" class="ico"></i></div><span>YPI AT-TARTIL</span></div>
     <p class="subtitle">Super Admin Panel</p>
     <div class="menu-title">MENU UTAMA</div>
     <button class="menu active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i>Dashboard</button>
@@ -402,7 +402,7 @@ function setPage(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
   $("page-"+page).classList.remove("hidden");
   document.querySelectorAll(".menu").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  $("topTitle").textContent=names[page]||"Madeena Quran";
+  $("topTitle").textContent=names[page]||"At-tartil";
   if(page==="dashboard") loadDashboard();
   if(page==="institutions") loadInstitutions();
   if(page==="contents") loadContents();
