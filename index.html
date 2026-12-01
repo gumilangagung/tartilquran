@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#087b55">
-<title>Madeena Quran Learning | Orang Tua</title>
+<title>YPI AT-TARTIL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -132,7 +132,7 @@
   <div class="auth-shell">
     <div class="auth-brand">
       <div class="brand-mark"><i data-lucide="book-open" class="ico-lg"></i></div>
-      <div><div class="brand">MADEENA <span>QURAN</span></div><small>LEARNING • FAMILY PORTAL</small></div>
+      <div><div class="brand">YPI<span>AT-TARTIL</span></div><small>LEARNING • FAMILY PORTAL</small></div>
     </div>
     <div class="auth-intro">
       <span class="eyebrow">PORTAL KELUARGA</span>
@@ -186,7 +186,7 @@
     <header class="topbar">
       <div class="brand-lock">
         <div class="brand-lock-icon"><i data-lucide="book-open" class="ico"></i></div>
-        <span>MADEENA QURAN LEARNING</span>
+        <span>YPI AT-TARTIL</span>
       </div>
       <div class="top-actions">
         <span id="parentName" class="muted" style="font-size:12px;font-weight:800"></span>
@@ -198,7 +198,7 @@
     <section id="homeSection" class="app-page active-page">
       <section class="welcome-strip">
         <div>
-          <small>MADEENA FAMILY</small>
+          <small>YPI AT-TARTIL FAMILY</small>
           <h1>Assalamu’alaikum,<br><span id="heroName">Ayah/Bunda</span></h1>
           <p>Ruang tumbuh Qur’ani keluarga.</p>
         </div>
@@ -260,7 +260,7 @@
       <!-- EVENT TERDEKAT DARI SUPER ADMIN -->
       <section class="home-section">
         <div class="home-section-title">
-          <div><h2>Event &amp; Agenda</h2><p>Kegiatan terbaru dari Madeena Quran</p></div>
+          <div><h2>Event &amp; Agenda</h2><p>Kegiatan terbaru dari YPI AT-TARTIL</p></div>
           <a href="event.html" class="section-more" style="text-decoration:none">Semua Event →</a>
         </div>
         <div class="article-list" id="homeEventsList"></div>
@@ -269,7 +269,7 @@
       <!-- GALERI FOTO DARI SUPER ADMIN -->
       <section class="home-section">
         <div class="home-section-title">
-          <div><h2>Galeri Madeena</h2><p>Momen dan cerita dalam bingkai</p></div>
+          <div><h2>Galeri At-Tartil</h2><p>Momen dan cerita dalam bingkai</p></div>
           <span class="section-more">Geser</span>
         </div>
         <div class="photo-row" id="homePhotosRow"></div>
@@ -455,7 +455,7 @@
 <div class="modal-overlay" id="moreMenuModal">
   <div class="sheet-box">
     <div class="sheet-head">
-      <h3>Semua Menu Madeena</h3>
+      <h3>Semua Menu At-Tartil</h3>
       <button type="button" class="btn light" id="closeMoreMenu" style="padding:7px 11px"><i data-lucide="x" class="ico"></i></button>
     </div>
     <div class="all-menu-grid">
@@ -583,7 +583,7 @@ function renderHomeDynamicSections(){
   // 3. Events
   const events=portalContents.filter(x=>x.content_type==='event');
   $('homeEventsList').innerHTML=(events.length?events.slice(0,3):[
-    {id:'',category:'EVENT MADEENA',title:'Munaqasyah & Apresiasi Santri',subtitle:'Klik menu Event untuk melihat jadwal kegiatan terbaru.'}
+    {id:'',category:'EVENT AT-TARTIL',title:'Munaqasyah & Apresiasi Santri',subtitle:'Klik menu Event untuk melihat jadwal kegiatan terbaru.'}
   ]).map(ev=>`
     <article class="article-card" onclick="${ev.id?`openContentModalById('${ev.id}')`:`window.location.href='event.html'`}">
       <div class="article-thumb" style="background:#fff2d9;color:#a66c16"><i data-lucide="calendar-days" class="ico-lg"></i></div>
@@ -598,7 +598,7 @@ function renderHomeDynamicSections(){
   const photos=portalContents.filter(x=>x.content_type==='photo');
   const pClasses=['photo-a','photo-b','photo-c'];
   $('homePhotosRow').innerHTML=(photos.length?photos:[
-    {id:'',category:'MADEENA',title:'Belajar bersama, bertumbuh bersama'},
+    {id:'',category:'AT-TARTIL',title:'Belajar bersama, bertumbuh bersama'},
     {id:'',category:'QURAN LEARNING',title:'Setiap huruf adalah kebaikan'},
     {id:'',category:'FAMILY',title:'Rumah sebagai ruang pendidikan'}
   ]).map((p,i)=>`
