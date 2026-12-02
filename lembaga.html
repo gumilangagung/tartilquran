@@ -193,6 +193,14 @@ function showError(target,msg){$(target).textContent=msg||""}
 function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; renderIcons(); }
 function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
 
+function normalizeLookupName(raw){
+  return String(raw||"")
+    .trim()
+    .toLowerCase()
+    .replace(/^(kelas|program)\s+/i,"")
+    .replace(/\s+/g," ");
+}
+
 function parseExcelDate(val){
   if(val === null || val === undefined || val === "") return null;
 
@@ -574,6 +582,65 @@ function studentRow(s){
 }
 function filterStudents(){const q=$("studentSearch").value.toLowerCase();$("studentRows").innerHTML=cache.students.filter(s=>(s.full_name+" "+(s.student_code||"")).toLowerCase().includes(q)).map(s=>studentRow(s)).join("")||'<tr><td colspan="8" class="empty">Tidak ditemukan.</td></tr>'}
 
+function inferProgramTypeFromText(text){
+  const t=String(text||"").toLowerCase();
+  if(t.includes("tahf")) return "tahfidz";
+  if(t.includes("tahsin")) return "tahsin";
+  if(t.includes("iqro")||t.includes("iqra")) return "iqro";
+  return "tahsin";
+}
+
+async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
+  const clean=String(rawProgName||"").trim();
+  if(!clean) return null;
+  const norm=normalizeLookupName(clean);
+  let found=cache.programs.find(p=>normalizeLookupName(p.name)===norm || normalizeLookupName(p.code)===norm);
+  if(found) return found;
+
+  const baseCode=(clean.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_|_$/g,"")||"PROG").slice(0,12);
+  const code=`${baseCode}_${Math.floor(100+Math.random()*900)}`;
+  const {data:created,error}=await db.from("programs").insert({
+    institution_id:institution.id,
+    code,
+    name:clean,
+    program_type:inferProgramTypeFromText(clean+" "+fallbackType),
+    is_active:true
+  }).select("*").single();
+  if(error) throw error;
+  cache.programs.push(created);
+  return created;
+}
+
+async function ensureClassByName(rawClassName, programId=null){
+  const clean=String(rawClassName||"").trim();
+  if(!clean) return null;
+  const norm=normalizeLookupName(clean);
+  let found=cache.classes.find(c=>normalizeLookupName(c.name)===norm);
+  if(found){
+    if(programId && !found.program_id){
+      await db.from("classes").update({program_id:programId}).eq("id",found.id).eq("institution_id",institution.id);
+      found.program_id=programId;
+    }
+    return found;
+  }
+
+  let targetProgId=programId;
+  if(!targetProgId){
+    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin");
+    targetProgId=defaultProg?.id||null;
+  }
+
+  const {data:created,error}=await db.from("classes").insert({
+    institution_id:institution.id,
+    name:clean,
+    program_id:targetProgId,
+    is_active:true
+  }).select("*").single();
+  if(error) throw error;
+  cache.classes.push(created);
+  return created;
+}
+
 function downloadStudentImportTemplate(){
   if(!window.XLSX){alert("Library XLSX belum termuat.");return;}
   const sample=[
@@ -612,7 +679,7 @@ function downloadStudentImportTemplate(){
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Kelas dan program akan diarahkan otomatis sesuai isi kolom <b>nama_kelas</b> dan <b>nama_program</b> di Excel (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Format tanggal di Excel bisa berupa tanggal Excel, DD/MM/YYYY, atau YYYY-MM-DD. Setelah terimport, kelas maupun program tetap bisa diubah/diedit melalui tombol <b>Atur anggota</b> atau <b>Edit</b>.
+      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Profil Siswa</b>.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -642,11 +709,11 @@ function openImportStudentsModal(){
       const address=String(r.alamat ?? r.address ?? "").trim() || null;
       const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
 
-      const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim().toLowerCase();
-      const matchedClass=rowClassName ? cache.classes.find(c=>String(c.name||"").trim().toLowerCase()===rowClassName) : null;
+      const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
+      const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
 
-      const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim().toLowerCase();
-      const matchedProg=rowProgName ? cache.programs.find(p=>String(p.name||"").trim().toLowerCase()===rowProgName) : null;
+      const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
+      const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
       const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
 
       const {data:created,error}=await db.from("students").insert({
@@ -683,9 +750,52 @@ function openImportStudentsModal(){
     }
 
     if(!insertedCount) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
-    alert(`Berhasil mengimpor ${insertedCount} data siswa sesuai kelas & program pada Excel.`);
+    alert(`Berhasil mengimpor ${insertedCount} data siswa beserta kelas dan programnya.`);
   });
   renderIcons();
+}
+
+function editStudentClassAndProgram(studentId){
+  const s=cache.students.find(x=>x.id===studentId);if(!s)return;
+  const activeCm=cache.classMembers.find(x=>x.student_id===studentId && x.is_active);
+  const activeSp=cache.studentPrograms.find(x=>x.student_id===studentId && (!x.status || x.status==="active")) || cache.studentPrograms.find(x=>x.student_id===studentId);
+
+  const classOpts=cache.classes.filter(c=>c.is_active || c.id===activeCm?.class_id).map(c=>({value:c.id,label:c.name}));
+  const progOpts=cache.programs.filter(p=>p.is_active || p.id===activeSp?.program_id).map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"}));
+
+  openModal("Atur Kelas & Program: "+s.full_name,`
+    <div class="notice">Tentukan atau perbarui kelas dan program pembelajaran untuk <b>${esc(s.full_name)}</b>.</div>
+    ${selectField("sp_class","Kelas Siswa",classOpts,activeCm?.class_id||"",false)}
+    ${selectField("sp_program","Program Pembelajaran",progOpts,activeSp?.program_id||"",false)}
+  `, async ()=>{
+    const newClassId=val("sp_class");
+    const newProgId=val("sp_program");
+    const today=new Date().toISOString().slice(0,10);
+
+    await db.from("class_members").update({is_active:false}).eq("student_id",studentId).eq("is_active",true);
+    if(newClassId){
+      await db.from("class_members").insert({
+        class_id:newClassId,
+        student_id:studentId,
+        is_active:true,
+        joined_at:today
+      });
+    }
+
+    if(newProgId){
+      const existingSp=cache.studentPrograms.find(x=>x.student_id===studentId);
+      if(existingSp){
+        await db.from("student_programs").update({program_id:newProgId,status:"active"}).eq("id",existingSp.id);
+      }else{
+        await db.from("student_programs").insert({
+          student_id:studentId,
+          program_id:newProgId,
+          started_at:today,
+          status:"active"
+        });
+      }
+    }
+  });
 }
 
 function openStudentLearningProgress(studentId){
@@ -716,7 +826,7 @@ function openStudentProfile(studentId){
    ? guardians.map(g=>`<div style="margin-bottom:8px"><b>${esc(g.profile?.full_name||"Wali")}</b> (${esc(g.relationship||"-")})<br>${uuidChipHtml(g.guardian_user_id)}</div>`).join("")
    : `<span class="muted">Belum ada akun orang tua/wali terhubung</span>`;
  $("pageTitle").textContent="Profil Siswa";
- $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(s.full_name)}</h2><div class="muted">Profil siswa · ${esc(s.student_code||"Tanpa kode")}</div></div><div class="actions"><button class="btn gold small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button><button class="btn light small" onclick="renderPage('students')">Kembali</button></div></div>
+ $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(s.full_name)}</h2><div class="muted">Profil siswa · ${esc(s.student_code||"Tanpa kode")}</div></div><div class="actions"><button class="btn gold small" onclick="editStudentClassAndProgram('${s.id}')"><i data-lucide="sliders" class="ico"></i> Atur Kelas &amp; Program</button><button class="btn light small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button><button class="btn light small" onclick="renderPage('students')">Kembali</button></div></div>
  <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",s.notes)}</div>
  <div class="profile-item" style="margin-top:12px"><small>UUID Akun Orang Tua / Wali</small>${guardianUuidHtml}</div>
  <h3>Kelas yang Diikuti</h3><p>${memberships.map(c=>`<span class="badge">${esc(c.name)}</span>`).join(" ")||"Belum masuk kelas"}</p><h3>Program Pembelajaran</h3><p>${programs.map(p=>`<span class="badge">${esc(p.name)}</span>`).join(" ")||"Belum ada program"}</p><h3>Orang Tua / Wali</h3><p>${guardians.map(g=>esc(g.profile?.full_name)+" ("+esc(g.relationship)+")").join(" · ")||"Belum terhubung"}</p><div class="notice">Total catatan pembelajaran: <b>${recs.length}</b>.</div></div>`;
@@ -743,9 +853,10 @@ function programTypeLabel(type){return ({iqro:"Iqro",tahsin:"Tahsin",tahfidz:"Ta
 function renderClasses(){
  const rows=cache.classes.map(c=>{
   const program=cache.programs.find(p=>p.id===c.program_id);
-  return `<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.academic_year||"Tahun ajaran belum diisi")}</div></td><td>${esc(program?.name||"-")}<div class="muted">${esc(programTypeLabel(program?.program_type))}</div></td><td>${c.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editClass('${c.id}')">Edit</button><button class="btn gold small" onclick="manageClass('${c.id}')">Atur anggota</button><button class="btn ${c.is_active?'light':'gold'} small" onclick="setClassActive('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteClassPermanent('${c.id}')">Hapus</button></div></td></tr>`;
+  const memberCount=cache.classMembers.filter(m=>m.class_id===c.id && m.is_active).length;
+  return `<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.academic_year||"Tahun ajaran belum diisi")}</div></td><td>${esc(program?.name||"-")}<div class="muted">${esc(programTypeLabel(program?.program_type))}</div></td><td><span class="badge">${memberCount} siswa</span></td><td>${c.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editClass('${c.id}')">Edit</button><button class="btn ${c.is_active?'light':'gold'} small" onclick="setClassActive('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteClassPermanent('${c.id}')">Hapus</button></div></td></tr>`;
  }).join("");
- $("pageContent").innerHTML=tableShell("Daftar Kelas",'<button class="btn gold" onclick="newClass()"><i data-lucide="plus" class="ico"></i> Buat Kelas</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Kelas</th><th>Program</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Belum ada kelas.</td></tr>'}</tbody></table></div>`);
+ $("pageContent").innerHTML=tableShell("Daftar Kelas",'<button class="btn gold" onclick="newClass()"><i data-lucide="plus" class="ico"></i> Buat Kelas</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Kelas</th><th>Program</th><th>Anggota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada kelas.</td></tr>'}</tbody></table></div>`);
 }
 function renderPrograms(){
  const rows=cache.programs.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="muted">${esc(p.code)}</div></td><td>${esc(programTypeLabel(p.program_type))}</td><td>${p.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editProgram('${p.id}')">Edit</button><button class="btn ${p.is_active?'light':'gold'} small" onclick="setProgramActive('${p.id}',${!p.is_active})">${p.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteProgramPermanent('${p.id}')">Hapus</button></div></td></tr>`).join("");
@@ -897,23 +1008,6 @@ function newProgram(){openModal("Tambah Program",`<div class="modal-grid">${fiel
 function editProgram(id){const p=cache.programs.find(x=>x.id===id);if(!p)return;openModal("Edit Program",`<div class="modal-grid">${field("p_code","Kode program","text",p.code,true)}${field("p_name","Nama program","text",p.name,true)}${selectField("p_type","Jenis program",[{value:"iqro",label:"Iqro"},{value:"tahfidz",label:"Tahfidz"},{value:"tahsin",label:"Tahsin"},{value:"other",label:"Lainnya"}],p.program_type,true)}</div><div class="field"><label>Deskripsi</label><textarea id="p_desc">${esc(p.description||"")}</textarea></div>`,async()=>{const {error}=await db.from("programs").update({code:val("p_code"),name:val("p_name"),program_type:val("p_type"),description:val("p_desc")}).eq("id",id).eq("institution_id",institution.id);if(error)throw error;});}
 function newClass(){openModal("Buat Kelas",`<div class="modal-grid">${field("c_name","Nama kelas","text","",true)}${field("c_year","Tahun ajaran","text","",false,'placeholder="2026/2027"')}${selectField("c_program","Program",cache.programs.filter(p=>p.is_active).map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"})),"",true)}</div><div class="field"><label>Deskripsi</label><textarea id="c_desc"></textarea></div>`,async()=>{const {error}=await db.from("classes").insert({institution_id:institution.id,name:val("c_name"),academic_year:val("c_year"),program_id:val("c_program"),description:val("c_desc"),is_active:true});if(error)throw error;});}
 function editClass(id){const c=cache.classes.find(x=>x.id===id);if(!c)return;openModal("Edit Kelas",`<div class="modal-grid">${field("c_name","Nama kelas","text",c.name,true)}${field("c_year","Tahun ajaran","text",c.academic_year)}${selectField("c_program","Program",cache.programs.map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"})),c.program_id,true)}</div><div class="field"><label>Deskripsi</label><textarea id="c_desc">${esc(c.description||"")}</textarea></div><div class="field"><label>Status</label><select id="c_active"><option value="true" ${c.is_active?"selected":""}>Aktif</option><option value="false" ${!c.is_active?"selected":""}>Nonaktif</option></select></div>`,async()=>{const {error}=await db.from("classes").update({name:val("c_name"),academic_year:val("c_year"),program_id:val("c_program"),description:val("c_desc"),is_active:val("c_active")==="true"}).eq("id",id).eq("institution_id",institution.id);if(error)throw error;});}
-async function manageClass(id){
- const c=cache.classes.find(x=>x.id===id);if(!c)return;
- const [members,assignments]=await Promise.all([
-  db.from("class_members").select("id,student_id,is_active").eq("class_id",id),
-  db.from("class_mentors").select("id,mentor_user_id,is_active").eq("class_id",id)
- ]);
- const activeMembers=(members.data||[]).filter(x=>x.is_active===true);
- const activeAssignments=(assignments.data||[]).filter(x=>x.is_active===true);
- const memberIds=activeMembers.map(x=>x.student_id), activeMentorIds=activeAssignments.map(x=>x.mentor_user_id);
- openModal("Atur Anggota: "+c.name,`
- <div class="field"><label>Tambahkan siswa</label>${selectMarkup("cm_student",cache.students.filter(s=>s.is_active&&!memberIds.includes(s.id)).map(s=>({value:s.id,label:s.full_name})))}</div>
- <div class="field"><label>Tambahkan pembimbing</label>${selectMarkup("cm_mentor",cache.mentors.filter(m=>m.is_active&&!activeMentorIds.includes(m.user_id)).map(m=>({value:m.user_id,label:m.profile.full_name})))}</div>`,async()=>{
-   const sid=val("cm_student"),mid=val("cm_mentor");
-   if(sid) await db.from("class_members").insert({class_id:id,student_id:sid,is_active:true,joined_at:new Date().toISOString().slice(0,10)});
-   if(mid) await db.from("class_mentors").upsert({class_id:id,mentor_user_id:mid,is_active:true,assigned_at:new Date().toISOString().slice(0,10)},{onConflict:"class_id,mentor_user_id"});
- });
-}
 function selectMarkup(id,options){return `<select id="${id}"><option value="">Tidak dipilih</option>${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>`}
 function newMentor(){
  openModal("Tambah Pembimbing",`
