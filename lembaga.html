@@ -35,8 +35,8 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td .muted{color:var(--muted);font-size:12px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.link-name{border:0;background:transparent;color:#174e78;font-weight:800;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profile-item{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.profile-item small{display:block;color:var(--muted);margin-bottom:5px}.profile-item b{overflow-wrap:anywhere}.progress-card{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.progress-track{height:9px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:linear-gradient(90deg,#16845b,#70b78f);border-radius:20px}.empty{text-align:center;color:var(--muted);padding:30px}
 .badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8f5ee;color:#176443;font-size:11px;font-weight:700}.badge.off{background:#f1f5f9;color:#64748b}
-.uuid-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#0f172a;margin-top:4px}
-.uuid-chip code{overflow-wrap:anywhere;user-select:all}
+.uuid-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#0f172a;max-width:100%}
+.uuid-chip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;user-select:all}
 .modal-backdrop{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal{background:#fff;width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0;font-size:18px;color:var(--navy)}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .notice{padding:12px 14px;border-radius:10px;background:#fff7e6;color:#79520e;font-size:13px;margin-bottom:16px;line-height:1.55}.hint{font-size:12px;color:#64748b;margin:6px 0 12px;line-height:1.5}
 
@@ -199,7 +199,7 @@ async function copyUuidText(uuid){
   try{
     if(navigator.clipboard && window.isSecureContext){
       await navigator.clipboard.writeText(val);
-      alert("UUID siswa berhasil disalin:\n"+val);
+      alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
       return;
     }
   }catch(_){}
@@ -209,7 +209,12 @@ async function copyUuidText(uuid){
   ta.select();
   document.execCommand("copy");
   document.body.removeChild(ta);
-  alert("UUID siswa berhasil disalin:\n"+val);
+  alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
+}
+
+function uuidChipHtml(uuid){
+  if(!uuid) return `<span class="muted">-</span>`;
+  return `<div class="uuid-chip"><code title="${esc(uuid)}">${esc(uuid)}</code><button type="button" class="btn light small" style="padding:3px 7px;font-size:10.5px" onclick="copyUuidText('${esc(uuid)}')">Salin</button></div>`;
 }
 
 async function getProfile(userId){
@@ -336,8 +341,8 @@ async function loadAll(){
     const g=await db.from("student_guardians").select("*").in("student_id",studentIds);
     if(g.error) throw g.error;
     const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];let gp=[];
-    if(gids.length){const p=await db.from("profiles").select("id,full_name,phone").in("id",gids);if(p.error)throw p.error;gp=p.data||[];}
-    cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
+    if(gids.length){const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);if(p.error)throw p.error;gp=p.data||[];}
+    cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{id:x.guardian_user_id,full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
   }else cache.guardians=[];
 }
 
@@ -377,6 +382,19 @@ function openPortalContentDetail(id){
   $("modalActions").style.display="none";
 }
 
+function formatCapaianAkhir(r){
+  if(!r) return "Belum ada penilaian";
+  if(r.learning_type==="iqro"){
+    const book=String(r.book_code||"Iqro").replace("iqro_","Iqro ").replaceAll("_"," ").trim();
+    const hal=r.page_number?` Hal. ${r.page_number}`:"";
+    const blok=Number(r.block_number)>0?` Blok ${r.block_number}`:"";
+    return `${book}${hal}${blok}`.trim();
+  }
+  const surah=r.surah_name||"Surat";
+  const ayat=Number(r.block_number)>0?` Ayat ${r.block_number}`:(r.page_number?` Hal. ${r.page_number}`:"");
+  return `${surah}${ayat}`.trim();
+}
+
 /* ================= EXPORT EXCEL REKAP SISWA & CAPAIAN 1 BULAN ================= */
 function exportMonthlyAchievementsExcel(){
   if(!window.XLSX){
@@ -401,33 +419,29 @@ function exportMonthlyAchievementsExcel(){
       return !isNaN(d) && d>=cutoff;
     });
 
-    const lanjutCount=monthRecs.filter(r=>["lanjut","lancar","hafal","murojaah"].includes(String(r.status||"").toLowerCase())).length;
-    const ulangCount=monthRecs.filter(r=>["ulang","perlu_ulang","perbaiki","belum_setor"].includes(String(r.status||"").toLowerCase())).length;
+    const yangLanjut=monthRecs.filter(r=>["lanjut","lancar","hafal","murojaah"].includes(String(r.status||"").toLowerCase())).length;
+    const yangNgulang=monthRecs.filter(r=>["ulang","perlu_ulang","perbaiki","belum_setor"].includes(String(r.status||"").toLowerCase())).length;
     const latest=monthRecs[0];
-    const detailRingkasan=monthRecs.slice(0,5).map(r=>`${learningUnitLabel(r)} [${learningStatusLabel(r.status)}]`).join(" | ");
 
     return {
       "No": idx+1,
-      "Nama Lembaga": institution?.name || "-",
-      "Kode Lembaga": institution?.code || "-",
-      "Nama Kelas": cls?.name || "Belum ada kelas",
-      "Program": prog?.name || "-",
       "Nama Siswa": s.full_name || "-",
-      "Kode Siswa": s.student_code || "-",
-      "Periode (1 Bulan)": periodeLabel,
-      "Total Penilaian (1 Bln)": monthRecs.length,
-      "Lanjut / Lancar / Hafal": lanjutCount,
-      "Perlu Ulang / Perbaiki": ulangCount,
-      "Capaian Terakhir": latest ? `${learningUnitLabel(latest)} (${learningStatusLabel(latest.status)})` : "Belum ada penilaian bulan ini",
-      "Catatan Terakhir": latest?.notes || "-",
-      "Rekap Materi Bulan Ini": detailRingkasan || "-"
+      "Nama Lembaga": institution?.name || "-",
+      "Nama Kelas": cls?.name || "-",
+      "Program": prog?.name || "-",
+      "Periode": periodeLabel,
+      "Total Penilaian": monthRecs.length,
+      "Yang Lanjut": yangLanjut,
+      "Yang Ngulang": yangNgulang,
+      "Capaian Terakhir": formatCapaianAkhir(latest),
+      "Catatan": latest?.notes || "-"
     };
   });
 
   const ws=XLSX.utils.json_to_sheet(rows);
   ws["!cols"]=[
-    {wch:5},{wch:24},{wch:14},{wch:18},{wch:18},{wch:24},{wch:14},
-    {wch:24},{wch:18},{wch:20},{wch:20},{wch:36},{wch:28},{wch:45}
+    {wch:5},{wch:24},{wch:24},{wch:18},{wch:18},{wch:24},
+    {wch:16},{wch:13},{wch:14},{wch:26},{wch:34}
   ];
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Capaian 1 Bulan");
@@ -477,7 +491,7 @@ async function renderDashboard(){
       <div class="panel-head">
         <div>
           <h2>Rekap &amp; Export Capaian Siswa (1 Bulan)</h2>
-          <p class="muted" style="margin:4px 0 0">Unduh laporan Excel berisi nama lembaga, kelas, nama siswa, dan capaian penilaian 1 bulan terakhir.</p>
+          <p class="muted" style="margin:4px 0 0">Unduh laporan Excel rekap capaian siswa selama 1 bulan terakhir.</p>
         </div>
         <button class="btn green" type="button" onclick="exportMonthlyAchievementsExcel()">
           <i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Capaian (1 Bulan)
@@ -522,21 +536,35 @@ function studentRow(s){
 }
 function filterStudents(){const q=$("studentSearch").value.toLowerCase();$("studentRows").innerHTML=cache.students.filter(s=>(s.full_name+" "+(s.student_code||"")).toLowerCase().includes(q)).map(s=>studentRow(s)).join("")||'<tr><td colspan="8" class="empty">Tidak ditemukan.</td></tr>'}
 
-/* ================= IMPORT DATA SISWA DARI EXCEL ================= */
+/* ================= IMPORT DATA SISWA DARI EXCEL (OTOMATIS SESUAI EXCEL) ================= */
 function downloadStudentImportTemplate(){
   if(!window.XLSX){alert("Library XLSX belum termuat.");return;}
-  const sample=[{
-    "nama_lengkap":"Ahmad Fauzan",
-    "kode_siswa":"SNT-001",
-    "nama_panggilan":"Fauzan",
-    "jenis_kelamin":"L",
-    "tanggal_lahir":"2016-05-12",
-    "tanggal_masuk":new Date().toISOString().slice(0,10),
-    "nama_kelas":cache.classes[0]?.name || "",
-    "nama_program":cache.programs[0]?.name || "",
-    "alamat":"Jl. Merdeka No. 10",
-    "catatan":"Santri baru"
-  }];
+  const sample=[
+    {
+      "nama_lengkap":"Ahmad Fauzan",
+      "kode_siswa":"SNT-001",
+      "nama_panggilan":"Fauzan",
+      "jenis_kelamin":"L",
+      "tanggal_lahir":"2016-05-12",
+      "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "nama_kelas":"Madinah",
+      "nama_program":"Tahfidz",
+      "alamat":"Jl. Merdeka No. 10",
+      "catatan":""
+    },
+    {
+      "nama_lengkap":"Aisyah Zahra",
+      "kode_siswa":"SNT-002",
+      "nama_panggilan":"Aisyah",
+      "jenis_kelamin":"P",
+      "tanggal_lahir":"2017-02-20",
+      "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "nama_kelas":"Palestin",
+      "nama_program":"Tahsin",
+      "alamat":"Jl. Sudirman No. 5",
+      "catatan":""
+    }
+  ];
   const ws=XLSX.utils.json_to_sheet(sample);
   ws["!cols"]=[{wch:22},{wch:14},{wch:15},{wch:15},{wch:15},{wch:15},{wch:18},{wch:18},{wch:24},{wch:20}];
   const wb=XLSX.utils.book_new();
@@ -545,19 +573,12 @@ function downloadStudentImportTemplate(){
 }
 
 function openImportStudentsModal(){
-  const progOpts=activeProgramOptions();
-  const classOpts=cache.classes.filter(c=>c.is_active).map(c=>({value:c.id,label:c.name}));
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Format kolom Excel yang didukung: <b>nama_lengkap</b> (wajib), <b>kode_siswa</b>, <b>nama_panggilan</b>, <b>jenis_kelamin</b> (L/P atau male/female), <b>tanggal_lahir</b> (YYYY-MM-DD), <b>tanggal_masuk</b>, <b>nama_kelas</b>, <b>nama_program</b>, <b>alamat</b>, <b>catatan</b>.
+      Kelas dan program akan diarahkan otomatis sesuai isi kolom <b>nama_kelas</b> dan <b>nama_program</b> di Excel (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Setelah terimport, kelas maupun program tetap bisa diubah/diedit melalui tombol <b>Atur anggota</b> atau <b>Edit</b>.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
-    <div class="modal-grid">
-      ${selectField("imp_default_prog","Program Default (jika kosong di Excel)",progOpts,"",false)}
-      ${selectField("imp_default_class","Kelas Default (jika kosong di Excel)",classOpts,"",false)}
-    </div>
-    <div id="importPreviewBox" class="hint">Pilih file Excel untuk melihat pratinjau jumlah baris.</div>
   `, async ()=>{
     if(!window.XLSX) throw new Error("Library XLSX belum termuat.");
     const file=$("excel_student_file")?.files?.[0];
@@ -568,8 +589,6 @@ function openImportStudentsModal(){
     const rawRows=XLSX.utils.sheet_to_json(firstSheet,{defval:""});
     if(!rawRows.length) throw new Error("File Excel kosong atau tidak memiliki baris data.");
 
-    const defaultProgId=val("imp_default_prog");
-    const defaultClassId=val("imp_default_class");
     let insertedCount=0;
 
     for(const r of rawRows){
@@ -587,12 +606,11 @@ function openImportStudentsModal(){
       const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
 
       const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim().toLowerCase();
-      const matchedClass=rowClassName ? cache.classes.find(c=>String(c.name||"").toLowerCase()===rowClassName) : null;
-      const targetClassId=matchedClass?.id || defaultClassId || null;
+      const matchedClass=rowClassName ? cache.classes.find(c=>String(c.name||"").trim().toLowerCase()===rowClassName) : null;
 
       const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim().toLowerCase();
-      const matchedProg=rowProgName ? cache.programs.find(p=>String(p.name||"").toLowerCase()===rowProgName) : null;
-      const targetProgId=matchedProg?.id || matchedClass?.program_id || defaultProgId || null;
+      const matchedProg=rowProgName ? cache.programs.find(p=>String(p.name||"").trim().toLowerCase()===rowProgName) : null;
+      const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
 
       const {data:created,error}=await db.from("students").insert({
         institution_id:institution.id,
@@ -608,9 +626,9 @@ function openImportStudentsModal(){
       }).select("id").single();
       if(error) throw new Error(`Baris "${fullName}" gagal disimpan: ${error.message}`);
 
-      if(targetClassId){
+      if(matchedClass?.id){
         await db.from("class_members").insert({
-          class_id:targetClassId,
+          class_id:matchedClass.id,
           student_id:created.id,
           is_active:true,
           joined_at:new Date().toISOString().slice(0,10)
@@ -628,7 +646,7 @@ function openImportStudentsModal(){
     }
 
     if(!insertedCount) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
-    alert(`Berhasil mengimpor ${insertedCount} data siswa.`);
+    alert(`Berhasil mengimpor ${insertedCount} data siswa sesuai kelas & program pada Excel.`);
   });
   renderIcons();
 }
@@ -657,16 +675,14 @@ function openStudentProfile(studentId){
  const programs=cache.studentPrograms.filter(x=>x.student_id===studentId).map(x=>cache.programs.find(p=>p.id===x.program_id)).filter(Boolean);
  const guardians=cache.guardians.filter(g=>g.student_id===studentId);
  const recs=cache.learningRecords.filter(r=>r.student_id===studentId);
+ const guardianUuidHtml=guardians.length
+   ? guardians.map(g=>`<div style="margin-bottom:8px"><b>${esc(g.profile?.full_name||"Wali")}</b> (${esc(g.relationship||"-")})<br>${uuidChipHtml(g.guardian_user_id)}</div>`).join("")
+   : `<span class="muted">Belum ada akun orang tua/wali terhubung</span>`;
  $("pageTitle").textContent="Profil Siswa";
  $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(s.full_name)}</h2><div class="muted">Profil siswa · ${esc(s.student_code||"Tanpa kode")}</div></div><div class="actions"><button class="btn gold small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button><button class="btn light small" onclick="renderPage('students')">Kembali</button></div></div>
- <div class="profile-item" style="margin-bottom:12px">
-   <small>UUID Siswa (Salin untuk hubungkan dengan akun Orang Tua)</small>
-   <div class="uuid-chip">
-     <code>${esc(s.id)}</code>
-     <button type="button" class="btn small" onclick="copyUuidText('${esc(s.id)}')"><i data-lucide="copy" class="ico"></i> Salin UUID</button>
-   </div>
- </div>
- <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",s.notes)}</div><h3>Kelas yang Diikuti</h3><p>${memberships.map(c=>`<span class="badge">${esc(c.name)}</span>`).join(" ")||"Belum masuk kelas"}</p><h3>Program Pembelajaran</h3><p>${programs.map(p=>`<span class="badge">${esc(p.name)}</span>`).join(" ")||"Belum ada program"}</p><h3>Orang Tua / Wali</h3><p>${guardians.map(g=>esc(g.profile?.full_name)+" ("+esc(g.relationship)+")").join(" · ")||"Belum terhubung"}</p><div class="notice">Total catatan pembelajaran: <b>${recs.length}</b>.</div></div>`;
+ <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",s.notes)}</div>
+ <div class="profile-item" style="margin-top:12px"><small>UUID Akun Orang Tua / Wali</small>${guardianUuidHtml}</div>
+ <h3>Kelas yang Diikuti</h3><p>${memberships.map(c=>`<span class="badge">${esc(c.name)}</span>`).join(" ")||"Belum masuk kelas"}</p><h3>Program Pembelajaran</h3><p>${programs.map(p=>`<span class="badge">${esc(p.name)}</span>`).join(" ")||"Belum ada program"}</p><h3>Orang Tua / Wali</h3><p>${guardians.map(g=>esc(g.profile?.full_name)+" ("+esc(g.relationship)+")").join(" · ")||"Belum terhubung"}</p><div class="notice">Total catatan pembelajaran: <b>${recs.length}</b>.</div></div>`;
  renderIcons();
 }
 
@@ -703,8 +719,8 @@ function renderMentors(){
  $("pageContent").innerHTML=tableShell("Pembimbing Lembaga",'<button class="btn gold" onclick="newMentor()"><i data-lucide="plus" class="ico"></i> Tambah Pembimbing</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Pembimbing</th><th>Telepon</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Belum ada pembimbing pada lembaga ini.</td></tr>'}</tbody></table></div>`);
 }
 function renderGuardians(){
- const rows=cache.guardians.map(g=>`<tr><td><b>${esc(g.profile.full_name)}</b><div class="muted">${esc(g.profile.phone||"")}</div></td><td>${esc(g.student?.full_name||"Siswa tidak ditemukan")}</td><td>${esc(g.relationship)}</td><td>${g.is_primary?"Utama":"Tambahan"}</td><td><button class="btn danger small" onclick="deleteGuardianLink('${g.id}')">Hapus hubungan</button></td></tr>`).join("");
- $("pageContent").innerHTML=tableShell("Orang Tua / Wali",'<button class="btn gold" onclick="newGuardianLink()"><i data-lucide="plus" class="ico"></i> Hubungkan Wali</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Wali</th><th>Nama Siswa</th><th>Hubungan</th><th>Jenis</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada hubungan wali.</td></tr>'}</tbody></table></div>`);
+ const rows=cache.guardians.map(g=>`<tr><td><b>${esc(g.profile.full_name)}</b><div class="muted">${esc(g.profile.phone||"")}</div></td><td>${uuidChipHtml(g.guardian_user_id)}</td><td>${esc(g.student?.full_name||"Siswa tidak ditemukan")}</td><td>${esc(g.relationship)}</td><td>${g.is_primary?"Utama":"Tambahan"}</td><td><button class="btn danger small" onclick="deleteGuardianLink('${g.id}')">Hapus hubungan</button></td></tr>`).join("");
+ $("pageContent").innerHTML=tableShell("Orang Tua / Wali",'<button class="btn gold" onclick="newGuardianLink()"><i data-lucide="plus" class="ico"></i> Hubungkan Wali</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Wali</th><th>UUID Akun Wali</th><th>Nama Siswa</th><th>Hubungan</th><th>Jenis</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Belum ada hubungan wali.</td></tr>'}</tbody></table></div>`);
 }
 function openModal(title,fields,handler){
  $("modalActions").style.display="flex";
