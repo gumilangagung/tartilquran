@@ -277,12 +277,32 @@ renderSuperAdminLogo();
 
 function pickLogoUrlFromRow(row){
  if(!row) return '';
- return String(row.media_url || row.logo_url || row.image_url || row.url || '').trim();
+ return String(row.logo_url || row.media_url || row.image_url || row.url || '').trim();
 }
 
 async function loadSuperAdminLogo(){
  renderSuperAdminLogo();
  try{
+  // 1. Cek tabel khusus super_admin_branding jika tersedia
+  const sb = await db
+   .from('super_admin_branding')
+   .select('*')
+   .order('updated_at',{ascending:false})
+   .limit(5);
+  if(!sb.error && Array.isArray(sb.data) && sb.data.length){
+   const exactSb = sb.data.find(r=>r.brand_key==='YPI_ATTARTIL_MAIN') || sb.data[0];
+   const sbUrl = pickLogoUrlFromRow(exactSb);
+   if(sbUrl){
+    SUPER_ADMIN_LOGO_URL = sbUrl;
+    localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY, sbUrl);
+    renderSuperAdminLogo();
+    return sbUrl;
+   }
+  }
+ }catch(_){}
+
+ try{
+  // 2. Cek portal_contents dengan content_type = 'branding'
   const {data,error}=await db
    .from('portal_contents')
    .select('*')
@@ -296,9 +316,11 @@ async function loadSuperAdminLogo(){
     SUPER_ADMIN_LOGO_URL=remoteUrl;
     localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY,remoteUrl);
     renderSuperAdminLogo();
-    return;
+    return remoteUrl;
    }
   }
+
+  // 3. Fallback cari judul mengandung 'logo'
   const fb=await db
    .from('portal_contents')
    .select('*')
@@ -310,9 +332,11 @@ async function loadSuperAdminLogo(){
     SUPER_ADMIN_LOGO_URL=foundUrl;
     localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY,foundUrl);
     renderSuperAdminLogo();
+    return foundUrl;
    }
   }
  }catch(_){}
+ return SUPER_ADMIN_LOGO_URL;
 }
 loadSuperAdminLogo();
 
@@ -349,7 +373,6 @@ function sanitizeMentorAttendanceList(list){
   .filter(item=>{
    if(!item) return false;
    if(!currentUserId) return false;
-   // Tolak record yang tidak memiliki mentor_user_id atau milik pembimbing lain
    return String(item.mentor_user_id || '') === currentUserId;
   })
   .sort((a,b)=>String(b.attendance_date||'').localeCompare(String(a.attendance_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
@@ -366,7 +389,6 @@ function loadLocalExtras(){
   const scopedAtt = JSON.parse(localStorage.getItem(storageKey('attendances'))||'[]');
   const userAtt = JSON.parse(localStorage.getItem(fallbackStorageKey('attendances'))||'[]');
   mentorAttendances = sanitizeMentorAttendanceList([...(scopedAtt||[]), ...(userAtt||[])]);
-  // Deduplikasi berdasarkan id
   const seenAtt = new Set();
   mentorAttendances = mentorAttendances.filter(x=>{
    const k = String(x.id || `${x.mentor_user_id}_${x.attendance_date}_${x.created_at}`);
@@ -500,10 +522,13 @@ $('toggleShortsMute').addEventListener('click',()=>{
 
 function resolveMentorGender(){
  const raw=String(profile?.gender||profile?.jenis_kelamin||membership?.gender||'').trim().toLowerCase();
- if(['female','f','perempuan','p','wanita','ustadzah'].includes(raw)) return 'female';
- if(['male','m','laki-laki','laki','l','pria','ustadz'].includes(raw)) return 'male';
- const n=String(profile?.full_name||'').toLowerCase();
- if(n.startsWith('ustadzah') || /\b(siti|nur|aisyah|fatimah|khadijah|zahra|putri|dewi|sri|ani|rini|yanti|indah|wati|ayu|fitri|lina|mawar|melati)\b/.test(n)) return 'female';
+ if(['female','f','perempuan','p','wanita','ustadzah','ibu','ummi','mbak'].includes(raw)) return 'female';
+ if(['male','m','laki-laki','laki','l','pria','ustadz','bapak','pak','mas'].includes(raw)) return 'male';
+
+ const n=String(profile?.full_name||'').trim().toLowerCase();
+ if(/^(ustadzah|ustadzah\.|ibu|bu|ummi|mbak)\b/.test(n)) return 'female';
+ if(/^(ustadz|ustadz\.|bapak|pak|mas)\b/.test(n)) return 'male';
+ if(/\b(tika|siti|nur|aisyah|fatimah|khadijah|zahra|putri|dewi|sri|ani|rini|yanti|indah|wati|ayu|fitri|lina|mawar|melati|rahma|halimah|hafsah|salma|nadia|nisa|ratna|dina|tari|ulfa|farida|husna|kamila|latifah)\b/.test(n)) return 'female';
  return 'male';
 }
 function genderDisplayLabel(g){return g==='female'?'Perempuan (Ustadzah)':'Laki-laki (Ustadz)';}
@@ -547,12 +572,13 @@ function renderAbsenPage(){
  const listHtml = myAttendances.length ? myAttendances.map(att=>{
   const isHadir = att.status === 'hadir';
   const waUrl = !isHadir ? getReplacementWaUrl(att) : '';
+  const attGender = att.mentor_gender || g;
   return `<div class="history-item">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <b>${esc(formatHariTanggalIndo(att.attendance_date))} • ${esc(att.class_name||'Semua Kelas')}</b>
     <span class="pill ${isHadir?'':'warn'}">${isHadir?'Sudah Absen (Hadir)':'Tidak Hadir (Digantikan)'}</span>
    </div>
-   <p>Pembimbing: <b>${esc(att.mentor_name)}</b> • Gender: <b>${esc(genderDisplayLabel(att.mentor_gender||g))}</b></p>
+   <p>Pembimbing: <b>${esc(att.mentor_name)}</b> • Gender: <b>${esc(genderDisplayLabel(attGender))}</b></p>
    ${!isHadir ? `
     <p style="margin-top:6px;color:#162838">
      Digantikan oleh: <a href="${esc(waUrl)}" target="_blank" rel="noopener" style="color:#1d63b8;font-weight:800;text-decoration:underline">${esc(att.replacement_gender==='female'?'Ustadzah':'Ustadz')} ${esc(att.replacement_name)}</a>
@@ -564,7 +590,7 @@ function renderAbsenPage(){
   </div>`;
  }).join('') : '<div class="empty">Anda belum melakukan absen hari ini. Silakan klik absen terlebih dahulu.</div>';
 
- shellPage('Absen Kehadiran Asatidz',`Pembimbing aktif: <b>${esc(profile?.full_name||'Pembimbing')}</b>. Setiap pembimbing wajib absen sendiri (1x per hari).`,
+ shellPage('Absen Kehadiran Asatidz',`Pembimbing aktif: <b>${esc(profile?.full_name||'Pembimbing')}</b> (${esc(genderDisplayLabel(g))}). Setiap pembimbing wajib absen sendiri (1x per hari).`,
   `<button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
   ${lockedToday
    ? `<div class="notice"><b>Status Hari Ini (${esc(today())}): Sudah Absen.</b> Anda (${esc(profile?.full_name||'Pembimbing')}) sudah menekan absen hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
@@ -631,13 +657,14 @@ function renderAbsenPage(){
    }
    const clsId=$('abClass').value;
    const clsName=clsId ? classLabel(clsId) : (assignedClasses.map(c=>c.name).join(', ')||'Kelas');
+   const currentGender = resolveMentorGender();
    const item={
     id: 'att_'+user.id+'_'+Date.now(),
     institution_id: institution.id,
     institution_name: institution.name,
     mentor_user_id: user.id,
     mentor_name: profile?.full_name || 'Pembimbing',
-    mentor_gender: $('abMentorGender').value || resolveMentorGender(),
+    mentor_gender: currentGender,
     class_id: clsId||null,
     class_name: clsName,
     attendance_date: today(),
@@ -650,11 +677,35 @@ function renderAbsenPage(){
    };
    mentorAttendances.unshift(item);
    saveLocalExtras();
-   try{ await db.from('mentor_attendances').insert(item); }catch(_){}
-   notify(`Absen ${item.mentor_name} berhasil disimpan. Status kini Sudah Absen.`);
+   try{
+    const {error:insErr} = await db.from('mentor_attendances').insert(item);
+    if(insErr && insErr.code === '23505'){
+     notify('Anda sudah tercatat absen di database untuk hari ini.');
+     await syncAttendancesFromSupabase();
+     renderAbsenPage();
+     return;
+    }
+   }catch(_){}
+   notify(`Absen ${item.mentor_name} (${genderDisplayLabel(currentGender)}) berhasil disimpan.`);
    renderAbsenPage();
   });
  }
+}
+
+async function fetchProfileSafe(uid){
+ const fullRes = await db.from('profiles').select('*').eq('id',uid).maybeSingle();
+ if(!fullRes.error) return fullRes.data;
+ const baseRes = await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',uid).maybeSingle();
+ if(baseRes.error) throw baseRes.error;
+ return baseRes.data;
+}
+
+async function fetchMembershipSafe(uid, instId){
+ const fullRes = await db.from('institution_members').select('*').eq('user_id',uid).eq('institution_id',instId).eq('role','mentor').eq('is_active',true).maybeSingle();
+ if(!fullRes.error) return fullRes.data;
+ const baseRes = await db.from('institution_members').select('id,institution_id,user_id,role,is_active').eq('user_id',uid).eq('institution_id',instId).eq('role','mentor').eq('is_active',true).maybeSingle();
+ if(baseRes.error) throw baseRes.error;
+ return baseRes.data;
 }
 
 async function establish(){
@@ -665,7 +716,10 @@ async function establish(){
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
  loadLocalExtras();
- const p=await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',user.id).maybeSingle();if(p.error)throw p.error;if(!p.data)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');profile=p.data;if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
+ const pData=await fetchProfileSafe(user.id);
+ if(!pData)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');
+ profile=pData;
+ if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
  const registeredResult=await db.rpc('get_my_registered_institution');
  if(registeredResult.error)throw new Error('Gagal mengambil lembaga pendaftar: '+registeredResult.error.message);
  const registeredInstitution=Array.isArray(registeredResult.data)?registeredResult.data[0]:registeredResult.data;
@@ -676,12 +730,11 @@ async function establish(){
   logo_url:registeredInstitution.institution_logo_url||null,
   city:registeredInstitution.institution_city||registeredInstitution.city||'Sukabumi'
  };
- const activeResult=await db.from('institution_members').select('id,institution_id,user_id,role,is_active').eq('user_id',user.id).eq('institution_id',institution.id).eq('role','mentor').eq('is_active',true).maybeSingle();
- if(activeResult.error)throw activeResult.error;
- if(!activeResult.data)throw new Error('Keanggotaan Anda pada '+(institution.name||'lembaga pendaftar')+' tidak aktif atau tidak ditemukan.');
- membership=activeResult.data;
+ const activeData=await fetchMembershipSafe(user.id, institution.id);
+ if(!activeData)throw new Error('Keanggotaan Anda pada '+(institution.name||'lembaga pendaftar')+' tidak aktif atau tidak ditemukan.');
+ membership=activeData;
  loadLocalExtras();
- await Promise.all([syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);
+ await Promise.all([loadSuperAdminLogo(), syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);
  await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();await loadIqroCatalog();
  $('mentorName').textContent=profile.full_name||'Pembimbing';applyInstitutionBranding();$('todayLabel').textContent=dateLabel();showAvatar();showApp();render('home');
 }
@@ -1406,13 +1459,14 @@ function renderProfile(){
    <div style="min-width:0;flex:1">
     <p style="font-size:10px;font-weight:850;letter-spacing:.5px;color:#d6e7fa;margin:0 0 5px">${esc(institution?.name||'LEMBAGA BELUM TERDETEKSI')}</p>
     <h3>${esc(p.full_name||'Pembimbing')}</h3>
-    <p>PEMBIMBING AL-QUR’AN</p>
+    <p>PEMBIMBING AL-QUR’AN • ${esc(genderDisplayLabel(resolveMentorGender()))}</p>
    </div>
   </div>
   <div class="panel">
    <div class="panel-head"><h3>Data Pribadi</h3><span class="pill">Profil</span></div>
    <div class="profile-info-grid">
     ${profileInfo('Nama lengkap',p.full_name)}
+    ${profileInfo('Gender',genderDisplayLabel(resolveMentorGender()))}
     ${profileInfo('Alamat',p.address)}
     ${profileInfo('Email',p.email||user?.email)}
     ${profileInfo('Nomor HP / WhatsApp',p.phone)}
@@ -1432,7 +1486,7 @@ function renderProfile(){
    <span style="display:flex;align-items:center;min-width:0"><span class="profile-setting-icon">📊</span><span><b>Progres &amp; Kelas Santri</b><small>Lihat capaian dan atur kelas sekolah santri</small></span></span><strong>›</strong>
   </button>
   <button class="profile-setting-link" type="button" onclick="render('settings')">
-   <span style="display:flex;align-items:center;min-width:0"><span class="profile-setting-icon">⚙</span><span><b>Setting Profil</b><small>Ubah nama, alamat, email, nomor HP, profesi, dan rekening</small></span></span><strong>›</strong>
+   <span style="display:flex;align-items:center;min-width:0"><span class="profile-setting-icon">⚙</span><span><b>Setting Profil</b><small>Ubah gender, nama, alamat, email, nomor HP, profesi, dan rekening</small></span></span><strong>›</strong>
   </button>`);
 }
 async function loadOwnPaymentDetails(){
@@ -1442,13 +1496,20 @@ async function loadOwnPaymentDetails(){
 }
 function renderSettings(){
  const p=profile||{},pay=paymentProfile||{};
- shellPage('Setting Profil','Ubah informasi diri, foto, dan rekening pembimbing.',`
+ const curG=resolveMentorGender();
+ shellPage('Setting Profil','Ubah informasi diri, gender, foto, dan rekening pembimbing.',`
  <button class="profile-setting-link" onclick="render('profile')"><b>‹ Kembali ke Profil</b><span> </span></button>
  <div class="form-card">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:15px"><div class="avatar" style="width:66px;height:66px" id="profileAvatarPreview">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="Foto profil">`:esc(initials(p.full_name))}</div><div style="flex:1"><b style="font-size:13px;color:var(--green-dark)">Foto Profil</b><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:11px;padding:7px;width:100%;margin-top:6px"></div></div>
   <div id="photoMessage" class="hint"></div>
   <form id="personalProfileForm">
    <div class="field"><label for="pfName">Nama lengkap</label><input id="pfName" required value="${esc(p.full_name||'')}"></div>
+   <div class="field"><label for="pfGender">Gender Pembimbing</label>
+    <select id="pfGender">
+     <option value="male" ${curG==='male'?'selected':''}>Laki-laki (Ustadz)</option>
+     <option value="female" ${curG==='female'?'selected':''}>Perempuan (Ustadzah)</option>
+    </select>
+   </div>
    <div class="field"><label for="pfEmail">Email kontak</label><input id="pfEmail" type="email" value="${esc(p.email||user?.email||'')}"></div>
    <div class="field"><label for="pfPhone">Nomor HP / WhatsApp</label><input id="pfPhone" type="tel" value="${esc(p.phone||'')}"></div>
    <div class="field"><label for="pfAddress">Alamat lengkap</label><textarea id="pfAddress">${esc(p.address||'')}</textarea></div>
@@ -1474,7 +1535,17 @@ function renderSettings(){
 }
 async function savePersonalProfile(e){
  e.preventDefault();const btn=$('savePersonalProfile'),msg=$('personalProfileMessage');btn.disabled=true;btn.textContent='Menyimpan...';
- try{const payload={full_name:$('pfName').value.trim(),email:$('pfEmail').value.trim()||null,phone:$('pfPhone').value.trim()||null,address:$('pfAddress').value.trim()||null,occupation:$('pfOccupation').value.trim()||null,updated_at:new Date().toISOString()};const {data,error}=await db.from('profiles').update(payload).eq('id',user.id).select('id,full_name,email,phone,address,occupation,avatar_url,is_active').single();if(error)throw error;profile=data;$('mentorName').textContent=profile.full_name||'Pembimbing';showAvatar();msg.textContent='Data diri berhasil diperbarui.';notify('Data diri berhasil disimpan.');}
+ const chosenGender=$('pfGender')?.value || 'male';
+ try{
+  const basePayload={full_name:$('pfName').value.trim(),email:$('pfEmail').value.trim()||null,phone:$('pfPhone').value.trim()||null,address:$('pfAddress').value.trim()||null,occupation:$('pfOccupation').value.trim()||null,updated_at:new Date().toISOString()};
+  let res=await db.from('profiles').update({...basePayload,gender:chosenGender,jenis_kelamin:chosenGender==='female'?'Perempuan':'Laki-laki'}).eq('id',user.id).select('*').single();
+  if(res.error){
+   res=await db.from('profiles').update(basePayload).eq('id',user.id).select('id,full_name,email,phone,address,occupation,avatar_url,is_active').single();
+  }
+  if(res.error)throw res.error;
+  profile={...profile,...res.data,gender:res.data?.gender||chosenGender,jenis_kelamin:res.data?.jenis_kelamin||(chosenGender==='female'?'Perempuan':'Laki-laki')};
+  $('mentorName').textContent=profile.full_name||'Pembimbing';showAvatar();msg.textContent='Data diri dan gender berhasil diperbarui.';notify('Data diri berhasil disimpan.');
+ }
  catch(e){msg.textContent='Gagal menyimpan: '+err(e);}finally{btn.disabled=false;btn.textContent='Simpan Data Diri';}
 }
 async function savePaymentProfile(e){
@@ -1489,7 +1560,7 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await Promise.all([syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('refreshBtn').addEventListener('click',async()=>{try{await Promise.all([loadSuperAdminLogo(), syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();mentorAttendances=[];studentRaports=[];studentSchoolClasses={};user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
