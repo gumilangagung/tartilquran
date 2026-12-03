@@ -19,10 +19,10 @@ button{cursor:pointer}
 .login-card{background:#fff;width:100%;max-width:420px;padding:35px;border-radius:20px;box-shadow:0 20px 50px #0003}
 .brand{font-size:22px;font-weight:800;color:#12563d;display:flex;align-items:center;gap:10px}
 .brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
-.brand-logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #d5e1da;padding:2px;flex-shrink:0}
+.brand-logo-img{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid #d5e1da;flex-shrink:0}
 .sidebar .brand-logo-img{border-color:#2d785b}
 .logo-preview-box{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #c7d9cf;border-radius:12px;background:#f8fbf9}
-.logo-preview-box img{width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px}
+.logo-preview-box img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
 .subtitle{font-size:13px;color:#78887f;margin-top:8px;line-height:1.6}
 .login-card h2{margin-top:26px;font-size:20px}
 .field{margin-top:15px}
@@ -103,7 +103,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
   <div class="login-card">
     <div class="brand">
       <div class="brand-badge" id="loginBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
-      <img id="loginBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <img id="loginBrandLogo" class="brand-logo-img hidden" alt="Logo Profil Super Admin">
       <span>YPI AT-TARTIL</span>
     </div>
     <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
@@ -122,7 +122,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-badge" id="sidebarBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
-      <img id="sidebarBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <img id="sidebarBrandLogo" class="brand-logo-img hidden" alt="Logo Profil Super Admin">
       <span>YPI AT-TARTIL</span>
     </div>
     <p class="subtitle">Super Admin Panel</p>
@@ -228,22 +228,22 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
       </section>
 
       <section id="page-settings" class="page hidden">
-        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi, logo lembaga YPI AT-TARTIL, dan konfigurasi aplikasi.</p></div></div>
+        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Kelola foto profil logo Super Admin yang dipakai di form login dan raport.</p></div></div>
         <div class="panel">
-          <div class="panel-head"><h3>Logo Lembaga YPI AT-TARTIL</h3></div>
-          <p class="muted">Upload atau ganti foto logo resmi yang diunggah oleh Super Admin untuk tampil di form login maupun seluruh dashboard.</p>
+          <div class="panel-head"><h3>Foto Profil Logo Super Admin</h3></div>
+          <p class="muted">Upload atau ganti foto profil Super Admin (<code>profiles.avatar_url</code>). Foto ini otomatis menjadi logo resmi di form login dan raport.</p>
           <form id="logoUploadForm" style="margin-top:12px">
             <div class="field" style="margin-top:0">
-              <label for="institutionLogoFile">Pilih File Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
+              <label for="institutionLogoFile">Pilih Foto Profil Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
               <input id="institutionLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
             </div>
             <div class="logo-preview-box">
-              <img id="settingsLogoPreview" class="hidden" alt="Preview Logo YPI AT-TARTIL">
-              <div id="settingsLogoPlaceholder" class="muted">Belum ada foto logo yang diunggah Super Admin (menampilkan ikon bawaan).</div>
+              <img id="settingsLogoPreview" class="hidden" alt="Preview Foto Profil Logo Super Admin">
+              <div id="settingsLogoPlaceholder" class="muted">Belum ada foto profil logo Super Admin yang tersimpan.</div>
             </div>
             <div class="toolbar" style="margin-top:14px">
-              <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Upload / Ganti Logo</button>
-              <button type="button" class="small-btn" id="removeLogoBtn"><i data-lucide="trash-2" class="ico"></i> Hapus Logo</button>
+              <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Simpan Foto Profil Logo</button>
+              <button type="button" class="small-btn" id="removeLogoBtn"><i data-lucide="trash-2" class="ico"></i> Hapus Foto Profil Logo</button>
             </div>
             <div id="logoMessage" class="message"></div>
           </form>
@@ -417,6 +417,21 @@ function syncSettingsLogoPreview(previewUrl){
 async function loadBrandLogo(){
   applyBrandLogo(brandLogoUrl);
   try{
+    const {data: saProfile, error: saErr} = await db
+      .from("profiles")
+      .select("avatar_url")
+      .eq("platform_role", "super_admin")
+      .not("avatar_url", "is", null)
+      .order("updated_at", {ascending:false})
+      .limit(1)
+      .maybeSingle();
+    if(!saErr && saProfile?.avatar_url && String(saProfile.avatar_url).trim()){
+      applyBrandLogo(String(saProfile.avatar_url).trim());
+      return;
+    }
+  }catch(_e){}
+
+  try{
     const {data, error} = await db
       .from("portal_contents")
       .select("media_url")
@@ -427,37 +442,41 @@ async function loadBrandLogo(){
       const remoteUrl = (data?.media_url || "").trim();
       if(remoteUrl){
         applyBrandLogo(remoteUrl);
-      }else if(data){
-        applyBrandLogo("");
       }
     }
   }catch(_e){}
 }
 
-async function saveBrandLogoRecord(url){
-  const cleanUrl = (url || "").trim();
-  const existing = await db
-    .from("portal_contents")
-    .select("id")
-    .eq("content_type", "branding")
-    .eq("title", BRAND_LOGO_TITLE)
-    .maybeSingle();
-  if(existing.error) throw new Error(existing.error.message);
-  const payload = {
-    content_type: "branding",
-    title: BRAND_LOGO_TITLE,
-    description: "Logo resmi lembaga YPI AT-TARTIL yang diunggah Super Admin",
-    media_url: cleanUrl || null,
-    is_published: true,
-    updated_at: new Date().toISOString()
-  };
-  if(existing.data?.id){
-    const {error} = await db.from("portal_contents").update(payload).eq("id", existing.data.id);
-    if(error) throw new Error(error.message);
-  }else if(cleanUrl && currentUser?.id){
-    const {error} = await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
-    if(error) throw new Error(error.message);
+async function saveSuperAdminProfileLogo(url){
+  const cleanUrl = (url || "").trim() || null;
+  if(currentUser?.id){
+    const {error} = await db
+      .from("profiles")
+      .update({avatar_url: cleanUrl, updated_at: new Date().toISOString()})
+      .eq("id", currentUser.id);
+    if(error) throw new Error("Gagal menyimpan foto profil Super Admin: " + error.message);
   }
+  try{
+    const existing = await db
+      .from("portal_contents")
+      .select("id")
+      .eq("content_type", "branding")
+      .eq("title", BRAND_LOGO_TITLE)
+      .maybeSingle();
+    const payload = {
+      content_type: "branding",
+      title: BRAND_LOGO_TITLE,
+      description: "Foto profil logo Super Admin YPI AT-TARTIL",
+      media_url: cleanUrl,
+      is_published: Boolean(cleanUrl),
+      updated_at: new Date().toISOString()
+    };
+    if(existing.data?.id){
+      await db.from("portal_contents").update(payload).eq("id", existing.data.id);
+    }else if(cleanUrl && currentUser?.id){
+      await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+    }
+  }catch(_e){}
 }
 
 function toast(message){
@@ -484,10 +503,13 @@ function showDashboard(email){
   renderIcons();
 }
 async function verifyAdmin(user){
-  const {data,error}=await db.from("profiles").select("platform_role,full_name").eq("id",user.id).maybeSingle();
+  const {data,error}=await db.from("profiles").select("platform_role,full_name,avatar_url").eq("id",user.id).maybeSingle();
   if(error) throw new Error("Gagal membaca profil: "+error.message);
   if(!data) throw new Error("Profil belum ditemukan.");
   if(data.platform_role!=="super_admin") throw new Error("Akun ini belum memiliki role super_admin.");
+  if(data.avatar_url && String(data.avatar_url).trim()){
+    applyBrandLogo(String(data.avatar_url).trim());
+  }
   return data;
 }
 async function getCount(table){
@@ -572,12 +594,12 @@ $("logoUploadForm").addEventListener("submit", async e=>{
   const file = $("institutionLogoFile").files?.[0];
   $("logoMessage").textContent = "";
   if(!file){
-    $("logoMessage").textContent = "Pilih file logo terlebih dahulu.";
+    $("logoMessage").textContent = "Pilih file foto profil logo terlebih dahulu.";
     $("logoMessage").className = "message error";
     return;
   }
   if(file.size > 5 * 1024 * 1024){
-    $("logoMessage").textContent = "Ukuran file logo maksimal 5 MB.";
+    $("logoMessage").textContent = "Ukuran file foto maksimal 5 MB.";
     $("logoMessage").className = "message error";
     return;
   }
@@ -586,38 +608,38 @@ $("logoUploadForm").addEventListener("submit", async e=>{
   btn.textContent = "Mengupload...";
   try{
     const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
-    const filePath = `branding/logo-super-admin-${Date.now()}.${ext}`;
+    const filePath = `super-admin-avatars/logo-${currentUser?.id || "admin"}-${Date.now()}.${ext}`;
     const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
-    if(upErr) throw new Error("Upload logo gagal: " + upErr.message);
+    if(upErr) throw new Error("Upload foto gagal: " + upErr.message);
     const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
     const publicUrl = pub.publicUrl;
-    await saveBrandLogoRecord(publicUrl);
+    await saveSuperAdminProfileLogo(publicUrl);
     applyBrandLogo(publicUrl);
     $("institutionLogoFile").value = "";
-    $("logoMessage").textContent = "Logo yang diunggah Super Admin berhasil diterapkan.";
+    $("logoMessage").textContent = "Foto profil logo Super Admin berhasil disimpan dan diterapkan.";
     $("logoMessage").className = "message success";
-    toast("Logo Super Admin berhasil disimpan.");
+    toast("Foto profil logo Super Admin berhasil disimpan.");
   }catch(err){
     $("logoMessage").textContent = err.message;
     $("logoMessage").className = "message error";
   }finally{
     btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Upload / Ganti Logo';
+    btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Simpan Foto Profil Logo';
     renderIcons();
   }
 });
 
 $("removeLogoBtn").addEventListener("click", async ()=>{
-  if(!confirm("Hapus logo yang diunggah Super Admin dan kembalikan ke ikon bawaan?")) return;
+  if(!confirm("Hapus foto profil logo Super Admin?")) return;
   try{
-    await saveBrandLogoRecord(null);
+    await saveSuperAdminProfileLogo(null);
     $("institutionLogoFile").value = "";
     applyBrandLogo("");
-    $("logoMessage").textContent = "Logo berhasil dihapus.";
+    $("logoMessage").textContent = "Foto profil logo berhasil dihapus.";
     $("logoMessage").className = "message success";
-    toast("Logo Super Admin dihapus.");
+    toast("Foto profil logo Super Admin dihapus.");
   }catch(err){
-    $("logoMessage").textContent = "Gagal menghapus logo: " + err.message;
+    $("logoMessage").textContent = "Gagal menghapus foto profil logo: " + err.message;
     $("logoMessage").className = "message error";
   }
 });
