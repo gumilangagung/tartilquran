@@ -1,1248 +1,1376 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Lembaga • YPI AT-TARTIL</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --blue-900: #0b2952;
-      --blue-800: #0f3b73;
-      --blue-700: #154e96;
-      --blue-600: #1d63b8;
-      --blue-500: #2b79d6;
-      --blue-100: #e8f1fc;
-      --blue-50: #f4f8fe;
-      --bg-page: #eef4fb;
-      --surface: #ffffff;
-      --text-main: #0f2544;
-      --text-muted: #52698a;
-      --border: #d3e2f4;
-      --success-bg: #e6f6ee;
-      --success-fg: #136f43;
-      --warn-bg: #fff4e5;
-      --warn-fg: #9a5200;
-      --danger-bg: #fdecec;
-      --danger-fg: #b42318;
-      --shadow: 0 10px 30px rgba(15, 59, 115, 0.08);
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, var(--blue-50) 0%, var(--bg-page) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    /* ==================== LOGIN VIEW ==================== */
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-
-    .bismillah-box {
-      font-size: 1.35rem;
-      color: var(--blue-800);
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 18px;
-      font-weight: 600;
-    }
-
-    .login-logo-box {
-      width: 86px;
-      height: 86px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: var(--blue-100);
-      border: 2px solid var(--blue-500);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .login-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .login-title {
-      font-size: 1.28rem;
-      font-weight: 700;
-      color: var(--blue-900);
-    }
-
-    .login-sub {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    /* ==================== APP SHELL ==================== */
-    .app-shell {
-      display: none;
-      min-height: 100vh;
-      flex-direction: column;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: linear-gradient(90deg, var(--blue-900) 0%, var(--blue-700) 100%);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 16px rgba(11, 41, 82, 0.22);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .hamburger-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      font-size: 1.25rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .brand-mini-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .brand-mini-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .brand-text h1 {
-      font-size: 0.96rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-text span {
-      display: block;
-      font-size: 0.74rem;
-      color: #c5dcf9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-logout {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-logout:hover { background: rgba(255, 255, 255, 0.24); }
-
-    .body-container {
-      display: flex;
-      flex: 1;
-      position: relative;
-    }
-
-    /* ==================== SIDEBAR ==================== */
-    .sidebar {
-      width: 264px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-    }
-
-    .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      margin-bottom: 5px;
-      border-radius: 11px;
-      border: none;
-      background: transparent;
-      color: var(--text-main);
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .nav-item:hover {
-      background: var(--blue-50);
-      color: var(--blue-700);
-    }
-
-    .nav-item.active {
-      background: var(--blue-100);
-      color: var(--blue-800);
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 41, 82, 0.45);
-      z-index: 35;
-    }
-
-    @media (max-width: 900px) {
-      .sidebar {
-        position: fixed;
-        top: 64px;
-        bottom: 0;
-        left: 0;
-        z-index: 38;
-        transform: translateX(-100%);
-        overflow-y: auto;
-      }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-backdrop.open { display: block; }
-    }
-
-    /* ==================== MAIN CONTENT ==================== */
-    .main-content {
-      flex: 1;
-      padding: 18px 16px 40px;
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .section-panel { display: none; }
-    .section-panel.active { display: block; }
-
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .page-header h2 {
-      font-size: 1.22rem;
-      color: var(--blue-900);
-    }
-
-    .page-header p {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 960px) {
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: 1fr; }
-    }
-
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--blue-800);
-      margin-top: 4px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    @media (max-width: 768px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    /* ==================== FORMS & BUTTONS ==================== */
-    .form-group { margin-bottom: 14px; text-align: left; }
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--blue-900);
-      margin-bottom: 6px;
-    }
-
-    .form-control, .form-select, .form-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #c3d7ef;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      color: var(--text-main);
-      background: #fff;
-    }
-
-    .form-control:focus, .form-select:focus, .form-textarea:focus {
-      outline: none;
-      border-color: var(--blue-600);
-      box-shadow: 0 0 0 3px rgba(29, 99, 184, 0.14);
-    }
-
-    .form-textarea { min-height: 86px; resize: vertical; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 15px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary { background: var(--blue-600); color: #fff; }
-    .btn-primary:hover { background: var(--blue-700); }
-    .btn-secondary { background: var(--blue-100); color: var(--blue-800); }
-    .btn-success { background: var(--success-bg); color: var(--success-fg); }
-    .btn-warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger-fg); }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-
-    /* ==================== TABLE ==================== */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      background: #fff;
-    }
-
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--blue-50);
-      color: var(--blue-900);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* ==================== MEDIA & EVENT ==================== */
-    .ratio-4x5-box {
-      width: 100%;
-      max-width: 240px;
-      aspect-ratio: 4 / 5;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ratio-4x5-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .ratio-landscape-box {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ratio-landscape-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .event-card {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 640px) {
-      .event-card { grid-template-columns: 1fr; }
-      .ratio-4x5-box { max-width: 100%; }
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    /* ==================== KOP RAPORT MODAL ==================== */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 41, 82, 0.55);
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(11, 41, 82, 0.25);
-    }
-
-    .kop-raport {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border-bottom: 3px solid var(--blue-800);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kop-logo {
-      width: 64px;
-      height: 64px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      background: var(--blue-900);
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 14px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    @media print {
-      .topbar, .sidebar, .no-print { display: none !important; }
-      .modal-backdrop { position: static; background: #fff; padding: 0; }
-      .modal-box { box-shadow: none; max-height: none; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YPI AT-TARTIL | Admin Lembaga</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#102942;--navy2:#1b3e61;--gold:#c99b45;--bg:#f3f6fa;--ink:#1c2938;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#158058;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.ico{width:17px;height:17px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d2137,#1f4566)}
+.login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 20px 60px #0003}
+.brand{font-weight:800;color:var(--navy);font-size:20px;display:flex;align-items:center;gap:10px}.sub{color:var(--muted);font-size:13px;margin:8px 0 24px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12.5px;font-weight:700;color:#475569}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3px #537a9e22}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+.btn:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);color:#152334}.btn.gold:hover{background:#d7aa55}.btn.light{background:#e9eef4;color:var(--navy)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:12px}
+.btn.green{background:#158058;color:#fff}.btn.green:hover{background:#116747}
+.btn:disabled{opacity:.55;cursor:not-allowed}.full{width:100%}
+.error{color:var(--red);font-size:13px;white-space:pre-wrap;margin-top:12px}.success{color:var(--green);font-size:13px}
+#app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;z-index:5}
+.side-brand{font-size:17px;font-weight:800;padding:4px 8px 22px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;border-bottom:1px solid #ffffff18;margin-bottom:14px}.side-brand span{display:block;color:#fff;font-size:15px;font-weight:800;overflow-wrap:anywhere;flex:1}.side-brand small{display:block;width:100%;color:#e2be76;font-size:10.5px;font-weight:600;letter-spacing:.06em}.institution-logo{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;display:none;box-shadow:0 4px 12px #0003}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.logo-preview{width:84px;height:84px;object-fit:contain;border:1px solid #e2e8f0;border-radius:14px;padding:6px;background:#fff}
+.nav{display:grid;gap:6px}.nav button{background:transparent;border:0;color:#d6e2ee;text-align:left;padding:11px 12px;border-radius:10px;font-weight:600;display:flex;align-items:center;gap:10px;font-size:13.5px}.nav button.active,.nav button:hover{background:#ffffff1c;color:#fff}
+.side-bottom{margin-top:auto}.side-bottom button{width:100%}
+.main{margin-left:255px;padding:26px;max-width:1500px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px;flex-wrap:wrap}.topbar h1{font-size:23px;margin:0;color:var(--navy);font-weight:800}.topbar p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 14px #10294206}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:8px;color:var(--navy)}
+.panel{margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}.panel h2{font-size:16.5px;margin:0;color:var(--navy);font-weight:800}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:280px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td .muted{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.link-name{border:0;background:transparent;color:#174e78;font-weight:800;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}.wa-link{color:#0b7a4b;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profile-item{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.profile-item small{display:block;color:var(--muted);margin-bottom:5px}.profile-item b{overflow-wrap:anywhere}.progress-card{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.progress-track{height:9px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:linear-gradient(90deg,#16845b,#70b78f);border-radius:20px}.empty{text-align:center;color:var(--muted);padding:30px}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8f5ee;color:#176443;font-size:11px;font-weight:700}.badge.off{background:#f1f5f9;color:#64748b}.badge.warn{background:#fef3c7;color:#92400e}
+.uuid-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#0f172a;max-width:100%}
+.uuid-chip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;user-select:all}
+.modal-backdrop{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal{background:#fff;width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0;font-size:18px;color:var(--navy)}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.notice{padding:12px 14px;border-radius:10px;background:#fff7e6;color:#79520e;font-size:13px;margin-bottom:16px;line-height:1.55}.hint{font-size:12px;color:#64748b;margin:6px 0 12px;line-height:1.5}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-btn.active{background:var(--navy);color:#fff}
+
+/* Banner, Video, Artikel & Event Showcase */
+.promo-banner{background:linear-gradient(125deg,#102942,#1e4d78 60%,#2c6b9e);border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.promo-banner small{font-size:10px;letter-spacing:.12em;font-weight:800;color:#f3d286;text-transform:uppercase}
+.promo-banner h2{margin:6px 0;font-size:21px;color:#fff}
+.promo-banner p{margin:0;font-size:13px;color:#dce8f5;max-width:580px;line-height:1.6}
+.promo-banner img{width:140px;height:95px;object-fit:cover;border-radius:12px;border:2px solid #ffffff30;flex-shrink:0}
+.content-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.media-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;cursor:pointer}
+.media-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #10294212}
+.media-cover{height:135px;background:linear-gradient(135deg,#193b5c,#2e6896);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:13px;position:relative;background-size:cover;background-position:center}
+.media-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1d3033,#0b1d30aa)}
+.media-cover > *{position:relative;z-index:1}
+.media-pill{align-self:flex-start;background:#ffffff28;backdrop-filter:blur(6px);padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.05em}
+.media-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.media-body h4{margin:0 0 6px;font-size:14px;color:var(--navy);line-height:1.4}
+.media-body p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.media-foot{margin-top:10px;padding-top:9px;border-top:1px solid #f1f5f9;font-size:11px;font-weight:700;color:#1d568a;display:flex;align-items:center;justify-content:space-between}
+
+/* Mobile App Bottom Bar */
+.mobile-bottom-nav{display:none}
+.mobile-logout-btn{display:none}
+
+@media(max-width:950px){.sidebar{width:210px}.main{margin-left:210px;padding:20px}.grid{grid-template-columns:repeat(2,1fr)}.content-showcase{grid-template-columns:1fr}}
+@media(max-width:760px){
+  #app{padding-bottom:84px}
+  .sidebar{position:static;width:100%;padding:12px 14px;border-radius:0}
+  .side-brand{padding:4px 4px 10px;margin-bottom:0;border-bottom:0}
+  .nav{display:none}
+  .side-bottom{display:none}
+  .mobile-logout-btn{display:inline-flex}
+  .main{margin:0;padding:14px 14px 24px}
+  .topbar{align-items:flex-start;gap:10px;margin-bottom:16px}
+  .topbar h1{font-size:19px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .stat{padding:13px;border-radius:14px}
+  .stat strong{font-size:22px}
+  .panel{padding:14px;border-radius:14px}
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{width:100%;border-radius:20px 20px 0 0;padding:20px 16px 26px;max-height:92vh}
+  .modal-grid{grid-template-columns:1fr}
+  .profile-grid{grid-template-columns:1fr}
+  .promo-banner{flex-direction:column;align-items:flex-start;padding:16px;border-radius:16px}
+  .promo-banner h2{font-size:17px}
+  .promo-banner img{width:100%;height:135px}
+  .toolbar input{max-width:100%;width:100%}
+  .mobile-bottom-nav{
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    position:fixed;
+    left:0;right:0;bottom:0;
+    background:#fffffffa;
+    backdrop-filter:blur(14px);
+    border-top:1px solid #dce5ee;
+    padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+    z-index:30;
+    box-shadow:0 -6px 24px #10294214;
+  }
+  .mobile-bottom-nav button{
+    border:0;
+    background:transparent;
+    color:#64748b;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    padding:5px 1px;
+    border-radius:10px;
+  }
+  .mobile-bottom-nav button small{font-size:8.5px;font-weight:700;line-height:1.1;white-space:nowrap}
+  .mobile-bottom-nav button.active{color:var(--navy);background:#eaf1f8}
+}
+</style>
 </head>
 <body>
+<section class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="brand" id="loginBrand"><i data-lucide="building-2" class="ico"></i> YPI AT-TARTIL <span style="color:#c99b45">•</span>ADMIN LEMBAGA</div>
+    <div class="sub">Masuk menggunakan akun Admin Lembaga yang sudah terdaftar.</div>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn full" id="loginBtn"><i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard</button>
+    </form>
+    <div id="loginError" class="error"></div>
+  </div>
+</section>
 
-  <!-- ==================== FORM LOGIN ADMIN LEMBAGA ==================== -->
-  <section id="loginView" class="login-wrapper">
-    <div class="login-card">
-      <div id="loginBismillah" class="bismillah-box">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-      <div class="login-logo-box">
-        <img id="loginBrandLogo" src="" alt="Logo Utama" style="display:none;" />
-        <span id="loginLogoFallback" style="font-weight:800;color:var(--blue-700);font-size:1.2rem;">AT</span>
-      </div>
-      <h2 id="loginOrgName" class="login-title">YPI AT-TARTIL</h2>
-      <p class="login-sub">Portal Login Admin Lembaga</p>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginEmail">Email Admin Lembaga</label>
-          <input type="email" id="loginEmail" class="form-control" placeholder="admin.lembaga@domain.com" required />
-        </div>
-        <div class="form-group">
-          <label for="loginPassword">Kata Sandi</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk Dashboard Lembaga</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- ==================== DASHBOARD LEMBAGA ==================== -->
-  <div id="appShell" class="app-shell">
+<div id="app">
+  <aside class="sidebar">
+    <div class="side-brand" id="sideBrand"><img id="institutionLogo" class="institution-logo" alt="Logo lembaga"><span id="sideInstitutionName">NAMA LEMBAGA</span><small>ADMINISTRASI LEMBAGA</small></div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i> Ringkasan</button>
+      <button data-page="students"><i data-lucide="graduation-cap" class="ico"></i> Data Siswa</button>
+      <button data-page="progress"><i data-lucide="trending-up" class="ico"></i> Progres Siswa</button>
+      <button data-page="classes"><i data-lucide="layers" class="ico"></i> Kelas</button>
+      <button data-page="programs"><i data-lucide="book-open" class="ico"></i> Program</button>
+      <button data-page="mentors"><i data-lucide="user-check" class="ico"></i> Pembimbing</button>
+      <button data-page="attendance"><i data-lucide="calendar-check" class="ico"></i> Absensi Pembimbing</button>
+      <button data-page="guardians"><i data-lucide="users" class="ico"></i> Orang Tua</button>
+    </nav>
+    <div class="side-bottom"><button class="btn light" id="logoutBtn"><i data-lucide="log-out" class="ico"></i> Keluar</button></div>
+  </aside>
+  <main class="main">
     <header class="topbar">
-      <div class="topbar-left">
-        <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Buka Menu">☰</button>
-        <div class="brand-mini-logo">
-          <img id="topbarBrandLogo" src="" alt="Logo Utama" style="display:none;" />
-          <span id="topbarLogoFallback" style="font-weight:800;color:var(--blue-800);font-size:0.85rem;">AT</span>
-        </div>
-        <div class="brand-text">
-          <h1 id="topbarInstitutionName">Dashboard Lembaga</h1>
-          <span id="topbarOrgSubtitle">YPI AT-TARTIL • Admin Lembaga</span>
-        </div>
+      <div><h1 id="pageTitle">Ringkasan</h1><p id="institutionName">Memuat lembaga...</p></div>
+      <div class="top-actions">
+        <button class="btn light small" id="editInstitutionLogo"><i data-lucide="image" class="ico"></i> Ubah Logo</button>
+        <button class="btn light small" id="refreshBtn"><i data-lucide="refresh-cw" class="ico"></i> Muat ulang</button>
+        <button class="btn danger small mobile-logout-btn" id="mobileLogoutBtn"><i data-lucide="log-out" class="ico"></i> Keluar</button>
       </div>
-      <button id="logoutBtn" class="btn-logout" type="button">Keluar</button>
     </header>
+    <div id="pageContent"></div>
+  </main>
 
-    <div class="body-container">
-      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+    <button class="active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i><small>Beranda</small></button>
+    <button data-page="students"><i data-lucide="graduation-cap" class="ico"></i><small>Siswa</small></button>
+    <button data-page="progress"><i data-lucide="trending-up" class="ico"></i><small>Progres</small></button>
+    <button data-page="classes"><i data-lucide="layers" class="ico"></i><small>Kelas</small></button>
+    <button data-page="programs"><i data-lucide="book-open" class="ico"></i><small>Program</small></button>
+    <button data-page="mentors"><i data-lucide="user-check" class="ico"></i><small>Guru</small></button>
+    <button data-page="attendance"><i data-lucide="calendar-check" class="ico"></i><small>Absen</small></button>
+    <button data-page="guardians"><i data-lucide="users" class="ico"></i><small>Wali</small></button>
+  </nav>
+</div>
 
-      <aside id="sidebar" class="sidebar">
-        <button class="nav-item active" data-panel="panelBeranda" type="button">
-          <span>📊</span><span>Beranda Lembaga</span>
-        </button>
-        <button class="nav-item" data-panel="panelSantri" type="button">
-          <span>🎓</span><span>Data Santri</span>
-        </button>
-        <button class="nav-item" data-panel="panelPembimbing" type="button">
-          <span>👩‍🏫</span><span>Pembimbing</span>
-        </button>
-        <button class="nav-item" data-panel="panelRaport" type="button">
-          <span>📄</span><span>Raport & Kop</span>
-        </button>
-        <button class="nav-item" data-panel="panelEvent" type="button">
-          <span>📅</span><span>Event Berjalan</span>
-        </button>
-        <button class="nav-item" data-panel="panelArtikel" type="button">
-          <span>📰</span><span>Artikel</span>
-        </button>
-        <button class="nav-item" data-panel="panelShort" type="button">
-          <span>🎬</span><span>Video Short</span>
-        </button>
-      </aside>
-
-      <main class="main-content">
-        <!-- BERANDA LEMBAGA -->
-        <section id="panelBeranda" class="section-panel active">
-          <div class="page-header">
-            <div>
-              <h2 id="welcomeInstitutionTitle">Beranda Lembaga</h2>
-              <p id="institutionInfoDesc">Pantau santri, pembimbing, raport, event berjalan, artikel, dan video Short.</p>
-            </div>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div class="stat-label">Total Santri</div>
-              <div id="statSantriCount" class="stat-value">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Pembimbing Aktif</div>
-              <div id="statPembimbingCount" class="stat-value">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Raport Terbit</div>
-              <div id="statRaportCount" class="stat-value">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Event Berjalan</div>
-              <div id="statEventActiveCount" class="stat-value">0</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 style="color:var(--blue-800);margin-bottom:8px;">Profil Lembaga</h3>
-            <p id="detailInstitutionMeta" style="font-size:0.9rem;color:var(--text-muted);">Memuat informasi lembaga...</p>
-          </div>
-        </section>
-
-        <!-- DATA SANTRI -->
-        <section id="panelSantri" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Data Santri Lembaga</h2>
-              <p>Kelola daftar santri yang terdaftar di lembaga Anda.</p>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 style="color:var(--blue-800);margin-bottom:12px;">Tambah Santri</h3>
-            <form id="addStudentForm">
-              <div class="grid-2">
-                <div class="form-group">
-                  <label for="studentName">Nama Lengkap Santri</label>
-                  <input type="text" id="studentName" class="form-control" required />
-                </div>
-                <div class="form-group">
-                  <label for="studentLevel">Kelas / Jenjang</label>
-                  <input type="text" id="studentLevel" class="form-control" placeholder="Contoh: Jilid 3 / Kelas 4" required />
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary">Simpan Santri</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nama Santri</th>
-                    <th>Kelas / Jenjang</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="studentsTableBody">
-                  <tr><td colspan="4" class="empty-state">Memuat data santri...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- PEMBIMBING -->
-        <section id="panelPembimbing" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Pembimbing Lembaga</h2>
-              <p>Daftar pembimbing yang terhubung dengan lembaga Anda.</p>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nama Pembimbing</th>
-                    <th>Peran di Lembaga</th>
-                    <th>Email / Kontak</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="mentorsTableBody">
-                  <tr><td colspan="4" class="empty-state">Memuat data pembimbing...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- RAPORT & KOP -->
-        <section id="panelRaport" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Raport Santri & Kop Resmi</h2>
-              <p>Lihat dan cetak raport santri dengan <strong>Kop Raport</strong> yang menggunakan logo utama Super Admin.</p>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nama Santri</th>
-                    <th>Periode</th>
-                    <th>Capaian / Rata-rata</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="raportsTableBody">
-                  <tr><td colspan="4" class="empty-state">Memuat data raport...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- EVENT BERJALAN (RASIO 4:5 + KONFIRMASI KEHADIRAN) -->
-        <section id="panelEvent" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Event Berjalan</h2>
-              <p>Event resmi dengan foto rasio <strong>4:5</strong>. Silakan konfirmasi status kehadiran Anda.</p>
-            </div>
-          </div>
-          <div id="eventsContainer"></div>
-        </section>
-
-        <!-- ARTIKEL (LANDSCAPE, JUDUL, DESKRIPSI) -->
-        <section id="panelArtikel" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Artikel Terpublikasi</h2>
-              <p>Artikel informasi & edukasi dengan gambar landscape.</p>
-            </div>
-          </div>
-          <div id="articlesContainer" class="grid-2"></div>
-        </section>
-
-        <!-- VIDEO SHORT -->
-        <section id="panelShort" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Video Short Terpublish</h2>
-              <p>Koleksi video YouTube Shorts yang dipublikasikan oleh Super Admin.</p>
-            </div>
-          </div>
-          <div id="shortsContainer" class="grid-2"></div>
-        </section>
-      </main>
-    </div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Form</h2><button class="btn light small" id="closeModal">Tutup</button></div>
+    <form id="modalForm"><div id="modalFields"></div><div id="modalError" class="error"></div>
+      <div class="modal-actions" id="modalActions"><button type="button" class="btn light" id="cancelModal">Batal</button><button class="btn" id="saveModal">Simpan</button></div>
+    </form>
   </div>
+</div>
 
-  <!-- ==================== MODAL PREVIEW RAPORT + KOP ==================== -->
-  <div id="raportModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-box">
-      <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-        <button id="printRaportBtn" class="btn btn-primary btn-sm" type="button">Cetak / Simpan PDF</button>
-        <button id="closeRaportModal" class="btn btn-secondary btn-sm" type="button">Tutup</button>
+<script>
+const SUPABASE_URL = "https://ydiuaazfozbsrxwefzje.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storageKey: "attartil-admin-lembaga-auth" }
+});
+
+let currentUser=null, institution=null, institutionMember=null;
+let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[]};
+let activePage="dashboard", modalSaveHandler=null;
+let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":'&#39;'}[c]));
+const errText=e=>e?.message||e?.details||String(e);
+function renderIcons(){ if(window.lucide) lucide.createIcons(); }
+function showError(target,msg){$(target).textContent=msg||""}
+function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; renderIcons(); }
+function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
+
+function formatWaNumber(phone){
+  let clean=String(phone||"").replace(/\D/g,"");
+  if(!clean) return "";
+  if(clean.startsWith("0")) clean="62"+clean.slice(1);
+  return clean;
+}
+function formatHariTanggalIndo(dateStr){
+  if(!dateStr) return "-";
+  const d=new Date(dateStr+"T00:00:00");
+  if(isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function buildReplacementWaText(att){
+  const sapaPengganti = att.replacement_gender === "female" ? "Ustadzah" : "Ustadz";
+  const sapaAsli = att.mentor_gender === "female" ? "Ustadzah" : "Ustadz";
+  const jazak = att.replacement_gender === "female" ? "jazakillah" : "jazakallah";
+  const namaPengganti = att.replacement_name || "Ustadz/Ustadzah";
+  const namaPembimbing = att.mentor_name || "Pembimbing";
+  const namaLembaga = institution?.name || att.institution_name || "Lembaga";
+  const hariTgl = formatHariTanggalIndo(att.attendance_date);
+  return `Assalamualaikum, ${sapaPengganti} ${namaPengganti}, izin konfirmasi ${sapaPengganti.toLowerCase()} menggantikan ${sapaAsli.toLowerCase()} ${namaPembimbing} untuk mengajar Al-Qur'an di lembaganya ${namaLembaga} pada hari ${hariTgl}. Semoga ${sapaPengganti.toLowerCase()} sehat ya, dan mohon di infokan apabila ada kendala teknis ya ${sapaPengganti.toLowerCase()}. ${jazak} atas ketersediaan ${sapaPengganti.toLowerCase()} untuk menggantikan ${sapaAsli.toLowerCase()} ${namaPembimbing} di hari tersebut.`;
+}
+function getReplacementWaUrl(att){
+  const phone=formatWaNumber(att.replacement_phone);
+  const text=encodeURIComponent(buildReplacementWaText(att));
+  return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+async function loadMentorAttendancesForInstitution(){
+  const localList=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i)||"";
+    if(k.startsWith(`attartil_${institution?.id||'inst'}_`) && k.endsWith("_attendances")){
+      try{
+        const arr=JSON.parse(localStorage.getItem(k)||"[]");
+        if(Array.isArray(arr)) localList.push(...arr);
+      }catch(_){}
+    }
+  }
+  let dbList=[];
+  try{
+    const {data,error}=await db.from("mentor_attendances").select("*").eq("institution_id",institution.id).order("attendance_date",{ascending:false}).order("created_at",{ascending:false}).limit(1500);
+    if(!error && Array.isArray(data)) dbList=data;
+  }catch(_){}
+  const merged=[];
+  const seen=new Set();
+  [...dbList, ...localList].forEach(item=>{
+    const key=item.id || `${item.mentor_user_id}_${item.attendance_date}_${item.replacement_name||""}`;
+    if(!seen.has(key)){ seen.add(key); merged.push(item); }
+  });
+  cache.mentorAttendances=merged.sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+}
+
+function getMentorAttendanceRecords(mentorUserId){
+  return cache.mentorAttendances.filter(a=>a.mentor_user_id===mentorUserId);
+}
+
+function filterAttendanceByMode(records, mode){
+  const now=new Date();
+  const ymNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const yearNow=String(now.getFullYear());
+  if(mode==="year"){
+    return records.filter(r=>String(r.attendance_date||"").startsWith(yearNow));
+  }
+  return records.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
+}
+
+function setAttendanceFilter(mode){
+  attendanceFilterMode=mode;
+  renderMentorAttendanceHistory(selectedAttendanceMentorId);
+}
+
+function exportAllAttendanceExcel(){
+  if(!window.XLSX){
+    alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const rows=cache.mentorAttendances.map((att,idx)=>{
+    const m=cache.mentors.find(x=>x.user_id===att.mentor_user_id);
+    const mentorName=att.mentor_name || m?.profile?.full_name || "Pembimbing";
+    const isHadir=att.status==="hadir";
+    const badalLabel=att.replacement_name
+      ? `${att.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${att.replacement_name}`
+      : (!isHadir ? "Badal belum diisi" : "-");
+    return {
+      "No": idx+1,
+      "Lembaga": institution?.name || "-",
+      "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
+      "Tanggal": att.attendance_date || "-",
+      "Kelas": att.class_name || "-",
+      "Nama Pembimbing": mentorName,
+      "Status Kehadiran": isHadir ? "Hadir" : "Tidak Hadir",
+      "Badal / Pengganti": badalLabel,
+      "Kontak Pengganti": att.replacement_phone || "-",
+      "Keterangan": att.notes || "-"
+    };
+  });
+
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{
+    "No":1,"Lembaga":institution?.name||"-","Hari / Tanggal":"-","Tanggal":"-","Kelas":"-","Nama Pembimbing":"-","Status Kehadiran":"-","Badal / Pengganti":"-","Kontak Pengganti":"-","Keterangan":"Belum ada data"
+  }]);
+  ws["!cols"]=[{wch:5},{wch:22},{wch:26},{wch:13},{wch:16},{wch:22},{wch:16},{wch:24},{wch:16},{wch:28}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Absensi Pembimbing");
+  const safeInst=(institution?.name||"Lembaga").replace(/[^a-zA-Z0-9_-]+/g,"_");
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Laporan_Absensi_Pembimbing_${safeInst}_${stamp}.xlsx`);
+}
+
+function exportMentorAttendanceHistoryExcel(mentorUserId){
+  if(!window.XLSX){
+    alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const m=cache.mentors.find(x=>x.user_id===mentorUserId);
+  const mentorName=m?.profile?.full_name || "Pembimbing";
+  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  const filterLabels={
+    current_month:"1_Bulan_Berjalan",
+    year:"Setahun",
+    monthly:"Tiap_Bulan",
+    day:"Per_Hari"
+  };
+  const modeSuffix=filterLabels[attendanceFilterMode]||"1_Bulan_Berjalan";
+
+  let rows=[];
+  if(attendanceFilterMode==="monthly"){
+    const grouped={};
+    allRecs.forEach(r=>{
+      const ym=String(r.attendance_date||"").slice(0,7) || "Tanpa Tanggal";
+      if(!grouped[ym]) grouped[ym]={ym,hadir:0,tidakHadir:0,badalList:[]};
+      if(r.status==="hadir") grouped[ym].hadir++;
+      else grouped[ym].tidakHadir++;
+      if(r.replacement_name){
+        grouped[ym].badalList.push(`${r.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${r.replacement_name} (${formatHariTanggalIndo(r.attendance_date)})`);
+      }
+    });
+    rows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map((g,idx)=>{
+      const labelMonth=/^\d{4}-\d{2}$/.test(g.ym)
+        ? new Date(g.ym+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})
+        : g.ym;
+      return {
+        "No": idx+1,
+        "Nama Pembimbing": mentorName,
+        "Lembaga": institution?.name || "-",
+        "Bulan": labelMonth,
+        "Hadir": g.hadir,
+        "Tidak Hadir": g.tidakHadir,
+        "Data Badal / Pengganti": g.badalList.length ? g.badalList.join("; ") : "Tidak ada badal"
+      };
+    });
+  } else {
+    const filtered=(attendanceFilterMode==="year" || attendanceFilterMode==="day")
+      ? filterAttendanceByMode(allRecs, attendanceFilterMode==="year" ? "year" : "current_month")
+      : allRecs;
+    rows=filtered.map((att,idx)=>{
+      const isHadir=att.status==="hadir";
+      const badalLabel=att.replacement_name
+        ? `${att.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${att.replacement_name}`
+        : (!isHadir ? "Badal belum diisi" : "-");
+      return {
+        "No": idx+1,
+        "Nama Pembimbing": mentorName,
+        "Lembaga": institution?.name || "-",
+        "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
+        "Tanggal": att.attendance_date || "-",
+        "Kelas": att.class_name || "-",
+        "Status Kehadiran": isHadir ? "Hadir" : "Tidak Hadir",
+        "Badal / Pengganti": badalLabel,
+        "Kontak Pengganti": att.replacement_phone || "-",
+        "Keterangan": att.notes || "-"
+      };
+    });
+  }
+
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"No":1,"Nama Pembimbing":mentorName,"Keterangan":"Belum ada riwayat absensi pada periode ini."}]);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Riwayat Absensi");
+  const safeMentor=mentorName.replace(/[^a-zA-Z0-9_-]+/g,"_");
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Absensi_${safeMentor}_${modeSuffix}_${stamp}.xlsx`);
+}
+
+function renderAttendanceMentorsList(){
+  const list=cache.mentors;
+  const rows=list.map(m=>{
+    const p=m.profile||{};
+    const recs=getMentorAttendanceRecords(m.user_id);
+    const now=new Date();
+    const ymNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+    const monthRecs=recs.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
+    const hadirCount=monthRecs.filter(r=>r.status==="hadir").length;
+    const badalCount=monthRecs.filter(r=>r.status!=="hadir" || r.replacement_name).length;
+    return `<tr>
+      <td><button class="link-name" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">${esc(p.full_name||"Pembimbing")}</button><div class="muted">${esc(p.phone||"-")}</div></td>
+      <td>${m.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td>
+      <td><span class="badge">${hadirCount} Hadir</span></td>
+      <td>${badalCount?`<span class="badge warn">${badalCount} Badal</span>`:'<span class="muted">0 Badal</span>'}</td>
+      <td><button class="btn gold small" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">Lihat History Absensi</button></td>
+    </tr>`;
+  }).join("");
+
+  $("pageContent").innerHTML=`
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Daftar Pembimbing (Klik untuk Riwayat Absensi)</h2>
+          <p class="muted" style="margin:4px 0 0">Pilih salah satu pembimbing untuk melihat riwayat absensi bulan berjalan, setahun, tiap bulan, per hari, serta data badal.</p>
+        </div>
+        <button class="btn green small" type="button" onclick="exportAllAttendanceExcel()"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Semua Absensi</button>
       </div>
-      <div id="raportPrintArea"></div>
-    </div>
-  </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nama Pembimbing</th><th>Status</th><th>Hadir (Bulan Ini)</th><th>Badal / Pengganti</th><th>Aksi</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada data pembimbing.</td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+  renderIcons();
+}
 
-  <div id="toast" class="toast"></div>
+function openMentorAttendanceHistory(mentorUserId){
+  selectedAttendanceMentorId=mentorUserId;
+  attendanceFilterMode="current_month";
+  renderMentorAttendanceHistory(mentorUserId);
+}
 
-  <script>
-    // =========================================================================
-    // KONFIGURASI SUPABASE (GANTI DENGAN URL & ANON KEY PROYEK ANDA)
-    // =========================================================================
-    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function renderMentorAttendanceHistory(mentorUserId){
+  const m=cache.mentors.find(x=>x.user_id===mentorUserId);
+  const mentorName=m?.profile?.full_name || "Pembimbing";
+  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  const filtered=(attendanceFilterMode==="year" || attendanceFilterMode==="day")
+    ? filterAttendanceByMode(allRecs, attendanceFilterMode==="year" ? "year" : "current_month")
+    : allRecs;
 
-    let currentUser = null;
-    let currentProfile = null;
-    let brandingData = null;
-    let activeInstitution = null;
-    let studentsList = [];
-    let mentorsList = [];
-    let raportsList = [];
-    let eventsList = [];
-    let rsvpsList = [];
-    let articlesList = [];
-    let shortsList = [];
+  const currentMonthRecs=filterAttendanceByMode(allRecs, "current_month");
+  const hadirBln=currentMonthRecs.filter(r=>r.status==="hadir").length;
+  const badalBln=currentMonthRecs.filter(r=>r.status!=="hadir" || r.replacement_name).length;
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2800);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    // =========================================================================
-    // BRANDING & LOGO UTAMA SUPER ADMIN (LOGIN + TOPBAR + KOP RAPORT)
-    // =========================================================================
-    async function loadBranding() {
-      const { data } = await sb
-        .from("platform_branding")
-        .select("*")
-        .eq("brand_key", "default")
-        .maybeSingle();
-
-      brandingData = data || {
-        organization_name: "YPI AT-TARTIL",
-        bismillah_text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-        logo_url: null
-      };
-
-      const orgName = brandingData.organization_name || "YPI AT-TARTIL";
-      const basmalah = brandingData.bismillah_text || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-      const logoUrl = brandingData.logo_url || "";
-
-      document.getElementById("loginOrgName").textContent = orgName;
-      document.getElementById("loginBismillah").textContent = basmalah;
-      document.getElementById("topbarOrgSubtitle").textContent = `${orgName} • Admin Lembaga`;
-
-      const loginImg = document.getElementById("loginBrandLogo");
-      const loginFb = document.getElementById("loginLogoFallback");
-      const topImg = document.getElementById("topbarBrandLogo");
-      const topFb = document.getElementById("topbarLogoFallback");
-
-      if (logoUrl) {
-        loginImg.src = logoUrl; loginImg.style.display = "block"; loginFb.style.display = "none";
-        topImg.src = logoUrl; topImg.style.display = "block"; topFb.style.display = "none";
-      } else {
-        loginImg.style.display = "none"; loginFb.style.display = "inline";
-        topImg.style.display = "none"; topFb.style.display = "inline";
+  let bodyHtml="";
+  if(attendanceFilterMode==="monthly"){
+    const grouped={};
+    allRecs.forEach(r=>{
+      const ym=String(r.attendance_date||"").slice(0,7) || "Tanpa Tanggal";
+      if(!grouped[ym]) grouped[ym]={ym,total:0,hadir:0,tidakHadir:0,badalList:[]};
+      grouped[ym].total++;
+      if(r.status==="hadir") grouped[ym].hadir++;
+      else grouped[ym].tidakHadir++;
+      if(r.replacement_name){
+        grouped[ym].badalList.push(`${r.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${r.replacement_name} (${formatHariTanggalIndo(r.attendance_date)})`);
       }
-    }
-
-    // =========================================================================
-    // LOGIN & RESOLUSI LEMBAGA AKTIF
-    // =========================================================================
-    async function resolveInstitutionForUser(userId) {
-      const { data: prof } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .maybeSingle();
-      currentProfile = prof || null;
-
-      const { data: members } = await sb
-        .from("institution_members")
-        .select("institution_id, role_in_institution, is_active")
-        .eq("user_id", userId)
-        .eq("is_active", true);
-
-      let instId = members?.[0]?.institution_id || null;
-
-      if (!instId) {
-        const { data: firstInst } = await sb
-          .from("institutions")
-          .select("*")
-          .limit(1)
-          .maybeSingle();
-        return firstInst || { id: null, name: "Lembaga Terdaftar", address: "-" };
-      }
-
-      const { data: inst } = await sb
-        .from("institutions")
-        .select("*")
-        .eq("id", instId)
-        .maybeSingle();
-
-      return inst || { id: instId, name: "Lembaga Terdaftar", address: "-" };
-    }
-
-    async function handleAuthenticatedUser(user) {
-      if (!user) return;
-      currentUser = user;
-      activeInstitution = await resolveInstitutionForUser(user.id);
-
-      const instName = activeInstitution?.name || "Dashboard Lembaga";
-      document.getElementById("topbarInstitutionName").textContent = instName;
-      document.getElementById("welcomeInstitutionTitle").textContent = instName;
-      document.getElementById("detailInstitutionMeta").textContent =
-        `Nama Lembaga: ${instName} • Alamat: ${activeInstitution?.address || "-"} • Akun: ${currentProfile?.full_name || user.email}`;
-
-      document.getElementById("loginView").style.display = "none";
-      document.getElementById("appShell").style.display = "flex";
-
-      await loadAllLembagaData();
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showToast("Login gagal: " + error.message);
-      await handleAuthenticatedUser(data.user);
     });
+    const monthRows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map(g=>{
+      const labelMonth = /^\d{4}-\d{2}$/.test(g.ym)
+        ? new Date(g.ym+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})
+        : g.ym;
+      return `<tr>
+        <td><b>${esc(labelMonth)}</b></td>
+        <td><span class="badge">${g.hadir} Hadir</span></td>
+        <td>${g.tidakHadir?`<span class="badge warn">${g.tidakHadir} Tidak Hadir</span>`:'<span class="muted">0</span>'}</td>
+        <td>${g.badalList.length ? g.badalList.map(b=>`<div>${esc(b)}</div>`).join("") : '<span class="muted">Tidak ada badal</span>'}</td>
+      </tr>`;
+    }).join("");
+    bodyHtml=`<div class="table-wrap"><table>
+      <thead><tr><th>Bulan</th><th>Hadir</th><th>Tidak Hadir</th><th>Data Badal / Pengganti</th></tr></thead>
+      <tbody>${monthRows||'<tr><td colspan="4" class="empty">Belum ada data absensi bulanan.</td></tr>'}</tbody>
+    </table></div>`;
+  } else {
+    const listToShow = attendanceFilterMode==="day" ? currentMonthRecs : filtered;
+    const rowsHtml=listToShow.map(att=>{
+      const isHadir = att.status === "hadir";
+      const hasBadal = Boolean(att.replacement_name) || !isHadir;
+      const waUrl = hasBadal ? getReplacementWaUrl(att) : "";
+      const badalText = att.replacement_name
+        ? `<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_gender==="female"?"Ustadzah":"Ustadz")} ${esc(att.replacement_name)}</a>${att.replacement_phone?`<div class="muted">WA: <a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_phone)}</a></div>`:""}`
+        : (!isHadir ? '<span class="badge warn">Badal belum diisi</span>' : '<span class="muted">-</span>');
+      return `<tr>
+        <td><b>${esc(formatHariTanggalIndo(att.attendance_date))}</b><div class="muted">${esc(att.class_name||"-")}</div></td>
+        <td>${isHadir?'<span class="badge">Hadir</span>':'<span class="badge warn">Tidak Hadir</span>'}</td>
+        <td>${badalText}</td>
+        <td>${esc(att.notes||"-")}</td>
+      </tr>`;
+    }).join("");
+    bodyHtml=`<div class="table-wrap"><table>
+      <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Status Kehadiran</th><th>Badal / Pengganti (Klik WA)</th><th>Keterangan</th></tr></thead>
+      <tbody>${rowsHtml||'<tr><td colspan="4" class="empty">Belum ada riwayat absensi pada periode ini.</td></tr>'}</tbody>
+    </table></div>`;
+  }
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      currentUser = null;
-      document.getElementById("appShell").style.display = "none";
-      document.getElementById("loginView").style.display = "flex";
-    });
+  const filterLabels={
+    current_month:"1 Bulan Berjalan",
+    year:"Tampilkan Setahun",
+    monthly:"Tampilkan Tiap Bulan",
+    day:"Tampilkan Per Hari"
+  };
 
-    // =========================================================================
-    // NAVIGASI SIDEBAR
-    // =========================================================================
-    const sidebar = document.getElementById("sidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-
-    function toggleSidebar(force) {
-      const open = typeof force === "boolean" ? force : !sidebar.classList.contains("open");
-      sidebar.classList.toggle("open", open);
-      backdrop.classList.toggle("open", open);
-    }
-
-    document.getElementById("hamburgerBtn").addEventListener("click", () => toggleSidebar());
-    backdrop.addEventListener("click", () => toggleSidebar(false));
-
-    document.querySelectorAll(".nav-item[data-panel]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
-        document.getElementById(btn.dataset.panel)?.classList.add("active");
-        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        toggleSidebar(false);
-      });
-    });
-
-    // =========================================================================
-    // MUAT DATA LEMBAGA, SANTRI, PEMBIMBING, RAPORT & KONTEN
-    // =========================================================================
-    async function loadAllLembagaData() {
-      const instId = activeInstitution?.id;
-
-      const [stuRes, memRes, rapRes, evRes, rsvpRes, artRes, shRes] = await Promise.all([
-        instId
-          ? sb.from("students").select("*").eq("institution_id", instId).order("created_at", { ascending: false })
-          : sb.from("students").select("*").limit(50),
-        instId
-          ? sb.from("institution_members").select("*, profiles(full_name, email)").eq("institution_id", instId)
-          : sb.from("institution_members").select("*, profiles(full_name, email)").limit(50),
-        instId
-          ? sb.from("student_raports").select("*").eq("institution_id", instId).order("created_at", { ascending: false })
-          : sb.from("student_raports").select("*").limit(50),
-        sb.from("portal_events").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false }),
-        sb.from("event_attendance_rsvps").select("*"),
-        sb.from("portal_articles").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false }),
-        sb.from("portal_shorts").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false })
-      ]);
-
-      studentsList = stuRes.data || [];
-      mentorsList = memRes.data || [];
-      raportsList = rapRes.data || [];
-      eventsList = evRes.data || [];
-      rsvpsList = rsvpRes.data || [];
-      articlesList = artRes.data || [];
-      shortsList = shRes.data || [];
-
-      document.getElementById("statSantriCount").textContent = String(studentsList.length);
-      document.getElementById("statPembimbingCount").textContent = String(mentorsList.length);
-      document.getElementById("statRaportCount").textContent = String(raportsList.length);
-      document.getElementById("statEventActiveCount").textContent = String(eventsList.length);
-
-      renderStudentsTable();
-      renderMentorsTable();
-      renderRaportsTable();
-      renderEvents();
-      renderArticles();
-      renderShorts();
-    }
-
-    // Santri
-    document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!activeInstitution?.id) return showToast("Lembaga belum teridentifikasi.");
-      const payload = {
-        institution_id: activeInstitution.id,
-        full_name: document.getElementById("studentName").value.trim(),
-        level_class: document.getElementById("studentLevel").value.trim(),
-        is_active: true
-      };
-      const { error } = await sb.from("students").insert(payload);
-      if (error) return showToast("Gagal menambah santri: " + error.message);
-      e.target.reset();
-      await loadAllLembagaData();
-      showToast("Santri berhasil ditambahkan.");
-    });
-
-    function renderStudentsTable() {
-      const tbody = document.getElementById("studentsTableBody");
-      if (!studentsList.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada data santri.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = studentsList.map((s) => {
-        const nama = s.full_name || s.name || "-";
-        const kelas = s.level_class || s.class_name || "-";
-        const aktif = s.is_active !== false;
-        return `
-          <tr>
-            <td><strong>${escapeHtml(nama)}</strong></td>
-            <td>${escapeHtml(kelas)}</td>
-            <td>${aktif ? "Aktif" : "Nonaktif"}</td>
-            <td>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="toggleStudentStatus('${s.id}', ${aktif})">
-                ${aktif ? "Nonaktifkan" : "Aktifkan"}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function toggleStudentStatus(id, currentActive) {
-      const { error } = await sb.from("students").update({ is_active: !currentActive }).eq("id", id);
-      if (error) return showToast("Gagal mengubah status santri: " + error.message);
-      await loadAllLembagaData();
-      showToast("Status santri diperbarui.");
-    }
-
-    // Pembimbing
-    function renderMentorsTable() {
-      const tbody = document.getElementById("mentorsTableBody");
-      if (!mentorsList.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada pembimbing terdaftar.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = mentorsList.map((m) => `
-        <tr>
-          <td><strong>${escapeHtml(m.profiles?.full_name || m.full_name || "Pembimbing")}</strong></td>
-          <td>${escapeHtml(m.role_in_institution || "Pembimbing")}</td>
-          <td>${escapeHtml(m.profiles?.email || "-")}</td>
-          <td>${m.is_active !== false ? "Aktif" : "Nonaktif"}</td>
-        </tr>
-      `).join("");
-    }
-
-    // Raport & Kop Raport (Logo Utama Super Admin)
-    function renderRaportsTable() {
-      const tbody = document.getElementById("raportsTableBody");
-      if (!raportsList.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada data raport.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = raportsList.map((r) => `
-        <tr>
-          <td><strong>${escapeHtml(r.nama_kapital || "-")}</strong></td>
-          <td>${escapeHtml(r.periode || "-")}</td>
-          <td>${escapeHtml(r.capaian_iqro || "-")} • Rata-rata: <strong>${escapeHtml(r.rata_rata ?? 0)}</strong></td>
-          <td>
-            <button class="btn btn-primary btn-sm" type="button" onclick="openRaportModal('${r.id}')">Lihat / Cetak</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function openRaportModal(id) {
-      const r = raportsList.find((x) => x.id === id);
-      if (!r) return;
-      const logoSrc = brandingData?.logo_url || r.kop_logo_url || "";
-      const orgTitle = brandingData?.organization_name || "YPI AT-TARTIL";
-
-      document.getElementById("raportPrintArea").innerHTML = `
-        <div class="kop-raport">
-          ${logoSrc ? `<img src="${escapeAttr(logoSrc)}" alt="Kop Logo" class="kop-logo" />` : ""}
-          <div>
-            <div style="font-size:0.78rem;color:var(--blue-700);font-weight:700;">${escapeHtml(orgTitle)}</div>
-            <h3 style="color:var(--blue-900);font-size:1.12rem;">${escapeHtml(r.lembaga_protasis || activeInstitution?.name || "RAPORT SANTRI")}</h3>
-            <small style="color:var(--text-muted);">Periode: ${escapeHtml(r.periode || "-")}</small>
-          </div>
+  $("pageContent").innerHTML=`
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Riwayat Absensi: ${esc(mentorName)}</h2>
+          <div class="muted">Filter aktif: <b>${esc(filterLabels[attendanceFilterMode]||"1 Bulan Berjalan")}</b> · Bulan ini: <b>${hadirBln} Hadir</b>, <b>${badalBln} Badal</b></div>
         </div>
-        <p style="margin-bottom:10px;"><strong>Nama Santri:</strong> ${escapeHtml(r.nama_kapital || "-")}</p>
-        <p style="margin-bottom:10px;"><strong>Capaian Iqro / Tilawah:</strong> ${escapeHtml(r.capaian_iqro || "-")} • <strong>Hafalan:</strong> ${escapeHtml(r.capaian_hafalan || "-")}</p>
-        <p style="margin-bottom:10px;"><strong>Nilai Rata-rata:</strong> ${escapeHtml(r.rata_rata ?? 0)}</p>
-        <p style="margin-bottom:16px;"><strong>Catatan:</strong> ${escapeHtml(r.catatan || "-")}</p>
-        <div style="text-align:right;font-size:0.88rem;">
-          <div>${escapeHtml(r.kota || "Sukabumi")}, ${escapeHtml(r.tanggal_terbit || "")}</div>
-          <div style="margin-top:36px;font-weight:700;">${escapeHtml(r.nama_pembimbing || "Pembimbing")}</div>
+        <div class="actions">
+          <button class="btn green small" type="button" onclick="exportMentorAttendanceHistoryExcel('${esc(mentorUserId)}')"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Riwayat</button>
+          <button class="btn light small" type="button" onclick="renderAttendanceMentorsList()"><i data-lucide="arrow-left" class="ico"></i> Semua Pembimbing</button>
         </div>
-      `;
-      document.getElementById("raportModal").classList.add("open");
+      </div>
+      <div class="filter-bar">
+        <button class="btn light small filter-btn ${attendanceFilterMode==='current_month'?'active':''}" type="button" onclick="setAttendanceFilter('current_month')">1 Bulan Berjalan</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='year'?'active':''}" type="button" onclick="setAttendanceFilter('year')">Tampilkan Setahun</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='monthly'?'active':''}" type="button" onclick="setAttendanceFilter('monthly')">Tampilkan Tiap Bulan</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='day'?'active':''}" type="button" onclick="setAttendanceFilter('day')">Tampilkan Per Hari</button>
+      </div>
+      ${bodyHtml}
+    </div>`;
+  renderIcons();
+}
+
+function normalizeLookupName(raw){
+  return String(raw||"")
+    .trim()
+    .toLowerCase()
+    .replace(/^(kelas|program)\s+/i,"")
+    .replace(/\s+/g," ");
+}
+
+function parseExcelDate(val){
+  if(val === null || val === undefined || val === "") return null;
+
+  if(typeof val === "number" && Number.isFinite(val)){
+    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+    const d = new Date(utcMs);
+    if(!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  }
+
+  if(val instanceof Date && !isNaN(val.getTime())){
+    return val.toISOString().slice(0, 10);
+  }
+
+  const str = String(val).trim();
+  if(!str) return null;
+
+  if(/^\d+$/.test(str)){
+    const num = Number(str);
+    const utcMs = Math.round((num - 25569) * 86400 * 1000);
+    const d = new Date(utcMs);
+    if(!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  }
+
+  const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(dmy){
+    const day = dmy[1].padStart(2, "0");
+    const month = dmy[2].padStart(2, "0");
+    const year = dmy[3];
+    return `${year}-${month}-${day}`;
+  }
+
+  const parsed = new Date(str);
+  if(!isNaN(parsed.getTime())){
+    return parsed.toISOString().slice(0, 10);
+  }
+
+  return null;
+}
+
+async function copyUuidText(uuid){
+  const val=String(uuid||"").trim();
+  if(!val) return;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(val);
+      alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
+      return;
     }
+  }catch(_){}
+  const ta=document.createElement("textarea");
+  ta.value=val;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
+}
 
-    document.getElementById("closeRaportModal").addEventListener("click", () => {
-      document.getElementById("raportModal").classList.remove("open");
+function uuidChipHtml(uuid){
+  if(!uuid) return `<span class="muted">-</span>`;
+  return `<div class="uuid-chip"><code title="${esc(uuid)}">${esc(uuid)}</code><button type="button" class="btn light small" style="padding:3px 7px;font-size:10.5px" onclick="copyUuidText('${esc(uuid)}')">Salin</button></div>`;
+}
+
+async function getProfile(userId){
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,platform_role,is_active").eq("id",userId).single();
+  if(error) throw error; return data;
+}
+async function resolveInstitution(){
+  const {data,error}=await db.from("institution_members").select("id,institution_id,user_id,role,is_active")
+    .eq("user_id",currentUser.id).eq("role","institution_admin").eq("is_active",true);
+  if(error) throw error;
+  if(!data?.length) throw new Error("Akun ini belum terdaftar sebagai Admin Lembaga yang aktif.");
+  institutionMember=data[0];
+  const result=await db.from("institutions").select("id,name,code,address,phone,email,is_active,logo_url").eq("id",institutionMember.institution_id).single();
+  if(result.error) throw result.error;
+  institution=result.data;
+  if(!institution.is_active) throw new Error("Lembaga sedang nonaktif. Hubungi Super Admin.");
+}
+function applyInstitutionBranding(){
+ const name=institution?.name||"Lembaga";
+ $("institutionName").textContent=name+" • Kode: "+(institution?.code||"-");
+ $("sideInstitutionName").textContent=name;
+ const logo=$("institutionLogo");
+ if(institution?.logo_url){
+   logo.src=institution.logo_url;
+   logo.style.display="block";
+ }else{
+   logo.removeAttribute("src");
+   logo.style.display="none";
+ }
+ document.title=name+" - Admin Lembaga";
+}
+
+function editInstitutionLogo(){
+ const current=institution?.logo_url||"";
+ $("modalActions").style.display="flex";
+ openModal("Identitas & Logo Lembaga",`
+  <div class="notice">Nama lembaga: <b>${esc(institution.name)}</b>. Unggah logo lembaga (PNG, JPG, atau WEBP; maksimal 2 MB).</div>
+  <div class="field"><label>Pilih File Logo Lembaga</label><input id="institution_logo_file" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  ${current?`<div style="margin-top:10px"><small class="muted" style="display:block;margin-bottom:6px">Logo saat ini:</small><img class="logo-preview" src="${esc(current)}" alt="Logo saat ini"></div>`:"<p class=muted>Belum ada logo lembaga.</p>"}`,
+ async()=>{
+  const file=$("institution_logo_file")?.files?.[0];
+  if(!file)throw new Error("Pilih file logo terlebih dahulu.");
+  if(file.size>2*1024*1024)throw new Error("Ukuran logo maksimal 2 MB.");
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type))throw new Error("Format logo harus PNG, JPG, atau WEBP.");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=`${institution.id}/logo-${Date.now()}.${ext}`;
+  const {error:uploadError}=await db.storage.from("institution-logos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  if(uploadError)throw new Error("Logo gagal diunggah ke storage: "+uploadError.message);
+  const {data:pub}=db.storage.from("institution-logos").getPublicUrl(path);
+  const logoUrl=pub.publicUrl;
+  const {data:updatedInst,error:updateError}=await db.from("institutions")
+    .update({logo_url:logoUrl})
+    .eq("id",institution.id)
+    .select("id,name,code,address,phone,email,is_active,logo_url")
+    .maybeSingle();
+  if(updateError)throw new Error("Gagal menyimpan URL logo ke database: "+updateError.message);
+  if(!updatedInst)throw new Error("Izin UPDATE tabel institutions ditolak oleh RLS Supabase.");
+  institution=updatedInst;
+  applyInstitutionBranding();
+ });
+}
+$("editInstitutionLogo").addEventListener("click",editInstitutionLogo);
+
+async function initSession(){
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+  if(!session){showLogin();return;}
+  currentUser=session.user;
+  const profile=await getProfile(currentUser.id);
+  if(!profile.is_active) throw new Error("Profil akun sedang nonaktif.");
+  await resolveInstitution();
+  applyInstitutionBranding();
+  showApp(); await loadAll(); renderPage("dashboard");
+}
+async function loadInstitutionWarnings(){
+  try{
+    const {data,error}=await db.functions.invoke("super-admin",{body:{action:"get_my_warnings"}});
+    if(error||data?.error) return "";
+    const warnings=data?.warnings||[];
+    if(!warnings.length) return "";
+    return `<div class="panel" style="border-left:4px solid #b43e38"><div class="panel-head"><h2>Peringatan dari Super Admin</h2></div>${warnings.map(w=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${esc(w.title)}</b><p>${esc(w.message)}</p><small class="muted">${new Date(w.created_at).toLocaleString("id-ID")}</small></div>`).join("")}</div>`;
+  }catch(e){return "";}
+}
+async function loadAll(){
+  const inst=institution.id;
+  await loadMentorAttendancesForInstitution();
+  const requests=await Promise.all([
+    db.from("students").select("*").eq("institution_id",inst).order("full_name"),
+    db.from("classes").select("*").eq("institution_id",inst).order("name"),
+    db.from("programs").select("*").eq("institution_id",inst).order("name"),
+    db.from("institution_members").select("id,user_id,role,is_active").eq("institution_id",inst).eq("role","mentor"),
+    db.from("portal_contents").select("*").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false})
+  ]);
+  for(let i=0;i<4;i++) if(requests[i].error) throw requests[i].error;
+  cache.students=requests[0].data||[]; cache.classes=requests[1].data||[]; cache.programs=requests[2].data||[];
+  cache.portalContents=requests[4].data||[];
+
+  const studentIdsForLinks=cache.students.map(s=>s.id);
+  if(studentIdsForLinks.length){
+    const [cm,sp,lr]=await Promise.all([
+      db.from("class_members").select("id,student_id,class_id,is_active").in("student_id",studentIdsForLinks).eq("is_active",true),
+      db.from("student_programs").select("id,student_id,program_id,status").in("student_id",studentIdsForLinks),
+      db.from("mentor_learning_records").select("id,student_id,class_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").in("student_id",studentIdsForLinks).order("assessment_date",{ascending:false}).order("created_at",{ascending:false}).limit(3000)
+    ]);
+    if(cm.error) throw cm.error;
+    if(sp.error) throw sp.error;
+    if(lr.error) throw lr.error;
+    cache.classMembers=cm.data||[];
+    cache.studentPrograms=sp.data||[];
+    cache.learningRecords=lr.data||[];
+  } else {
+    cache.classMembers=[]; cache.studentPrograms=[]; cache.learningRecords=[];
+  }
+  const mentorMembers=requests[3].data||[];
+  const ids=mentorMembers.map(x=>x.user_id);
+  let profiles=[];
+  if(ids.length){const p=await db.from("profiles").select("id,full_name,phone,email,address,occupation,avatar_url,is_active").in("id",ids);if(p.error)throw p.error;profiles=p.data||[];}
+  cache.mentors=mentorMembers.map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{full_name:"Profil tidak ditemukan"}}));
+  const classIds=cache.classes.map(c=>c.id);
+  if(classIds.length){const a=await db.from("class_mentors").select("id,class_id,mentor_user_id,is_active,assigned_at").in("class_id",classIds);if(a.error)throw a.error;cache.mentorAssignments=a.data||[];}else cache.mentorAssignments=[];
+  cache.mentorPayments=[];
+  if(ids.length){const pay=await db.functions.invoke("super-admin",{body:{action:"list_mentor_payment_details",user_ids:ids,institution_id:institution.id}});if(!pay.error&&!pay.data?.error)cache.mentorPayments=pay.data?.details||[];}
+  const studentIds=cache.students.map(s=>s.id);
+  if(studentIds.length){
+    const g=await db.from("student_guardians").select("*").in("student_id",studentIds);
+    if(g.error) throw g.error;
+    const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];let gp=[];
+    if(gids.length){const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);if(p.error)throw p.error;gp=p.data||[];}
+    cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{id:x.guardian_user_id,full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
+  }else cache.guardians=[];
+}
+
+function statCard(label,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`}
+function renderPage(page){
+  activePage=page;
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const titles={dashboard:"Ringkasan",students:"Data Siswa",progress:"Progres Siswa",classes:"Manajemen Kelas",programs:"Program Pembelajaran",mentors:"Data Pembimbing",attendance:"Absensi Pembimbing",guardians:"Orang Tua / Wali"};
+  $("pageTitle").textContent=titles[page]||"Dashboard";
+  if(page==="dashboard") renderDashboard();
+  if(page==="students") renderStudents();
+  if(page==="progress") renderProgressStudents();
+  if(page==="classes") renderClasses();
+  if(page==="programs") renderPrograms();
+  if(page==="mentors") renderMentors();
+  if(page==="attendance") renderAttendanceMentorsList();
+  if(page==="guardians") renderGuardians();
+  renderIcons();
+}
+
+function openPortalContentDetail(id){
+  const item=cache.portalContents.find(x=>x.id===id);
+  if(!item) return;
+  let mediaHtml="";
+  if(item.media_url){
+    if(item.content_type==="video" && /youtube\.com|youtu\.be/i.test(item.media_url)){
+      const vid=item.media_url.match(/(?:v=|youtu\.be\/)([^&?/]+)/)?.[1];
+      if(vid) mediaHtml=`<iframe style="width:100%;height:260px;border:0;border-radius:12px;margin-bottom:12px" src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe>`;
+    }else if(item.content_type==="video"){
+      mediaHtml=`<video controls style="width:100%;max-height:280px;border-radius:12px;margin-bottom:12px" src="${esc(item.media_url)}"></video>`;
+    }else{
+      mediaHtml=`<img style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="${esc(item.media_url)}">`;
+    }
+  }
+  const eventMeta=item.content_type==="event"?`<div class="notice"><b>Jadwal:</b> ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"}):"Segera diinformasikan"}<br><b>Lokasi:</b> ${esc(item.event_location||"Online / Lembaga")}</div>`:"";
+  openModal(item.title,`${mediaHtml}${eventMeta}<p style="line-height:1.7;color:#334155;white-space:pre-line">${esc(item.body||item.subtitle||"")}</p>`,null);
+  $("modalActions").style.display="none";
+}
+
+function formatCapaianAkhir(r){
+  if(!r) return "Belum ada penilaian";
+  if(r.learning_type==="iqro"){
+    const book=String(r.book_code||"Iqro").replace("iqro_","Iqro ").replaceAll("_"," ").trim();
+    const hal=r.page_number?` Hal. ${r.page_number}`:"";
+    const blok=Number(r.block_number)>0?` Blok ${r.block_number}`:"";
+    return `${book}${hal}${blok}`.trim();
+  }
+  const surah=r.surah_name||"Surat";
+  const ayat=Number(r.block_number)>0?` Ayat ${r.block_number}`:(r.page_number?` Hal. ${r.page_number}`:"");
+  return `${surah}${ayat}`.trim();
+}
+
+function exportMonthlyAchievementsExcel(){
+  if(!window.XLSX){
+    alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const now=new Date();
+  const cutoff=new Date(now.getFullYear(), now.getMonth()-1, now.getDate());
+  const periodeLabel=`${cutoff.toLocaleDateString("id-ID")} s/d ${now.toLocaleDateString("id-ID")}`;
+
+  const rows=cache.students.map((s,idx)=>{
+    const cm=cache.classMembers.find(x=>x.student_id===s.id);
+    const cls=cache.classes.find(x=>x.id===cm?.class_id);
+    const sp=cache.studentPrograms.find(x=>x.student_id===s.id);
+    const prog=cache.programs.find(x=>x.id===sp?.program_id);
+
+    const monthRecs=cache.learningRecords.filter(r=>{
+      if(r.student_id!==s.id) return false;
+      const rawDate=r.assessment_date || r.created_at;
+      if(!rawDate) return false;
+      const d=new Date(rawDate);
+      return !isNaN(d) && d>=cutoff;
     });
-    document.getElementById("printRaportBtn").addEventListener("click", () => window.print());
 
-    // Event Berjalan (4:5 + Konfirmasi Kehadiran)
-    function renderEvents() {
-      const container = document.getElementById("eventsContainer");
-      if (!eventsList.length) {
-        container.innerHTML = `<div class="card empty-state">Belum ada event berjalan.</div>`;
-        return;
-      }
+    const yangLanjut=monthRecs.filter(r=>["lanjut","lancar","hafal","murojaah"].includes(String(r.status||"").toLowerCase())).length;
+    const yangNgulang=monthRecs.filter(r=>["ulang","perlu_ulang","perbaiki","belum_setor"].includes(String(r.status||"").toLowerCase())).length;
+    const latest=monthRecs[0];
 
-      container.innerHTML = eventsList.map((ev) => {
-        const myRsvp = rsvpsList.find((x) => x.event_id === ev.id && x.respondent_user_id === currentUser?.id);
-        const hadirCount = rsvpsList.filter((x) => x.event_id === ev.id && x.attendance_status === "attending").length;
-        const absenCount = rsvpsList.filter((x) => x.event_id === ev.id && x.attendance_status === "not_attending").length;
+    return {
+      "No": idx+1,
+      "Nama Siswa": s.full_name || "-",
+      "Nama Lembaga": institution?.name || "-",
+      "Nama Kelas": cls?.name || "-",
+      "Program": prog?.name || "-",
+      "Periode": periodeLabel,
+      "Total Penilaian": monthRecs.length,
+      "Yang Lanjut": yangLanjut,
+      "Yang Ngulang": yangNgulang,
+      "Capaian Terakhir": formatCapaianAkhir(latest),
+      "Catatan": latest?.notes || "-"
+    };
+  });
 
-        return `
-          <div class="card event-card">
-            <div class="ratio-4x5-box">
-              ${ev.photo_url ? `<img src="${escapeAttr(ev.photo_url)}" alt="${escapeAttr(ev.title)}" />` : `<span style="color:var(--text-muted);font-size:0.82rem;">Rasio 4:5</span>`}
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws["!cols"]=[
+    {wch:5},{wch:24},{wch:24},{wch:18},{wch:18},{wch:24},
+    {wch:16},{wch:13},{wch:14},{wch:26},{wch:34}
+  ];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Capaian 1 Bulan");
+
+  const safeInst=(institution?.name||"Lembaga").replace(/[^a-zA-Z0-9_-]+/g,"_");
+  const stamp=now.toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Rekap_Capaian_1_Bulan_${safeInst}_${stamp}.xlsx`);
+}
+
+async function renderDashboard(){
+  const warningsHtml=await loadInstitutionWarnings();
+  const banners=cache.portalContents.filter(x=>x.content_type==="banner");
+  const topBanner=banners[0];
+  const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${topBanner.media_url?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
+
+  const showcaseItems=cache.portalContents.filter(x=>["video","article","event","photo"].includes(x.content_type)).slice(0,6);
+  const typeBadges={video:"Video",article:"Artikel",event:"Event",photo:"Galeri Foto"};
+  const showcaseHtml=showcaseItems.length?`
+    <div class="panel">
+      <div class="panel-head"><h2>Konten, Video, Artikel &amp; Event Pusat</h2><span class="muted">Publikasi Madeena Quran</span></div>
+      <div class="content-showcase">
+        ${showcaseItems.map(item=>`
+          <article class="media-card" onclick="openPortalContentDetail('${item.id}')">
+            <div class="media-cover" style="${item.media_url && !/youtube|mp4|webm/i.test(item.media_url)?`background-image:url('${esc(item.media_url)}')`:''}">
+              <span class="media-pill">${esc(typeBadges[item.content_type]||item.content_type)}</span>
+              <strong style="font-size:12px">${esc(item.category||"MADEENA")}</strong>
             </div>
-            <div>
-              <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(ev.title)}</h3>
-              <p style="font-size:0.9rem;white-space:pre-line;margin-bottom:10px;">${escapeHtml(ev.description)}</p>
-              <small style="color:var(--text-muted);">Hadir: <strong>${hadirCount}</strong> • Belum Bisa Hadir: <strong>${absenCount}</strong></small>
-              ${myRsvp ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--blue-800);">Status Anda saat ini: <strong>${myRsvp.attendance_status === "attending" ? "Hadir" : "Belum Bisa Hadir"}</strong></div>` : ""}
-              <div class="action-row">
-                <button class="btn btn-success btn-sm" type="button" onclick="setRsvp('${ev.id}', 'attending')">Hadir</button>
-                <button class="btn btn-warn btn-sm" type="button" onclick="setRsvp('${ev.id}', 'not_attending')">Belum Bisa Hadir</button>
+            <div class="media-body">
+              <div>
+                <h4>${esc(item.title)}</h4>
+                <p>${esc(item.subtitle||(item.body||"").slice(0,85)||"Klik untuk melihat detail.")}</p>
+              </div>
+              <div class="media-foot">
+                <span>${item.content_type==="event"&&item.event_date?new Date(item.event_date).toLocaleDateString("id-ID"):new Date(item.created_at).toLocaleDateString("id-ID")}</span>
+                <span>Buka →</span>
               </div>
             </div>
-          </div>
-        `;
-      }).join("");
-    }
+          </article>
+        `).join("")}
+      </div>
+    </div>`:"";
 
-    async function setRsvp(eventId, status) {
-      if (!currentUser) return;
-      const respondentName = currentProfile?.full_name || activeInstitution?.name || currentUser.email || "Admin Lembaga";
-      const { error } = await sb.from("event_attendance_rsvps").upsert({
-        event_id: eventId,
-        respondent_user_id: currentUser.id,
-        respondent_name: respondentName,
-        respondent_email: currentUser.email,
-        respondent_role: "institution_admin",
-        institution_id: activeInstitution?.id || null,
-        attendance_status: status
-      }, { onConflict: "event_id,respondent_user_id" });
-
-      if (error) return showToast("Gagal menyimpan kehadiran: " + error.message);
-      await loadAllLembagaData();
-      showToast(status === "attending" ? "Konfirmasi Hadir tersimpan." : "Konfirmasi Belum Bisa Hadir tersimpan.");
-    }
-
-    // Artikel Landscape
-    function renderArticles() {
-      const container = document.getElementById("articlesContainer");
-      if (!articlesList.length) {
-        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada artikel terpublikasi.</div>`;
-        return;
-      }
-      container.innerHTML = articlesList.map((a) => `
-        <div class="card">
-          <div class="ratio-landscape-box">
-            ${a.landscape_image_url ? `<img src="${escapeAttr(a.landscape_image_url)}" alt="${escapeAttr(a.title)}" />` : `<span style="color:var(--text-muted);font-size:0.82rem;">Landscape</span>`}
-          </div>
-          <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(a.title)}</h3>
-          <p style="font-size:0.88rem;color:var(--text-muted);white-space:pre-line;">${escapeHtml(a.description)}</p>
+  $("pageContent").innerHTML=`
+    ${warningsHtml}
+    ${bannerHtml}
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Rekap &amp; Export Capaian Siswa (1 Bulan)</h2>
+          <p class="muted" style="margin:4px 0 0">Unduh laporan Excel rekap capaian siswa selama 1 bulan terakhir.</p>
         </div>
-      `).join("");
+        <button class="btn green" type="button" onclick="exportMonthlyAchievementsExcel()">
+          <i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Capaian (1 Bulan)
+        </button>
+      </div>
+    </div>
+    <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
+    ${showcaseHtml}
+    <div class="panel"><div class="panel-head"><h2>Informasi Lembaga</h2></div>
+      <p><b>${esc(institution.name)}</b></p><p class="muted">Kode: ${esc(institution.code)}</p>
+      <p class="muted">${esc(institution.address||"Alamat belum diisi")}</p><p class="muted">${esc(institution.phone||"Nomor telepon belum diisi")} · ${esc(institution.email||"Email belum diisi")}</p>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Penilaian Pembelajaran Terbaru</h2><span class="muted">${cache.learningRecords.length} catatan</span></div>
+      ${cache.learningRecords.slice(0,8).map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee"><div><b>${esc(cache.students.find(s=>s.id===r.student_id)?.full_name||"Santri")}</b><div class="muted">${esc(learningUnitLabel(r))}</div><div class="muted">${esc(r.assessment_date||"")}</div></div><div class="badge ${['ulang','perbaiki','perlu_ulang'].includes(r.status)?'off':''}">${esc(learningStatusLabel(r.status))}</div></div>`).join("")||'<p class="muted">Belum ada catatan penilaian dari pembimbing.</p>'}
+    </div>`;
+  renderIcons();
+}
+
+function learningStatusLabel(status){return ({lanjut:"Lanjut",perbaiki:"Perbaiki",ulang:"Ulang",lancar:"Lancar",perlu_ulang:"Perlu diulang",hafal:"Hafal",murojaah:"Murojaah",belum_setor:"Belum disetor"})[status]||status||"Belum dinilai";}
+function learningUnitLabel(r){if(r.learning_type==="iqro"){return `${String(r.book_code||"").replace("iqro_","Iqro ").replace("_"," ")} • Halaman ${r.page_number}`;}return `${r.learning_type==="tahfidz"?"Tahfidz":"Tahsin"} • Juz ${r.juz_number} • ${r.surah_name||"Surat"} • Hal. ${r.page_number} • Blok ${r.block_number}`;}
+
+function tableShell(title,button,content){return `<div class="panel"><div class="panel-head"><h2>${title}</h2><div class="actions">${button||""}</div></div>${content}</div>`}
+function renderStudents(){
+ const rows=cache.students.map(s=>studentRow(s)).join("");
+ const studentBtns=`
+   <button class="btn green" type="button" onclick="openImportStudentsModal()"><i data-lucide="file-up" class="ico"></i> Import Excel</button>
+   <button class="btn gold" type="button" onclick="newStudent()"><i data-lucide="plus" class="ico"></i> Tambah Siswa</button>
+ `;
+ $("pageContent").innerHTML=tableShell("Daftar Siswa",studentBtns,`
+ <div class="toolbar"><input id="studentSearch" placeholder="Cari nama atau kode siswa..." oninput="filterStudents()"></div>
+ <div class="table-wrap"><table><thead><tr><th>Nama / Kode</th><th>Panggilan</th><th>Jenis kelamin</th><th>Kelas</th><th>Program</th><th>Progres</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="studentRows">${rows||'<tr><td colspan="8" class="empty">Belum ada data siswa.</td></tr>'}</tbody></table></div>`);
+}
+function studentRow(s){
+ const cm=cache.classMembers.find(x=>x.student_id===s.id);
+ const sp=cache.studentPrograms.find(x=>x.student_id===s.id);
+ const cls=cache.classes.find(x=>x.id===cm?.class_id);
+ const prog=cache.programs.find(x=>x.id===sp?.program_id);
+ const gender=s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":"-";
+ const progress=cache.learningRecords.filter(r=>r.student_id===s.id);
+ const progressText=`Iqro ${progress.filter(r=>r.learning_type==="iqro").length} · Tahsin ${progress.filter(r=>r.learning_type==="tahsin").length} · Tahfidz ${progress.filter(r=>r.learning_type==="tahfidz").length}`;
+ return `<tr><td><button class="link-name" onclick="openStudentProfile('${s.id}')">${esc(s.full_name)}</button><div class="muted">${esc(s.student_code||"Tanpa kode")}</div></td><td>${esc(s.nickname||"-")}</td><td>${gender}</td><td>${esc(cls?.name||"-")}</td><td>${esc(prog?.name||"-")}</td><td><div class="muted">${progressText}</div><button class="btn gold small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button></td><td>${s.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editStudent('${s.id}')">Edit</button><button class="btn ${s.is_active?'light':'gold'} small" onclick="setStudentActive('${s.id}',${!s.is_active})">${s.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteStudentPermanent('${s.id}')">Hapus</button></div></td></tr>`;
+}
+function filterStudents(){const q=$("studentSearch").value.toLowerCase();$("studentRows").innerHTML=cache.students.filter(s=>(s.full_name+" "+(s.student_code||"")).toLowerCase().includes(q)).map(s=>studentRow(s)).join("")||'<tr><td colspan="8" class="empty">Tidak ditemukan.</td></tr>'}
+
+function inferProgramTypeFromText(text){
+  const t=String(text||"").toLowerCase();
+  if(t.includes("tahf")) return "tahfidz";
+  if(t.includes("tahsin")) return "tahsin";
+  if(t.includes("iqro")||t.includes("iqra")) return "iqro";
+  return "tahsin";
+}
+
+async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
+  const clean=String(rawProgName||"").trim();
+  if(!clean) return null;
+  const norm=normalizeLookupName(clean);
+  let found=cache.programs.find(p=>normalizeLookupName(p.name)===norm || normalizeLookupName(p.code)===norm);
+  if(found) return found;
+
+  const baseCode=(clean.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_|_$/g,"")||"PROG").slice(0,12);
+  const code=`${baseCode}_${Math.floor(100+Math.random()*900)}`;
+  const {data:created,error}=await db.from("programs").insert({
+    institution_id:institution.id,
+    code,
+    name:clean,
+    program_type:inferProgramTypeFromText(clean+" "+fallbackType),
+    is_active:true
+  }).select("*").single();
+  if(error) throw error;
+  cache.programs.push(created);
+  return created;
+}
+
+async function ensureClassByName(rawClassName, programId=null){
+  const clean=String(rawClassName||"").trim();
+  if(!clean) return null;
+  const norm=normalizeLookupName(clean);
+  let found=cache.classes.find(c=>normalizeLookupName(c.name)===norm);
+  if(found){
+    if(programId && !found.program_id){
+      await db.from("classes").update({program_id:programId}).eq("id",found.id).eq("institution_id",institution.id);
+      found.program_id=programId;
+    }
+    return found;
+  }
+
+  let targetProgId=programId;
+  if(!targetProgId){
+    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin");
+    targetProgId=defaultProg?.id||null;
+  }
+
+  const {data:created,error}=await db.from("classes").insert({
+    institution_id:institution.id,
+    name:clean,
+    program_id:targetProgId,
+    is_active:true
+  }).select("*").single();
+  if(error) throw error;
+  cache.classes.push(created);
+  return created;
+}
+
+function downloadStudentImportTemplate(){
+  if(!window.XLSX){alert("Library XLSX belum termuat.");return;}
+  const sample=[
+    {
+      "nama_lengkap":"Ahmad Fauzan",
+      "kode_siswa":"SNT-001",
+      "nama_panggilan":"Fauzan",
+      "jenis_kelamin":"L",
+      "tanggal_lahir":"2016-05-12",
+      "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "nama_kelas":"Madinah",
+      "nama_program":"Tahfidz",
+      "alamat":"Jl. Merdeka No. 10",
+      "catatan":""
+    },
+    {
+      "nama_lengkap":"Aisyah Zahra",
+      "kode_siswa":"SNT-002",
+      "nama_panggilan":"Aisyah",
+      "jenis_kelamin":"P",
+      "tanggal_lahir":"2017-02-20",
+      "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "nama_kelas":"Palestin",
+      "nama_program":"Tahsin",
+      "alamat":"Jl. Sudirman No. 5",
+      "catatan":""
+    }
+  ];
+  const ws=XLSX.utils.json_to_sheet(sample);
+  ws["!cols"]=[{wch:22},{wch:14},{wch:15},{wch:15},{wch:15},{wch:15},{wch:18},{wch:18},{wch:24},{wch:20}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Template_Siswa");
+  XLSX.writeFile(wb,"Template_Import_Siswa.xlsx");
+}
+
+function openImportStudentsModal(){
+  openModal("Import Data Siswa dari Excel",`
+    <div class="notice">
+      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Profil Siswa</b>.
+      <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
+    </div>
+    <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
+  `, async ()=>{
+    if(!window.XLSX) throw new Error("Library XLSX belum termuat.");
+    const file=$("excel_student_file")?.files?.[0];
+    if(!file) throw new Error("Pilih file Excel terlebih dahulu.");
+    const buf=await file.arrayBuffer();
+    const wb=XLSX.read(buf,{type:"array"});
+    const firstSheet=wb.Sheets[wb.SheetNames[0]];
+    const rawRows=XLSX.utils.sheet_to_json(firstSheet,{defval:""});
+    if(!rawRows.length) throw new Error("File Excel kosong atau tidak memiliki baris data.");
+
+    let insertedCount=0;
+
+    for(const r of rawRows){
+      const fullName=String(r.nama_lengkap ?? r.full_name ?? r.nama ?? "").trim();
+      if(!fullName) continue;
+
+      const rawGender=String(r.jenis_kelamin ?? r.gender ?? "").trim().toLowerCase();
+      const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f") ? "female" : "male";
+
+      const studentCode=String(r.kode_siswa ?? r.student_code ?? r.nis ?? "").trim() || null;
+      const nickname=String(r.nama_panggilan ?? r.nickname ?? r.panggilan ?? "").trim() || null;
+      const birthDate=parseExcelDate(r.tanggal_lahir ?? r.birth_date);
+      const enrollDate=parseExcelDate(r.tanggal_masuk ?? r.enrollment_date) || new Date().toISOString().slice(0,10);
+      const address=String(r.alamat ?? r.address ?? "").trim() || null;
+      const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
+
+      const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
+      const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
+
+      const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
+      const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
+      const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
+
+      const {data:created,error}=await db.from("students").insert({
+        institution_id:institution.id,
+        full_name:fullName,
+        student_code:studentCode,
+        nickname,
+        gender,
+        birth_date:birthDate,
+        enrollment_date:enrollDate,
+        address,
+        notes,
+        is_active:true
+      }).select("id").single();
+      if(error) throw new Error(`Baris "${fullName}" gagal disimpan: ${error.message}`);
+
+      if(matchedClass?.id){
+        await db.from("class_members").insert({
+          class_id:matchedClass.id,
+          student_id:created.id,
+          is_active:true,
+          joined_at:new Date().toISOString().slice(0,10)
+        });
+      }
+      if(targetProgId){
+        await db.from("student_programs").insert({
+          student_id:created.id,
+          program_id:targetProgId,
+          started_at:new Date().toISOString().slice(0,10),
+          status:"active"
+        });
+      }
+      insertedCount++;
     }
 
-    // Video Short
-    function renderShorts() {
-      const container = document.getElementById("shortsContainer");
-      if (!shortsList.length) {
-        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada video Short terpublish.</div>`;
-        return;
-      }
-      container.innerHTML = shortsList.map((s) => `
-        <div class="card">
-          <div class="ratio-landscape-box" style="background:#0b192c;">
-            <img src="${escapeAttr(s.thumbnail_url || `https://i.ytimg.com/vi/${s.youtube_video_id}/hqdefault.jpg`)}" alt="${escapeAttr(s.title)}" />
-          </div>
-          <h3 style="color:var(--blue-900);margin-bottom:4px;">${escapeHtml(s.title)}</h3>
-          <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;white-space:pre-line;">${escapeHtml(s.description)}</p>
-          <a class="btn btn-primary btn-sm" href="${escapeAttr(s.youtube_url)}" target="_blank" rel="noopener">Tonton di YouTube Shorts</a>
-        </div>
-      `).join("");
+    if(!insertedCount) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
+    alert(`Berhasil mengimpor ${insertedCount} data siswa beserta kelas dan programnya.`);
+  });
+  renderIcons();
+}
+
+function editStudentClassAndProgram(studentId){
+  const s=cache.students.find(x=>x.id===studentId);if(!s)return;
+  const activeCm=cache.classMembers.find(x=>x.student_id===studentId && x.is_active);
+  const activeSp=cache.studentPrograms.find(x=>x.student_id===studentId && (!x.status || x.status==="active")) || cache.studentPrograms.find(x=>x.student_id===studentId);
+
+  const classOpts=cache.classes.filter(c=>c.is_active || c.id===activeCm?.class_id).map(c=>({value:c.id,label:c.name}));
+  const progOpts=cache.programs.filter(p=>p.is_active || p.id===activeSp?.program_id).map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"}));
+
+  openModal("Atur Kelas & Program: "+s.full_name,`
+    <div class="notice">Tentukan atau perbarui kelas dan program pembelajaran untuk <b>${esc(s.full_name)}</b>.</div>
+    ${selectField("sp_class","Kelas Siswa",classOpts,activeCm?.class_id||"",false)}
+    ${selectField("sp_program","Program Pembelajaran",progOpts,activeSp?.program_id||"",false)}
+  `, async ()=>{
+    const newClassId=val("sp_class");
+    const newProgId=val("sp_program");
+    const today=new Date().toISOString().slice(0,10);
+
+    await db.from("class_members").update({is_active:false}).eq("student_id",studentId).eq("is_active",true);
+    if(newClassId){
+      await db.from("class_members").insert({
+        class_id:newClassId,
+        student_id:studentId,
+        is_active:true,
+        joined_at:today
+      });
     }
 
-    (async function init() {
-      await loadBranding();
-      const { data: { session } } = await sb.auth.getSession();
-      if (session?.user) {
-        await handleAuthenticatedUser(session.user);
+    if(newProgId){
+      const existingSp=cache.studentPrograms.find(x=>x.student_id===studentId);
+      if(existingSp){
+        await db.from("student_programs").update({program_id:newProgId,status:"active"}).eq("id",existingSp.id);
+      }else{
+        await db.from("student_programs").insert({
+          student_id:studentId,
+          program_id:newProgId,
+          started_at:today,
+          status:"active"
+        });
       }
-    })();
-  </script>
+    }
+  });
+}
+
+function openStudentLearningProgress(studentId){
+ const student=cache.students.find(s=>s.id===studentId);if(!student)return;
+ const rows=cache.learningRecords.filter(r=>r.student_id===studentId).sort((a,b)=>String(b.assessment_date||"").localeCompare(String(a.assessment_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ const html=rows.map(r=>`<div style="padding:12px;border:1px solid #e2eae5;border-radius:10px;margin:8px 0"><b>${esc(learningUnitLabel(r))}</b><p class="muted" style="margin:5px 0">${esc(learningStatusLabel(r.status))} · ${esc(r.assessment_date||"")}</p><p class="muted">${esc(r.notes||"Tidak ada catatan.")}</p></div>`).join("");
+ $("pageTitle").textContent="Progres Siswa";
+ $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><h2>${esc(student.full_name)}</h2><button class="btn light small" onclick="renderPage('students')">Kembali</button></div>${html||'<div class="empty">Belum ada hasil penilaian.</div>'}</div>`;
+}
+function profileItem(label,value){return `<div class="profile-item"><small>${esc(label)}</small><b>${esc(value||"Belum diisi")}</b></div>`;}
+function openMentorProfile(userId){
+ const m=cache.mentors.find(x=>x.user_id===userId);if(!m)return;
+ const p=m.profile||{};const pay=cache.mentorPayments.find(x=>x.user_id===userId)||{};
+ const assigned=cache.mentorAssignments.filter(a=>a.mentor_user_id===userId);
+ const classes=assigned.map(a=>cache.classes.find(c=>c.id===a.class_id)).filter(Boolean);
+ const clsHtml=classes.length?classes.map(c=>{const prog=cache.programs.find(x=>x.id===c.program_id);return `<div class="progress-card"><b>${esc(c.name)}</b><div class="muted">${esc(prog?.name||"Program belum ditentukan")} · ${esc(programTypeLabel(prog?.program_type||""))}</div></div>`}).join(""):'<div class="empty">Belum ada kelas yang diamanahkan.</div>';
+ $("pageTitle").textContent="Profil Pembimbing";
+ $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(p.full_name||"Profil Pembimbing")}</h2><div class="muted">Profil dan amanah pembimbing</div></div><button class="btn light small" onclick="renderPage('mentors')">Kembali</button></div><div class="profile-grid">${profileItem("Nama lengkap",p.full_name)}${profileItem("Alamat",p.address)}${profileItem("Nomor HP",p.phone)}${profileItem("Email",p.email)}${profileItem("Pekerjaan",p.occupation)}${profileItem("Status keanggotaan",m.is_active?"Aktif":"Nonaktif")}</div><h3>Informasi Rekening</h3><div class="profile-grid">${profileItem("Nama bank",pay.bank_name)}${profileItem("Cabang",pay.bank_branch)}${profileItem("Nomor rekening",pay.account_number)}${profileItem("Nama pemilik rekening",pay.account_name)}</div><h3 style="margin-top:22px">Kelas yang Diamanahkan (${classes.length})</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:10px">${clsHtml}</div></div>`;
+}
+
+function openStudentProfile(studentId){
+ const s=cache.students.find(x=>x.id===studentId);if(!s)return;
+ const memberships=cache.classMembers.filter(x=>x.student_id===studentId).map(x=>cache.classes.find(c=>c.id===x.class_id)).filter(Boolean);
+ const programs=cache.studentPrograms.filter(x=>x.student_id===studentId).map(x=>cache.programs.find(p=>p.id===x.program_id)).filter(Boolean);
+ const guardians=cache.guardians.filter(g=>g.student_id===studentId);
+ const recs=cache.learningRecords.filter(r=>r.student_id===studentId);
+ const guardianUuidHtml=guardians.length
+   ? guardians.map(g=>`<div style="margin-bottom:8px"><b>${esc(g.profile?.full_name||"Wali")}</b> (${esc(g.relationship||"-")})<br>${uuidChipHtml(g.guardian_user_id)}</div>`).join("")
+   : `<span class="muted">Belum ada akun orang tua/wali terhubung</span>`;
+ $("pageTitle").textContent="Profil Siswa";
+ $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(s.full_name)}</h2><div class="muted">Profil siswa · ${esc(s.student_code||"Tanpa kode")}</div></div><div class="actions"><button class="btn gold small" onclick="editStudentClassAndProgram('${s.id}')"><i data-lucide="sliders" class="ico"></i> Atur Kelas &amp; Program</button><button class="btn light small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button><button class="btn light small" onclick="renderPage('students')">Kembali</button></div></div>
+ <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",s.notes)}</div>
+ <div class="profile-item" style="margin-top:12px"><small>UUID Akun Orang Tua / Wali</small>${guardianUuidHtml}</div>
+ <h3>Kelas yang Diikuti</h3><p>${memberships.map(c=>`<span class="badge">${esc(c.name)}</span>`).join(" ")||"Belum masuk kelas"}</p><h3>Program Pembelajaran</h3><p>${programs.map(p=>`<span class="badge">${esc(p.name)}</span>`).join(" ")||"Belum ada program"}</p><h3>Orang Tua / Wali</h3><p>${guardians.map(g=>esc(g.profile?.full_name)+" ("+esc(g.relationship)+")").join(" · ")||"Belum terhubung"}</p><div class="notice">Total catatan pembelajaran: <b>${recs.length}</b>.</div></div>`;
+ renderIcons();
+}
+
+function renderProgressStudents(){
+ const rows=cache.students.map(s=>progressStudentCard(s)).join("");
+ $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>Tracking Progres Siswa</h2><div class="muted">Cari siswa dan pantau catatan pembelajaran terbaru</div></div></div><div class="toolbar"><input id="progressSearch" placeholder="Cari nama, kode siswa, atau kelas..." oninput="filterProgressStudents()" style="max-width:420px"></div><div id="progressStudentList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(245px,1fr));margin-top:16px">${rows||'<div class="empty">Belum ada siswa.</div>'}</div></div>`;
+}
+function progressStudentCard(s){
+ const recs=cache.learningRecords.filter(r=>r.student_id===s.id);const done=recs.filter(r=>["lanjut","selesai","baik","lulus"].includes(String(r.status||"").toLowerCase())).length;const total=recs.length;const pct=total?Math.round(done/total*100):0;const cm=cache.classMembers.find(x=>x.student_id===s.id);const cl=cache.classes.find(x=>x.id===cm?.class_id);const latest=recs.slice().sort((a,b)=>String(b.assessment_date||b.created_at||"").localeCompare(String(a.assessment_date||a.created_at||"")))[0];
+ return `<div class="progress-card" data-search="${esc((s.full_name+" "+(s.student_code||"")+" "+(cl?.name||"")).toLowerCase())}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><button class="link-name" onclick="openStudentProfile('${s.id}')">${esc(s.full_name)}</button><div class="muted">${esc(s.student_code||"Tanpa kode")} · ${esc(cl?.name||"Belum ada kelas")}</div></div><span class="badge ${s.is_active?'':'off'}">${s.is_active?'Aktif':'Nonaktif'}</span></div><div style="display:flex;justify-content:space-between;margin-top:15px"><b>${total} catatan</b><b>${done} berstatus Lanjut</b></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="muted">Terakhir: ${esc(latest?.assessment_date||"Belum ada penilaian")}</div><button class="btn gold small" style="margin-top:12px" onclick="openStudentLearningProgress('${s.id}')">Buka detail progres</button></div>`;
+}
+function filterProgressStudents(){const q=$("progressSearch").value.toLowerCase();const cards=[...document.querySelectorAll("#progressStudentList [data-search]")];let n=0;cards.forEach(c=>{const show=c.dataset.search.includes(q);c.style.display=show?"block":"none";if(show)n++;});let empty=document.getElementById("progressNoResult");if(!n){if(!empty){empty=document.createElement("div");empty.id="progressNoResult";empty.className="empty";empty.textContent="Siswa tidak ditemukan.";$("progressStudentList").appendChild(empty);}}else if(empty)empty.remove();}
+function normalizeProgramTypeAdmin(value){
+ const v=String(value||"").trim().toLowerCase();
+ if(v.includes("tahf"))return "tahfidz";
+ if(v.includes("tahsin"))return "tahsin";
+ if(v.includes("iqro")||v.includes("iqra"))return "iqro";
+ return v;
+}
+function programTypeLabel(type){return ({iqro:"Iqro",tahsin:"Tahsin",tahfidz:"Tahfidz"})[normalizeProgramTypeAdmin(type)]||type||"-";}
+function renderClasses(){
+ const rows=cache.classes.map(c=>{
+  const program=cache.programs.find(p=>p.id===c.program_id);
+  const memberCount=cache.classMembers.filter(m=>m.class_id===c.id && m.is_active).length;
+  return `<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.academic_year||"Tahun ajaran belum diisi")}</div></td><td>${esc(program?.name||"-")}<div class="muted">${esc(programTypeLabel(program?.program_type))}</div></td><td><span class="badge">${memberCount} siswa</span></td><td>${c.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editClass('${c.id}')">Edit</button><button class="btn ${c.is_active?'light':'gold'} small" onclick="setClassActive('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteClassPermanent('${c.id}')">Hapus</button></div></td></tr>`;
+ }).join("");
+ $("pageContent").innerHTML=tableShell("Daftar Kelas",'<button class="btn gold" onclick="newClass()"><i data-lucide="plus" class="ico"></i> Buat Kelas</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Kelas</th><th>Program</th><th>Anggota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada kelas.</td></tr>'}</tbody></table></div>`);
+}
+function renderPrograms(){
+ const rows=cache.programs.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="muted">${esc(p.code)}</div></td><td>${esc(programTypeLabel(p.program_type))}</td><td>${p.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editProgram('${p.id}')">Edit</button><button class="btn ${p.is_active?'light':'gold'} small" onclick="setProgramActive('${p.id}',${!p.is_active})">${p.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteProgramPermanent('${p.id}')">Hapus</button></div></td></tr>`).join("");
+ $("pageContent").innerHTML=tableShell("Program Pembelajaran",'<button class="btn gold" onclick="newProgram()"><i data-lucide="plus" class="ico"></i> Tambah Program</button>',`<div class="table-wrap"><table><thead><tr><th>Program</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Belum ada program.</td></tr>'}</tbody></table></div>`);
+}
+function renderMentors(){
+ const rows=cache.mentors.map(m=>`<tr><td><button class="link-name" onclick="openMentorProfile('${m.user_id}')">${esc(m.profile.full_name)}</button></td><td>${esc(m.profile.phone||"-")}</td><td>${m.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Diarsipkan</span>'}</td><td><div class="actions">${m.is_active?`<button class="btn light small" onclick="assignMentor('${m.user_id}')">Tugaskan ke kelas</button>`:''}<button class="btn ${m.is_active?'light':'gold'} small" onclick="setMentorActive('${m.user_id}',${!m.is_active})">${m.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteMentorPermanent('${m.user_id}')">Hapus</button></div></td></tr>`).join("");
+ $("pageContent").innerHTML=tableShell("Pembimbing Lembaga",'<button class="btn gold" onclick="newMentor()"><i data-lucide="plus" class="ico"></i> Tambah Pembimbing</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Pembimbing</th><th>Telepon</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Belum ada pembimbing pada lembaga ini.</td></tr>'}</tbody></table></div>`);
+}
+function renderGuardians(){
+ const rows=cache.guardians.map(g=>`<tr><td><b>${esc(g.profile.full_name)}</b><div class="muted">${esc(g.profile.phone||"")}</div></td><td>${uuidChipHtml(g.guardian_user_id)}</td><td>${esc(g.student?.full_name||"Siswa tidak ditemukan")}</td><td>${esc(g.relationship)}</td><td>${g.is_primary?"Utama":"Tambahan"}</td><td><button class="btn danger small" onclick="deleteGuardianLink('${g.id}')">Hapus hubungan</button></td></tr>`).join("");
+ $("pageContent").innerHTML=tableShell("Orang Tua / Wali",'<button class="btn gold" onclick="newGuardianLink()"><i data-lucide="plus" class="ico"></i> Hubungkan Wali</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Wali</th><th>UUID Akun Wali</th><th>Nama Siswa</th><th>Hubungan</th><th>Jenis</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">Belum ada hubungan wali.</td></tr>'}</tbody></table></div>`);
+}
+function openModal(title,fields,handler){
+ $("modalActions").style.display="flex";
+ $("modalTitle").textContent=title;$("modalFields").innerHTML=fields;showError("modalError","");
+ $("modalBackdrop").style.display="flex";modalSaveHandler=handler;
+}
+function closeModal(){$("modalBackdrop").style.display="none";$("modalForm").onsubmit=null;modalSaveHandler=null}
+function val(id){return $(id)?.value?.trim()||null}
+function field(id,label,type="text",value="",required=false,extra=""){return `<div class="field"><label for="${id}">${label}${required?" *":""}</label><input id="${id}" type="${type}" value="${esc(value??"")}" ${required?"required":""} ${extra}></div>`}
+function selectField(id,label,options,value="",required=false){return `<div class="field"><label for="${id}">${label}${required?" *":""}</label><select id="${id}" ${required?"required":""}><option value="">Pilih ${label.toLowerCase()}</option>${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`).join("")}</select></div>`}
+async function submitModal(){
+ if(!modalSaveHandler){closeModal();return;}
+ try{$("saveModal").disabled=true;await modalSaveHandler();closeModal();await loadAll();renderPage(activePage);}
+ catch(e){showError("modalError",errText(e));}
+ finally{$("saveModal").disabled=false;}
+}
+$("modalForm").addEventListener("submit",e=>{e.preventDefault();submitModal()});
+function activeProgramOptions(){
+ return cache.programs.filter(p=>p.is_active && ["iqro","tahsin","tahfidz"].includes(normalizeProgramTypeAdmin(p.program_type)))
+   .map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"}));
+}
+function refreshStudentClassOptions(){
+ const programId=$("s_program")?.value;
+ const classSelect=$("s_class");if(!classSelect)return;
+ const matching=cache.classes.filter(c=>c.is_active&&c.program_id===programId);
+ classSelect.innerHTML='<option value="">Pilih kelas sesuai program</option>'+matching.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+ classSelect.disabled=!programId||!matching.length;
+ if(!matching.length&&programId)showError("modalError","Belum ada kelas aktif yang terhubung ke program ini.");
+ else showError("modalError","");
+}
+function newStudent(){
+ const activePrograms=activeProgramOptions();
+ if(!activePrograms.length){alert("Program Iqro, Tahsin, atau Tahfidz belum tersedia. Buat program terlebih dahulu.");return;}
+ openModal("Tambah Siswa",`
+ <div class="modal-grid">
+  ${field("s_name","Nama lengkap","text","",true)}
+  ${field("s_code","Kode siswa")}
+  ${field("s_nick","Nama panggilan")}
+  ${selectField("s_gender","Jenis kelamin",[{value:"male",label:"Laki-laki"},{value:"female",label:"Perempuan"}],"",true)}
+  ${field("s_birth","Tanggal lahir","date")}
+  ${field("s_enroll","Tanggal masuk","date",new Date().toISOString().slice(0,10))}
+  ${selectField("s_program","Program pembelajaran",activePrograms,"",true)}
+  ${selectField("s_class","Kelas",[],"",true)}
+ </div>
+ <div class="field"><label>Alamat</label><textarea id="s_address"></textarea></div>
+ <div class="field"><label>Catatan</label><textarea id="s_notes"></textarea></div>`,
+ async()=>{
+   const programId=val("s_program"),classId=val("s_class");
+   if(!programId||!classId)throw new Error("Pilih program dan kelas yang sesuai.");
+   const payload={institution_id:institution.id,full_name:val("s_name"),student_code:val("s_code"),nickname:val("s_nick"),gender:val("s_gender"),birth_date:val("s_birth"),enrollment_date:val("s_enroll"),address:val("s_address"),notes:val("s_notes"),is_active:true};
+   const {data:created,error}=await db.from("students").insert(payload).select("id").single();
+   if(error)throw error;
+   const studentId=created.id;
+   await db.from("class_members").insert({class_id:classId,student_id:studentId,is_active:true,joined_at:new Date().toISOString().slice(0,10)});
+   await db.from("student_programs").insert({student_id:studentId,program_id:programId,started_at:new Date().toISOString().slice(0,10),status:"active"});
+ });
+ $("s_program").addEventListener("change",refreshStudentClassOptions);
+ $("s_class").disabled=true;
+}
+function editStudent(id){
+ const s=cache.students.find(x=>x.id===id);if(!s)return;
+ openModal("Edit Data Siswa",`
+ <div class="modal-grid">
+  ${field("s_name","Nama lengkap","text",s.full_name,true)}
+  ${field("s_code","Kode siswa","text",s.student_code)}
+  ${field("s_nick","Nama panggilan","text",s.nickname)}
+  ${selectField("s_gender","Jenis kelamin",[{value:"male",label:"Laki-laki"},{value:"female",label:"Perempuan"}],s.gender,true)}
+  ${field("s_birth","Tanggal lahir","date",s.birth_date)}
+  ${field("s_enroll","Tanggal masuk","date",s.enrollment_date)}
+ </div>
+ <div class="field"><label>Alamat</label><textarea id="s_address">${esc(s.address||"")}</textarea></div>
+ <div class="field"><label>Catatan</label><textarea id="s_notes">${esc(s.notes||"")}</textarea></div>`,
+ async()=>{
+  const {error}=await db.from("students").update({full_name:val("s_name"),student_code:val("s_code"),nickname:val("s_nick"),gender:val("s_gender"),birth_date:val("s_birth"),enrollment_date:val("s_enroll"),address:val("s_address"),notes:val("s_notes")}).eq("id",id).eq("institution_id",institution.id);
+  if(error)throw error;
+ });
+}
+async function deleteStudentPermanent(id){
+ const s=cache.students.find(x=>x.id===id);if(!s)return;
+ if(!confirm(`HAPUS PERMANEN siswa ${s.full_name}?`))return;
+ try{
+  for(const table of ["mentor_learning_records","student_guardians","student_programs","class_members"]){
+   await db.from(table).delete().eq("student_id",id);
+  }
+  const {error}=await db.from("students").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
+  await loadAll();renderPage("students");
+ }catch(e){alert("Penghapusan siswa gagal: "+errText(e));}
+}
+async function deleteClassPermanent(id){
+ const c=cache.classes.find(x=>x.id===id);if(!c)return;
+ if(!confirm(`HAPUS PERMANEN kelas ${c.name}?`))return;
+ try{
+  for(const table of ["mentor_learning_records","class_members","class_mentors"]){await db.from(table).delete().eq("class_id",id);}
+  const {error}=await db.from("classes").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
+  await loadAll();renderPage("classes");
+ }catch(e){alert("Penghapusan kelas gagal: "+errText(e));}
+}
+async function deleteProgramPermanent(id){
+ const p=cache.programs.find(x=>x.id===id);if(!p)return;
+ if(!confirm(`HAPUS PERMANEN program ${p.name}?`))return;
+ try{
+  const {error}=await db.from("programs").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
+  await loadAll();renderPage("programs");
+ }catch(e){alert("Penghapusan program gagal: "+errText(e));}
+}
+async function deleteMentorPermanent(userId){
+ const m=cache.mentors.find(x=>x.user_id===userId);if(!m)return;
+ if(!confirm(`Hapus pembimbing dari lembaga ini?`))return;
+ try{
+  await db.from("class_mentors").delete().eq("mentor_user_id",userId).in("class_id",cache.classes.map(c=>c.id));
+  const {error}=await db.from("institution_members").delete().eq("id",m.id).eq("role","mentor");if(error)throw error;
+  await loadAll();renderPage("mentors");
+ }catch(e){alert("Penghapusan pembimbing gagal: "+errText(e));}
+}
+async function deleteGuardianLink(id){
+ if(!confirm("Hapus hubungan wali dengan siswa ini?"))return;
+ const {error}=await db.from("student_guardians").delete().eq("id",id);if(error){alert(errText(error));return;}await loadAll();renderPage("guardians");
+}
+async function setStudentActive(id,active){
+ const {error}=await db.from("students").update({is_active:active}).eq("id",id).eq("institution_id",institution.id);
+ if(error){alert(errText(error));return;}await loadAll();renderPage("students");
+}
+async function setClassActive(id,active){
+ const {error}=await db.from("classes").update({is_active:active}).eq("id",id).eq("institution_id",institution.id);
+ if(error){alert(errText(error));return;}await loadAll();renderPage("classes");
+}
+async function setProgramActive(id,active){
+ const {error}=await db.from("programs").update({is_active:active}).eq("id",id).eq("institution_id",institution.id);
+ if(error){alert(errText(error));return;}await loadAll();renderPage("programs");
+}
+async function setMentorActive(userId,active){
+ const m=cache.mentors.find(x=>x.user_id===userId);if(!m)return;
+ const {error}=await db.from("institution_members").update({is_active:active}).eq("id",m.id).eq("role","mentor");
+ if(error){alert(errText(error));return;}await loadAll();renderPage("mentors");
+}
+function newProgram(){openModal("Tambah Program",`<div class="modal-grid">${field("p_code","Kode program","text","",true)}${field("p_name","Nama program","text","",true)}${selectField("p_type","Jenis program",[{value:"iqro",label:"Iqro"},{value:"tahfidz",label:"Tahfidz"},{value:"tahsin",label:"Tahsin"},{value:"other",label:"Lainnya"}],"iqro",true)}</div><div class="field"><label>Deskripsi</label><textarea id="p_desc"></textarea></div>`,async()=>{const {error}=await db.from("programs").insert({institution_id:institution.id,code:val("p_code"),name:val("p_name"),program_type:val("p_type"),description:val("p_desc"),is_active:true});if(error)throw error;});}
+function editProgram(id){const p=cache.programs.find(x=>x.id===id);if(!p)return;openModal("Edit Program",`<div class="modal-grid">${field("p_code","Kode program","text",p.code,true)}${field("p_name","Nama program","text",p.name,true)}${selectField("p_type","Jenis program",[{value:"iqro",label:"Iqro"},{value:"tahfidz",label:"Tahfidz"},{value:"tahsin",label:"Tahsin"},{value:"other",label:"Lainnya"}],p.program_type,true)}</div><div class="field"><label>Deskripsi</label><textarea id="p_desc">${esc(p.description||"")}</textarea></div>`,async()=>{const {error}=await db.from("programs").update({code:val("p_code"),name:val("p_name"),program_type:val("p_type"),description:val("p_desc")}).eq("id",id).eq("institution_id",institution.id);if(error)throw error;});}
+function newClass(){openModal("Buat Kelas",`<div class="modal-grid">${field("c_name","Nama kelas","text","",true)}${field("c_year","Tahun ajaran","text","",false,'placeholder="2026/2027"')}${selectField("c_program","Program",cache.programs.filter(p=>p.is_active).map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"})),"",true)}</div><div class="field"><label>Deskripsi</label><textarea id="c_desc"></textarea></div>`,async()=>{const {error}=await db.from("classes").insert({institution_id:institution.id,name:val("c_name"),academic_year:val("c_year"),program_id:val("c_program"),description:val("c_desc"),is_active:true});if(error)throw error;});}
+function editClass(id){const c=cache.classes.find(x=>x.id===id);if(!c)return;openModal("Edit Kelas",`<div class="modal-grid">${field("c_name","Nama kelas","text",c.name,true)}${field("c_year","Tahun ajaran","text",c.academic_year)}${selectField("c_program","Program",cache.programs.map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"})),c.program_id,true)}</div><div class="field"><label>Deskripsi</label><textarea id="c_desc">${esc(c.description||"")}</textarea></div><div class="field"><label>Status</label><select id="c_active"><option value="true" ${c.is_active?"selected":""}>Aktif</option><option value="false" ${!c.is_active?"selected":""}>Nonaktif</option></select></div>`,async()=>{const {error}=await db.from("classes").update({name:val("c_name"),academic_year:val("c_year"),program_id:val("c_program"),description:val("c_desc"),is_active:val("c_active")==="true"}).eq("id",id).eq("institution_id",institution.id);if(error)throw error;});}
+function selectMarkup(id,options){return `<select id="${id}"><option value="">Tidak dipilih</option>${options.map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select>`}
+function newMentor(){
+ openModal("Tambah Pembimbing",`
+  <div class="modal-grid">
+   ${field("m_name","Nama lengkap","text","",true)}
+   ${field("m_phone","Nomor telepon")}
+   ${field("m_email","Email untuk login","email","",true)}
+   ${field("m_password","Password awal","password","",true,'minlength="8"')}
+  </div>`,
+  async()=>{
+   const {data,error}=await db.functions.invoke("super-admin",{body:{action:"create_mentor",institution_id:institution.id,full_name:val("m_name"),email:val("m_email"),phone:val("m_phone"),password:val("m_password")}});
+   if(error||data?.error)throw new Error(data?.error||error.message);
+  });
+}
+function assignMentor(userId){
+ const mentor=cache.mentors.find(m=>m.user_id===userId);if(!mentor)return;
+ const opts=cache.classes.filter(c=>c.is_active).map(c=>({value:c.id,label:c.name}));
+ openModal("Tugaskan Pembimbing ke Kelas",`
+  <div class="field"><label>Pembimbing</label><input value="${esc(mentor.profile.full_name||"")}" disabled></div>
+  <div class="field"><label>Kelas</label>${selectMarkup("mentor_class",opts)}</div>`,async()=>{
+   const classId=val("mentor_class");if(!classId)throw new Error("Pilih kelas.");
+   await db.from("class_mentors").upsert({class_id:classId,mentor_user_id:userId,is_active:true,assigned_at:new Date().toISOString().slice(0,10)},{onConflict:"class_id,mentor_user_id"});
+ });
+}
+async function newGuardianLink(){
+ const students=cache.students.filter(s=>s.is_active);
+ const studentOpts=students.map(s=>({value:s.id,label:s.full_name}));
+ openModal("Hubungkan Akun Orang Tua/Wali",`<div class="field"><label>Siswa</label>${selectMarkup("g_student",studentOpts)}</div>${field("g_user","UUID akun wali","text","",true)}<div class="modal-grid">${selectField("g_relation","Hubungan",[{value:"ayah",label:"Ayah"},{value:"ibu",label:"Ibu"},{value:"wali",label:"Wali"}],"wali",true)}${selectField("g_primary","Jenis wali",[{value:"true",label:"Wali utama"},{value:"false",label:"Wali tambahan"}],"false",true)}</div>`,async()=>{const {error}=await db.from("student_guardians").insert({student_id:val("g_student"),guardian_user_id:val("g_user")?.trim(),relationship:val("g_relation"),is_primary:val("g_primary")==="true"});if(error)throw error;});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>renderPage(b.dataset.page)));
+document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.addEventListener("click",()=>renderPage(b.dataset.page)));
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;showError("loginError","");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;currentUser=data.user;await resolveInstitution();applyInstitutionBranding();showApp();await loadAll();renderPage("dashboard");}catch(e){await db.auth.signOut();showLogin();showError("loginError",errText(e));}finally{$("loginBtn").disabled=false;}});
+const doLogoutLembaga=async()=>{await db.auth.signOut();currentUser=null;institution=null;showLogin();};
+$("logoutBtn").addEventListener("click",doLogoutLembaga);
+$("mobileLogoutBtn").addEventListener("click",doLogoutLembaga);
+$("refreshBtn").addEventListener("click",async()=>{try{await loadAll();renderPage(activePage);}catch(e){alert(errText(e));}});
+$("closeModal").addEventListener("click",closeModal);$("cancelModal").addEventListener("click",closeModal);
+$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal();});
+(async()=>{renderIcons();try{await initSession();}catch(e){showLogin();showError("loginError",errText(e));}})();
+</script>
 </body>
 </html>
