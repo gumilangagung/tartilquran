@@ -262,13 +262,123 @@ function filterAttendanceByMode(records, mode){
   if(mode==="year"){
     return records.filter(r=>String(r.attendance_date||"").startsWith(yearNow));
   }
-  // Default: 1 bulan berjalan (bulan berjalan saat ini)
   return records.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
 }
 
 function setAttendanceFilter(mode){
   attendanceFilterMode=mode;
   renderMentorAttendanceHistory(selectedAttendanceMentorId);
+}
+
+function exportAllAttendanceExcel(){
+  if(!window.XLSX){
+    alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const rows=cache.mentorAttendances.map((att,idx)=>{
+    const m=cache.mentors.find(x=>x.user_id===att.mentor_user_id);
+    const mentorName=att.mentor_name || m?.profile?.full_name || "Pembimbing";
+    const isHadir=att.status==="hadir";
+    const badalLabel=att.replacement_name
+      ? `${att.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${att.replacement_name}`
+      : (!isHadir ? "Badal belum diisi" : "-");
+    return {
+      "No": idx+1,
+      "Lembaga": institution?.name || "-",
+      "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
+      "Tanggal": att.attendance_date || "-",
+      "Kelas": att.class_name || "-",
+      "Nama Pembimbing": mentorName,
+      "Status Kehadiran": isHadir ? "Hadir" : "Tidak Hadir",
+      "Badal / Pengganti": badalLabel,
+      "Kontak Pengganti": att.replacement_phone || "-",
+      "Keterangan": att.notes || "-"
+    };
+  });
+
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{
+    "No":1,"Lembaga":institution?.name||"-","Hari / Tanggal":"-","Tanggal":"-","Kelas":"-","Nama Pembimbing":"-","Status Kehadiran":"-","Badal / Pengganti":"-","Kontak Pengganti":"-","Keterangan":"Belum ada data"
+  }]);
+  ws["!cols"]=[{wch:5},{wch:22},{wch:26},{wch:13},{wch:16},{wch:22},{wch:16},{wch:24},{wch:16},{wch:28}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Absensi Pembimbing");
+  const safeInst=(institution?.name||"Lembaga").replace(/[^a-zA-Z0-9_-]+/g,"_");
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Laporan_Absensi_Pembimbing_${safeInst}_${stamp}.xlsx`);
+}
+
+function exportMentorAttendanceHistoryExcel(mentorUserId){
+  if(!window.XLSX){
+    alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
+    return;
+  }
+  const m=cache.mentors.find(x=>x.user_id===mentorUserId);
+  const mentorName=m?.profile?.full_name || "Pembimbing";
+  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  const filterLabels={
+    current_month:"1_Bulan_Berjalan",
+    year:"Setahun",
+    monthly:"Tiap_Bulan",
+    day:"Per_Hari"
+  };
+  const modeSuffix=filterLabels[attendanceFilterMode]||"1_Bulan_Berjalan";
+
+  let rows=[];
+  if(attendanceFilterMode==="monthly"){
+    const grouped={};
+    allRecs.forEach(r=>{
+      const ym=String(r.attendance_date||"").slice(0,7) || "Tanpa Tanggal";
+      if(!grouped[ym]) grouped[ym]={ym,hadir:0,tidakHadir:0,badalList:[]};
+      if(r.status==="hadir") grouped[ym].hadir++;
+      else grouped[ym].tidakHadir++;
+      if(r.replacement_name){
+        grouped[ym].badalList.push(`${r.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${r.replacement_name} (${formatHariTanggalIndo(r.attendance_date)})`);
+      }
+    });
+    rows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map((g,idx)=>{
+      const labelMonth=/^\d{4}-\d{2}$/.test(g.ym)
+        ? new Date(g.ym+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})
+        : g.ym;
+      return {
+        "No": idx+1,
+        "Nama Pembimbing": mentorName,
+        "Lembaga": institution?.name || "-",
+        "Bulan": labelMonth,
+        "Hadir": g.hadir,
+        "Tidak Hadir": g.tidakHadir,
+        "Data Badal / Pengganti": g.badalList.length ? g.badalList.join("; ") : "Tidak ada badal"
+      };
+    });
+  } else {
+    const filtered=(attendanceFilterMode==="year" || attendanceFilterMode==="day")
+      ? filterAttendanceByMode(allRecs, attendanceFilterMode==="year" ? "year" : "current_month")
+      : allRecs;
+    rows=filtered.map((att,idx)=>{
+      const isHadir=att.status==="hadir";
+      const badalLabel=att.replacement_name
+        ? `${att.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${att.replacement_name}`
+        : (!isHadir ? "Badal belum diisi" : "-");
+      return {
+        "No": idx+1,
+        "Nama Pembimbing": mentorName,
+        "Lembaga": institution?.name || "-",
+        "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
+        "Tanggal": att.attendance_date || "-",
+        "Kelas": att.class_name || "-",
+        "Status Kehadiran": isHadir ? "Hadir" : "Tidak Hadir",
+        "Badal / Pengganti": badalLabel,
+        "Kontak Pengganti": att.replacement_phone || "-",
+        "Keterangan": att.notes || "-"
+      };
+    });
+  }
+
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"No":1,"Nama Pembimbing":mentorName,"Keterangan":"Belum ada riwayat absensi pada periode ini."}]);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Riwayat Absensi");
+  const safeMentor=mentorName.replace(/[^a-zA-Z0-9_-]+/g,"_");
+  const stamp=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Absensi_${safeMentor}_${modeSuffix}_${stamp}.xlsx`);
 }
 
 function renderAttendanceMentorsList(){
@@ -297,6 +407,7 @@ function renderAttendanceMentorsList(){
           <h2>Daftar Pembimbing (Klik untuk Riwayat Absensi)</h2>
           <p class="muted" style="margin:4px 0 0">Pilih salah satu pembimbing untuk melihat riwayat absensi bulan berjalan, setahun, tiap bulan, per hari, serta data badal.</p>
         </div>
+        <button class="btn green small" type="button" onclick="exportAllAttendanceExcel()"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Semua Absensi</button>
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Nama Pembimbing</th><th>Status</th><th>Hadir (Bulan Ini)</th><th>Badal / Pengganti</th><th>Aksi</th></tr></thead>
@@ -388,7 +499,10 @@ function renderMentorAttendanceHistory(mentorUserId){
           <h2>Riwayat Absensi: ${esc(mentorName)}</h2>
           <div class="muted">Filter aktif: <b>${esc(filterLabels[attendanceFilterMode]||"1 Bulan Berjalan")}</b> · Bulan ini: <b>${hadirBln} Hadir</b>, <b>${badalBln} Badal</b></div>
         </div>
-        <button class="btn light small" type="button" onclick="renderAttendanceMentorsList()"><i data-lucide="arrow-left" class="ico"></i> Semua Pembimbing</button>
+        <div class="actions">
+          <button class="btn green small" type="button" onclick="exportMentorAttendanceHistoryExcel('${esc(mentorUserId)}')"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Riwayat</button>
+          <button class="btn light small" type="button" onclick="renderAttendanceMentorsList()"><i data-lucide="arrow-left" class="ico"></i> Semua Pembimbing</button>
+        </div>
       </div>
       <div class="filter-bar">
         <button class="btn light small filter-btn ${attendanceFilterMode==='current_month'?'active':''}" type="button" onclick="setAttendanceFilter('current_month')">1 Bulan Berjalan</button>
