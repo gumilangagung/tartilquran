@@ -275,28 +275,46 @@ function renderSuperAdminLogo(){
 }
 renderSuperAdminLogo();
 
+function pickLogoUrlFromRow(row){
+ if(!row) return '';
+ return String(row.media_url || row.logo_url || row.image_url || row.url || '').trim();
+}
+
 async function loadSuperAdminLogo(){
  renderSuperAdminLogo();
  try{
   const {data,error}=await db
    .from('portal_contents')
-   .select('media_url')
+   .select('*')
    .eq('content_type','branding')
-   .eq('title',SUPER_ADMIN_LOGO_TITLE)
-   .maybeSingle();
-  if(!error){
-   const remoteUrl=(data?.media_url||'').trim();
+   .order('updated_at',{ascending:false})
+   .limit(5);
+  if(!error && Array.isArray(data) && data.length){
+   const exact=data.find(r=>r.title===SUPER_ADMIN_LOGO_TITLE) || data[0];
+   const remoteUrl=pickLogoUrlFromRow(exact);
    if(remoteUrl){
     SUPER_ADMIN_LOGO_URL=remoteUrl;
     localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY,remoteUrl);
-   }else if(data){
-    SUPER_ADMIN_LOGO_URL='';
-    localStorage.removeItem(SUPER_ADMIN_LOGO_STORAGE_KEY);
+    renderSuperAdminLogo();
+    return;
    }
-   renderSuperAdminLogo();
+  }
+  const fb=await db
+   .from('portal_contents')
+   .select('*')
+   .ilike('title','%logo%')
+   .limit(5);
+  if(!fb.error && Array.isArray(fb.data) && fb.data.length){
+   const foundUrl=fb.data.map(pickLogoUrlFromRow).find(Boolean);
+   if(foundUrl){
+    SUPER_ADMIN_LOGO_URL=foundUrl;
+    localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY,foundUrl);
+    renderSuperAdminLogo();
+   }
   }
  }catch(_){}
 }
+loadSuperAdminLogo();
 
 function getRaportKopLogoHtml(imgClass='raport-kop-logo', styleAttr=''){
  if(SUPER_ADMIN_LOGO_URL){
@@ -312,16 +330,60 @@ let activeShortId='', shortPaused=false, shortMuted=false;
 let mentorAttendances=[], studentRaports=[], studentSchoolClasses={}, activePreviewRaport=null;
 
 function storageKey(prefix){return `attartil_${institution?.id||'inst'}_${user?.id||'u'}_${prefix}`;}
+function fallbackStorageKey(prefix){return `attartil_global_${prefix}`;}
+
+function mergeRaportsList(primaryList, secondaryList){
+ const map=new Map();
+ [...(secondaryList||[]), ...(primaryList||[])].forEach(item=>{
+  if(!item) return;
+  const key = item.id ? String(item.id) : `${item.student_id||''}_${item.nama_kapital||''}_${item.periode||''}`;
+  const prev = map.get(key) || {};
+  map.set(key, {...prev, ...item});
+ });
+ return [...map.values()].sort((a,b)=>String(b.created_at||b.tanggal_terbit||'').localeCompare(String(a.created_at||a.tanggal_terbit||'')));
+}
+
 function loadLocalExtras(){
- try{ mentorAttendances = JSON.parse(localStorage.getItem(storageKey('attendances'))||'[]'); }catch(_){mentorAttendances=[];}
- try{ studentRaports = JSON.parse(localStorage.getItem(storageKey('raports'))||'[]'); }catch(_){studentRaports=[];}
- try{ studentSchoolClasses = JSON.parse(localStorage.getItem(storageKey('student_school_classes'))||'{}'); }catch(_){studentSchoolClasses={};}
+ try{ mentorAttendances = JSON.parse(localStorage.getItem(storageKey('attendances'))||localStorage.getItem(fallbackStorageKey('attendances'))||'[]'); }catch(_){mentorAttendances=[];}
+ try{
+  const scopedRp = JSON.parse(localStorage.getItem(storageKey('raports'))||'[]');
+  const globalRp = JSON.parse(localStorage.getItem(fallbackStorageKey('raports'))||'[]');
+  studentRaports = mergeRaportsList(scopedRp, globalRp);
+ }catch(_){studentRaports=[];}
+ try{
+  const globalCls = JSON.parse(localStorage.getItem(fallbackStorageKey('student_school_classes'))||'{}');
+  const scopedCls = JSON.parse(localStorage.getItem(storageKey('student_school_classes'))||'{}');
+  studentSchoolClasses = {...globalCls, ...scopedCls};
+ }catch(_){studentSchoolClasses={};}
 }
+
 function saveLocalExtras(){
- try{ localStorage.setItem(storageKey('attendances'), JSON.stringify(mentorAttendances)); }catch(_){}
- try{ localStorage.setItem(storageKey('raports'), JSON.stringify(studentRaports)); }catch(_){}
- try{ localStorage.setItem(storageKey('student_school_classes'), JSON.stringify(studentSchoolClasses)); }catch(_){}
+ try{
+  localStorage.setItem(storageKey('attendances'), JSON.stringify(mentorAttendances));
+  localStorage.setItem(fallbackStorageKey('attendances'), JSON.stringify(mentorAttendances));
+ }catch(_){}
+ try{
+  localStorage.setItem(storageKey('raports'), JSON.stringify(studentRaports));
+  localStorage.setItem(fallbackStorageKey('raports'), JSON.stringify(studentRaports));
+ }catch(_){}
+ try{
+  localStorage.setItem(storageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
+  localStorage.setItem(fallbackStorageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
+ }catch(_){}
 }
+
+async function syncRaportsFromSupabase(){
+ try{
+  let q = db.from('student_raports').select('*').order('created_at',{ascending:false}).limit(500);
+  if(institution?.id) q = q.eq('institution_id', institution.id);
+  const {data,error} = await q;
+  if(!error && Array.isArray(data)){
+   studentRaports = mergeRaportsList(data, studentRaports);
+   saveLocalExtras();
+  }
+ }catch(_){}
+}
+
 function getStudentSchoolClass(studentId, stObj=null){
  if(studentSchoolClasses[studentId]) return studentSchoolClasses[studentId];
  const fromDb = stObj?.school_grade || stObj?.school_level || '';
@@ -535,9 +597,11 @@ function renderAbsenPage(){
 }
 
 async function establish(){
+ loadLocalExtras();
  await loadSuperAdminLogo();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
+ loadLocalExtras();
  const p=await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',user.id).maybeSingle();if(p.error)throw p.error;if(!p.data)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');profile=p.data;if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
  const registeredResult=await db.rpc('get_my_registered_institution');
  if(registeredResult.error)throw new Error('Gagal mengambil lembaga pendaftar: '+registeredResult.error.message);
@@ -554,6 +618,7 @@ async function establish(){
  if(!activeResult.data)throw new Error('Keanggotaan Anda pada '+(institution.name||'lembaga pendaftar')+' tidak aktif atau tidak ditemukan.');
  membership=activeResult.data;
  loadLocalExtras();
+ await syncRaportsFromSupabase();
  await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();await loadIqroCatalog();
  $('mentorName').textContent=profile.full_name||'Pembimbing';applyInstitutionBranding();$('todayLabel').textContent=dateLabel();showAvatar();showApp();render('home');
 }
@@ -1361,7 +1426,7 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await syncRaportsFromSupabase();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
