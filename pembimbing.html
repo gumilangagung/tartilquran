@@ -17,7 +17,7 @@
 .quick-panel,.panel,.form-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0;box-shadow:0 4px 16px #143f2d07}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.panel-head h3{font-size:13px;color:#173e30;margin:0}.pill{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#eaf6ef;color:var(--green)}.pill.warn{background:#fff4e4;color:#8a5b12}.assigned-list{display:grid;gap:8px}.assigned-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #edf1ee;background:#fbfdfb;border-radius:13px}.assigned-item b{font-size:12px;color:#194735}.assigned-item small{font-size:10px;color:var(--muted)}
 .tab-row{display:flex;gap:8px;padding:4px;background:#e8efeb;border-radius:13px;margin:8px 0 14px}.tab-row button{border:0;background:transparent;border-radius:10px;color:#66766d;padding:10px 12px;font-size:11px;font-weight:850;flex:1}.tab-row button.active{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px #183d2b12}
 .unit-grid{display:grid;gap:9px;margin-top:12px}.unit-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px}.unit-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.unit-head b{font-size:12px;color:#204a38}.unit-head small{font-size:10px;color:var(--muted)}.block-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px}.block-btn,.page-btn{border:1px solid #dfe8e2;border-radius:12px;background:#fbfdfb;color:#52665b;padding:10px 7px;font-size:11px;font-weight:850;min-height:58px;text-align:left}.block-btn b{display:block;font-size:11px}.block-btn .surah-tag{display:block;font-size:9px;font-weight:700;color:#087b55;margin-top:2px;line-height:1.3}.block-btn small,.page-btn small{display:block;font-size:9px;font-weight:700;margin-top:4px}.block-btn.continue,.page-btn.continue{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.block-btn.repeat,.page-btn.repeat{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.block-btn.retry,.page-btn.retry{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.block-btn.locked,.page-btn.locked{background:#f0f2f1;border-color:#e2e7e3;color:#a4aca7}
-.page-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;min-height:0}.page-btn span{display:block}.page-list{display:grid;gap:8px}.page-btn em{font-style:normal;font-size:10px;color:inherit}.legend{display:flex;gap:11px;flex-wrap:wrap;margin:10px 0}.legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.note-box{padding:11px;border-radius:12px;background:#f0f7f2;color:#63736a;font-size:10px;line-height:1.55;margin:10px 0}
+.page-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;min-height:0}.page-list{display:grid;gap:8px}.page-btn em{font-style:normal;font-size:10px;color:inherit}.legend{display:flex;gap:11px;flex-wrap:wrap;margin:10px 0}.legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.note-box{padding:11px;border-radius:12px;background:#f0f7f2;color:#63736a;font-size:10px;line-height:1.55;margin:10px 0}
 .student-list{display:grid;gap:8px}.history{display:grid;gap:8px}.history-item{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}.history-item b{font-size:12px;color:#194735}.history-item p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.55}.empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #d7e2db;border-radius:14px;background:#fbfdfb}
 .brand-lockup{display:flex;align-items:center;gap:9px;min-width:0}.brand-lockup img{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#ffffffed;padding:3px}.brand-lockup .app-logo{line-height:1.15}.institution-line{display:flex;align-items:center;gap:6px}.institution-line img{width:17px;height:17px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
 .profile-menu-card{display:flex;align-items:center;gap:13px;padding:16px;border-radius:18px;background:linear-gradient(130deg,#073f2f,#087b55);color:#fff;margin:8px 0 14px}.profile-menu-card .avatar{width:64px;height:64px}.profile-menu-card h3{font-size:15px;margin:0 0 4px}.profile-menu-card p{font-size:10px;color:#d7eee4;margin:0}.profile-setting-link{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);background:#fff;border-radius:15px;padding:14px;margin:8px 0;color:var(--ink);box-shadow:0 4px 14px #143f2d08}.profile-setting-link b{font-size:12px;color:#194735}.profile-setting-link small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.profile-setting-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#e9f7f0;color:var(--green-dark);margin-right:11px;flex-shrink:0}
@@ -211,8 +211,9 @@ const dateLabel = () => new Date().toLocaleDateString('id-ID',{weekday:'long',da
 const IQRO_BOOKS = [{code:'iqro_1',name:'Iqro 1',pages:32},{code:'iqro_2',name:'Iqro 2',pages:30},{code:'iqro_3',name:'Iqro 3',pages:30},{code:'iqro_4',name:'Iqro 4',pages:30},{code:'iqro_5',name:'Iqro 5',pages:30},{code:'iqro_6',name:'Iqro 6',pages:30},{code:'iqro_dewasa',name:'Iqro Dewasa',pages:58}];
 const KETUA_PROTASIS_TETAP = "Gita Wulandini, S.Pd";
 
-// Isi URL logo resmi yang digunakan oleh Super Admin di sini (bukan logo lembaga)
-let SUPER_ADMIN_LOGO_URL = "";
+const SUPER_ADMIN_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
+const SUPER_ADMIN_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
+let SUPER_ADMIN_LOGO_URL = (localStorage.getItem(SUPER_ADMIN_LOGO_STORAGE_KEY) || "").trim();
 
 function renderSuperAdminLogo(){
  const box=$('loginSuperAdminLogo');
@@ -224,6 +225,29 @@ function renderSuperAdminLogo(){
  }
 }
 renderSuperAdminLogo();
+
+async function loadSuperAdminLogo(){
+ renderSuperAdminLogo();
+ try{
+  const {data,error}=await db
+   .from('portal_contents')
+   .select('media_url')
+   .eq('content_type','branding')
+   .eq('title',SUPER_ADMIN_LOGO_TITLE)
+   .maybeSingle();
+  if(!error){
+   const remoteUrl=(data?.media_url||'').trim();
+   if(remoteUrl){
+    SUPER_ADMIN_LOGO_URL=remoteUrl;
+    localStorage.setItem(SUPER_ADMIN_LOGO_STORAGE_KEY,remoteUrl);
+   }else if(data){
+    SUPER_ADMIN_LOGO_URL='';
+    localStorage.removeItem(SUPER_ADMIN_LOGO_STORAGE_KEY);
+   }
+   renderSuperAdminLogo();
+  }
+ }catch(_){}
+}
 
 function getRaportKopLogoHtml(imgClass='raport-kop-logo', styleAttr=''){
  if(SUPER_ADMIN_LOGO_URL){
@@ -455,6 +479,7 @@ function renderAbsenPage(){
 }
 
 async function establish(){
+ await loadSuperAdminLogo();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
  const p=await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',user.id).maybeSingle();if(p.error)throw p.error;if(!p.data)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');profile=p.data;if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
@@ -899,7 +924,9 @@ $('raportForm').addEventListener('submit', async e=>{
 
 function buildStandaloneRaportDocument(rp){
  const tglFormatted = formatHariTanggalIndo(rp.tanggal_terbit).replace(/^[^,]+,\s*/,'');
- const logoHtml = SUPER_ADMIN_LOGO_URL ? `<img src="${esc(SUPER_ADMIN_LOGO_URL)}" style="width:68px;height:74px;object-fit:contain;flex-shrink:0" alt="Logo Super Admin">` : '';
+ const logoHtml = SUPER_ADMIN_LOGO_URL
+  ? `<img src="${esc(SUPER_ADMIN_LOGO_URL)}" style="width:68px;height:74px;object-fit:contain;flex-shrink:0" alt="Logo Super Admin" onerror="this.remove()">`
+  : '';
  return `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -970,7 +997,8 @@ body{font-family:"Times New Roman",Times,Georgia,serif;color:#111;max-width:780p
 </html>`;
 }
 
-function previewRaportById(id){
+async function previewRaportById(id){
+ await loadSuperAdminLogo();
  const rp = studentRaports.find(x=>x.id===id);
  if(!rp) return;
  activePreviewRaport = rp;
@@ -1031,8 +1059,9 @@ function previewRaportById(id){
 }
 
 $('closeRaportPreview').addEventListener('click',()=>{$('raportPreviewBackdrop').classList.remove('open');activePreviewRaport=null;});
-$('downloadRaportDirectBtn').addEventListener('click',()=>{
+$('downloadRaportDirectBtn').addEventListener('click',async ()=>{
  if(!activePreviewRaport)return;
+ await loadSuperAdminLogo();
  const docHtml=buildStandaloneRaportDocument(activePreviewRaport);
  const blob=new Blob([docHtml],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob);
@@ -1136,7 +1165,7 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
