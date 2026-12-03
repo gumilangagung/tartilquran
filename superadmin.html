@@ -1,1846 +1,1118 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super Admin • YPI AT-TARTIL</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --blue-900: #0b2952;
-      --blue-800: #0f3b73;
-      --blue-700: #154e96;
-      --blue-600: #1d63b8;
-      --blue-500: #2b79d6;
-      --blue-100: #e8f1fc;
-      --blue-50: #f4f8fe;
-      --bg-page: #eef4fb;
-      --surface: #ffffff;
-      --text-main: #0f2544;
-      --text-muted: #52698a;
-      --border: #d3e2f4;
-      --success-bg: #e6f6ee;
-      --success-fg: #136f43;
-      --warn-bg: #fff4e5;
-      --warn-fg: #9a5200;
-      --danger-bg: #fdecec;
-      --danger-fg: #b42318;
-      --shadow: 0 10px 30px rgba(15, 59, 115, 0.08);
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, var(--blue-50) 0%, var(--bg-page) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    /* ==================== LOGIN VIEW ==================== */
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-
-    .bismillah-box {
-      font-size: 1.35rem;
-      color: var(--blue-800);
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 18px;
-      font-weight: 600;
-    }
-
-    .login-logo-box {
-      width: 86px;
-      height: 86px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: var(--blue-100);
-      border: 2px solid var(--blue-500);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .login-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .login-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--blue-900);
-    }
-
-    .login-sub {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    /* ==================== APP LAYOUT ==================== */
-    .app-shell {
-      display: none;
-      min-height: 100vh;
-      flex-direction: column;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: linear-gradient(90deg, var(--blue-900) 0%, var(--blue-700) 100%);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 16px rgba(11, 41, 82, 0.22);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .hamburger-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      font-size: 1.25rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .brand-mini-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .brand-mini-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .brand-text h1 {
-      font-size: 0.98rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-text span {
-      display: block;
-      font-size: 0.74rem;
-      color: #c5dcf9;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-logout {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-logout:hover { background: rgba(255, 255, 255, 0.24); }
-
-    .body-container {
-      display: flex;
-      flex: 1;
-      position: relative;
-    }
-
-    /* ==================== SIDEBAR & DROPDOWN ==================== */
-    .sidebar {
-      width: 268px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-    }
-
-    .nav-group { margin-bottom: 6px; }
-
-    .nav-item, .nav-dropdown-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 11px;
-      border: none;
-      background: transparent;
-      color: var(--text-main);
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .nav-item-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-item:hover, .nav-dropdown-btn:hover {
-      background: var(--blue-50);
-      color: var(--blue-700);
-    }
-
-    .nav-item.active, .nav-dropdown-btn.open {
-      background: var(--blue-100);
-      color: var(--blue-800);
-    }
-
-    .submenu {
-      display: none;
-      flex-direction: column;
-      gap: 3px;
-      padding: 4px 0 6px 24px;
-    }
-
-    .submenu.open { display: flex; }
-
-    .sub-item {
-      width: 100%;
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .sub-item:hover {
-      background: var(--blue-50);
-      color: var(--blue-700);
-    }
-
-    .sub-item.active {
-      background: var(--blue-600);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .sub-group-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--blue-700);
-      padding: 8px 12px 2px;
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 41, 82, 0.45);
-      z-index: 35;
-    }
-
-    @media (max-width: 900px) {
-      .sidebar {
-        position: fixed;
-        top: 64px;
-        bottom: 0;
-        left: 0;
-        z-index: 38;
-        transform: translateX(-100%);
-        overflow-y: auto;
-      }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-backdrop.open { display: block; }
-    }
-
-    /* ==================== MAIN CONTENT ==================== */
-    .main-content {
-      flex: 1;
-      padding: 18px 16px 40px;
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .section-panel { display: none; }
-    .section-panel.active { display: block; }
-
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .page-header h2 {
-      font-size: 1.22rem;
-      color: var(--blue-900);
-    }
-
-    .page-header p {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    @media (max-width: 768px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    /* ==================== FORMS & BUTTONS ==================== */
-    .form-group { margin-bottom: 14px; text-align: left; }
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--blue-900);
-      margin-bottom: 6px;
-    }
-
-    .form-control, .form-select, .form-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #c3d7ef;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      color: var(--text-main);
-      background: #fff;
-    }
-
-    .form-control:focus, .form-select:focus, .form-textarea:focus {
-      outline: none;
-      border-color: var(--blue-600);
-      box-shadow: 0 0 0 3px rgba(29, 99, 184, 0.14);
-    }
-
-    .form-textarea { min-height: 96px; resize: vertical; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:active { transform: scale(0.99); }
-    .btn-primary { background: var(--blue-600); color: #fff; }
-    .btn-primary:hover { background: var(--blue-700); }
-    .btn-secondary { background: var(--blue-100); color: var(--blue-800); }
-    .btn-warn { background: var(--warn-bg); color: var(--warn-fg); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger-fg); }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .badge-pub { background: var(--success-bg); color: var(--success-fg); }
-    .badge-arch { background: var(--warn-bg); color: var(--warn-fg); }
-    .badge-draft { background: var(--blue-100); color: var(--blue-800); }
-
-    /* ==================== MEDIA RATIOS ==================== */
-    .ratio-4x5-box {
-      width: 100%;
-      max-width: 280px;
-      aspect-ratio: 4 / 5;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ratio-4x5-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .ratio-landscape-box {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ratio-landscape-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .short-thumb-box {
-      width: 100%;
-      max-width: 220px;
-      aspect-ratio: 9 / 16;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #0b192c;
-      border: 1px solid var(--border);
-      position: relative;
-    }
-
-    .short-thumb-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* ==================== EVENT & RSVP ==================== */
-    .event-card {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    @media (max-width: 640px) {
-      .event-card { grid-template-columns: 1fr; }
-      .ratio-4x5-box { max-width: 100%; }
-    }
-
-    .rsvp-summary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .rsvp-pill {
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .rsvp-hadir { background: var(--success-bg); color: var(--success-fg); }
-    .rsvp-absen { background: var(--warn-bg); color: var(--warn-fg); }
-
-    .rsvp-names-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .rsvp-names-grid { grid-template-columns: 1fr; }
-    }
-
-    .rsvp-list-box {
-      background: var(--blue-50);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-    }
-
-    .rsvp-list-box ul {
-      padding-left: 16px;
-      margin-top: 6px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    /* ==================== MODAL EDIT ==================== */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 41, 82, 0.55);
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(11, 41, 82, 0.25);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      background: var(--blue-900);
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YPI AT-TARTIL | Super Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--green:#104d37;--green2:#196f50;--mint:#e8f5ef;--gold:#d4a345;--bg:#f4f7f5;--ink:#163329;--muted:#6c7d74;--line:#e2ebe5;--white:#fff;--red:#b43e38}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.ico{width:18px;height:18px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
+.ico-lg{width:22px;height:22px;stroke-width:2}
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0b3124,#1d6849)}
+.login-card{background:#fff;width:100%;max-width:420px;padding:35px;border-radius:20px;box-shadow:0 20px 50px #0003}
+.brand{font-size:22px;font-weight:800;color:#12563d;display:flex;align-items:center;gap:10px}
+.brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.brand-logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #d5e1da;padding:2px;flex-shrink:0}
+.sidebar .brand-logo-img{border-color:#2d785b}
+.logo-preview-box{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #c7d9cf;border-radius:12px;background:#f8fbf9}
+.logo-preview-box img{width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px}
+.subtitle{font-size:13px;color:#78887f;margin-top:8px;line-height:1.6}
+.login-card h2{margin-top:26px;font-size:20px}
+.field{margin-top:15px}
+.field label{display:block;font-size:12px;margin-bottom:6px;font-weight:700;color:#334e43}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid #d5e1da;border-radius:10px;outline:none;background:white;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #196f501a}
+.btn{border:0;background:var(--green);color:white;padding:10px 16px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{background:var(--green2)}
+.btn:disabled{opacity:.6;cursor:wait}
+.login-btn{width:100%;margin-top:22px;padding:13px}
+.message{font-size:13px;line-height:1.6;margin-top:14px}
+.error{color:#c0392b}.success{color:#16834d}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#0d3527;color:white;padding:24px 16px;flex-shrink:0;display:flex;flex-direction:column}
+.sidebar .brand{color:white}.sidebar .subtitle{color:#a8c4b6;font-size:12px}
+.menu-title{font-size:10px;color:#8eb09e;letter-spacing:1.5px;margin:26px 10px 10px;font-weight:700}
+.menu{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;background:transparent;text-align:left;border-radius:10px;margin:3px 0;font-size:13.5px;font-weight:600;color:#d6e7dc;transition:.15s}
+.menu:hover,.menu.active{background:#1e6146;color:white;box-shadow:0 4px 12px #0000001a}
+.main{flex:1;min-width:0}
+.topbar{background:white;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar h2{font-size:18px;font-weight:800}.user{font-size:12px;color:var(--muted);margin-right:12px;font-weight:600}
+.logout{background:#feeceb;color:#a73e36;padding:8px 13px;font-size:12px;border:1px solid #f7d2cf}
+.logout:hover{background:#fbd9d6}
+.content{padding:26px 28px;max-width:1460px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-head h1{font-size:23px;margin-bottom:6px;font-weight:800}.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #104d3706}
+.stat{padding:20px}
+.stat-icon{width:42px;height:42px;border-radius:12px;background:var(--mint);color:var(--green);display:grid;place-items:center;margin-bottom:14px}
+.stat-label{font-size:12px;color:#73847b;font-weight:600}.stat-number{font-size:28px;font-weight:800;margin-top:6px;color:var(--ink)}
+.panel{padding:21px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-head h3{font-size:16px;font-weight:800}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.search{padding:9px 13px;border:1px solid #d5e1da;border-radius:9px;min-width:220px;outline:none;font-size:13px}
+.small-btn{background:#ebf5ef;color:#12563d;border:1px solid #d3e8dc;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.small-btn:hover{background:#dceee2}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #edf1ee;font-size:13px;vertical-align:middle}
+th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#e5f5ec;color:#137342;font-size:11px;font-weight:700}
+.status.off{background:#fcebea;color:#b43e38}
+.badge-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:#eef3f8;color:#274c77;font-size:11px;font-weight:700;text-transform:uppercase}
+.rsvp-pill{border:0;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;margin:2px}
+.rsvp-pill.yes{background:#e3f6eb;color:#126e3f;border:1px solid #b5e4c9}
+.rsvp-pill.yes:hover{background:#d0f0de}
+.rsvp-pill.no{background:#fceceb;color:#a83832;border:1px solid #f4c6c2}
+.rsvp-pill.no:hover{background:#f8d9d6}
+.loading,.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.notice{padding:13px 15px;border-radius:11px;background:#fff8eb;border:1px solid #f5e2b8;color:#7c5410;font-size:13px;margin-bottom:17px;line-height:1.6}
+.action{border:0;background:#edf5ef;color:#12563d;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700;margin:2px;display:inline-flex;align-items:center;gap:5px}
+.action:hover{background:#dceee2}
+.action.danger{background:#fcebea;color:#b43e38}
+.action.danger:hover{background:#f8d7d5}
+.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.info-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.info-card h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.info-card p{font-size:13px;color:var(--muted);line-height:1.6}
+.modal-backdrop{position:fixed;inset:0;background:#0d231bcc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px #0004}
+.modal h3{margin-bottom:6px;font-size:18px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.secondary{background:#edf1ee;color:#31483b}
+.toast{position:fixed;right:20px;bottom:20px;padding:13px 18px;border-radius:11px;background:#123c2d;color:white;z-index:30;box-shadow:0 8px 25px #0003;font-size:13px;font-weight:600;max-width:min(420px,calc(100vw - 40px))}
+.thumb-mini{width:64px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f3f6f4}
+.attendee-list{display:grid;gap:8px;margin-top:14px}
+.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fafcfb;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.attendee-item b{font-size:13px;color:var(--ink)}
+.attendee-item small{display:block;font-size:11px;color:var(--muted)}
+.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mint);color:var(--green)}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:220px}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:14px}.sidebar .subtitle,.menu-title{display:none}.sidebar .brand{margin-bottom:10px}.menu{display:inline-flex;width:auto;padding:9px;font-size:12px;margin:2px}.content{padding:16px}.topbar{padding:14px}.topbar h2{font-size:14px}.user{display:none}.stats{gap:9px}.stat{padding:14px}.stat-number{font-size:24px}.cards-grid{grid-template-columns:1fr}.page-head{display:block}.page-head .btn{margin-top:12px}.search{min-width:0;width:100%}}
+</style>
 </head>
 <body>
-
-  <!-- ==================== FORM LOGIN SUPER ADMIN ==================== -->
-  <section id="loginView" class="login-wrapper">
-    <div class="login-card">
-      <div id="loginBismillah" class="bismillah-box">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-      <div class="login-logo-box">
-        <img id="loginBrandLogo" src="" alt="Logo Super Admin" style="display:none;" />
-        <span id="loginLogoFallback" style="font-weight:800;color:var(--blue-700);font-size:1.2rem;">AT</span>
-      </div>
-      <h2 id="loginOrgName" class="login-title">YPI AT-TARTIL</h2>
-      <p class="login-sub">Portal Login Super Admin</p>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginEmail">Email Super Admin</label>
-          <input type="email" id="loginEmail" class="form-control" placeholder="superadmin@domain.com" required />
-        </div>
-        <div class="form-group">
-          <label for="loginPassword">Kata Sandi</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk ke Super Admin</button>
-      </form>
+<section id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-badge" id="loginBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
+      <img id="loginBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <span>YPI AT-TARTIL</span>
     </div>
-  </section>
+    <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
+    <h2>Login Super Admin</h2>
+    <p class="subtitle">Silakan masuk menggunakan akun administrator utama.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="Email admin" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" placeholder="Password admin" required></div>
+      <button class="btn login-btn" id="loginButton" type="submit"><i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard</button>
+    </form>
+    <div id="loginMessage" class="message"></div>
+  </div>
+</section>
 
-  <!-- ==================== DASHBOARD SUPER ADMIN ==================== -->
-  <div id="appShell" class="app-shell">
+<section id="dashboardPage" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge" id="sidebarBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
+      <img id="sidebarBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <span>YPI AT-TARTIL</span>
+    </div>
+    <p class="subtitle">Super Admin Panel</p>
+    <div class="menu-title">MENU UTAMA</div>
+    <button class="menu active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i>Dashboard</button>
+    <button class="menu" data-page="institutions"><i data-lucide="building-2" class="ico"></i>Data Lembaga</button>
+    <button class="menu" data-page="contents"><i data-lucide="sparkles" class="ico"></i>Artikel, Foto, Event &amp; Video</button>
+    <button class="menu" data-page="users"><i data-lucide="users" class="ico"></i>Pengguna</button>
+    <button class="menu" data-page="mentors"><i data-lucide="user-check" class="ico"></i>Data Pembimbing</button>
+    <button class="menu" data-page="students-guardians"><i data-lucide="heart-handshake" class="ico"></i>Santri &amp; Wali</button>
+    <button class="menu" data-page="monitoring"><i data-lucide="activity" class="ico"></i>Monitoring Pembelajaran</button>
+    <div class="menu-title">PENGATURAN</div>
+    <button class="menu" data-page="settings"><i data-lucide="settings" class="ico"></i>Pengaturan Sistem</button>
+  </aside>
+  <main class="main">
     <header class="topbar">
-      <div class="topbar-left">
-        <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Buka Menu">☰</button>
-        <div class="brand-mini-logo">
-          <img id="topbarBrandLogo" src="" alt="Logo" style="display:none;" />
-          <span id="topbarLogoFallback" style="font-weight:800;color:var(--blue-800);font-size:0.85rem;">AT</span>
-        </div>
-        <div class="brand-text">
-          <h1 id="topbarOrgName">YPI AT-TARTIL</h1>
-          <span>Super Admin Panel</span>
-        </div>
-      </div>
-      <div class="topbar-right">
-        <button id="logoutBtn" class="btn-logout" type="button">Keluar</button>
-      </div>
+      <h2 id="topTitle">Dashboard Super Admin</h2>
+      <div><span id="adminEmail" class="user"></span><button class="btn logout" id="logoutButton"><i data-lucide="log-out" class="ico"></i> Keluar</button></div>
     </header>
+    <div class="content">
+      <div id="globalError" class="notice hidden"></div>
 
-    <div class="body-container">
-      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+      <section id="page-dashboard" class="page">
+        <div class="page-head"><div><h1>Selamat Datang, Super Admin</h1><p class="muted">Ringkasan seluruh lembaga dan aktivitas pembelajaran Al-Qur'an.</p></div><button class="small-btn" id="refreshDashboard"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-icon"><i data-lucide="building-2" class="ico-lg"></i></div><div class="stat-label">Total Lembaga</div><div class="stat-number" id="totalInstitutions">-</div></div>
+          <div class="stat"><div class="stat-icon"><i data-lucide="graduation-cap" class="ico-lg"></i></div><div class="stat-label">Total Santri</div><div class="stat-number" id="totalStudents">-</div></div>
+          <div class="stat"><div class="stat-icon"><i data-lucide="user-check" class="ico-lg"></i></div><div class="stat-label">Anggota Lembaga</div><div class="stat-number" id="totalMembers">-</div></div>
+          <div class="stat"><div class="stat-icon"><i data-lucide="users" class="ico-lg"></i></div><div class="stat-label">Relasi Wali Santri</div><div class="stat-number" id="totalGuardians">-</div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h3>Daftar Lembaga Terbaru</h3><button class="small-btn" data-goto="institutions">Lihat Semua <i data-lucide="arrow-right" class="ico"></i></button></div><div id="dashboardTableMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Status</th><th>Tanggal Dibuat</th></tr></thead><tbody id="dashboardInstitutionTable"></tbody></table></div></div>
+      </section>
 
-      <aside id="sidebar" class="sidebar">
-        <!-- Ringkasan -->
-        <div class="nav-group">
-          <button class="nav-item active" data-panel="panelRingkasan" type="button">
-            <span class="nav-item-main"><span>📊</span><span>Ringkasan</span></span>
-          </button>
+      <section id="page-institutions" class="page hidden">
+        <div class="page-head"><div><h1>Data Lembaga</h1><p class="muted">Kelola akses lembaga, buat akun Admin Lembaga, beri peringatan, bekukan, atau arsipkan lembaga.</p></div><button class="btn" id="addInstitution"><i data-lucide="plus" class="ico"></i> Tambah Lembaga</button></div>
+        <div class="panel"><div class="panel-head"><h3>Seluruh Lembaga</h3><div class="toolbar"><input class="search" id="institutionSearch" placeholder="Cari nama lembaga..."><button class="small-btn" id="refreshInstitutions"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div></div><div id="institutionMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="institutionTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-contents" class="page hidden">
+        <div class="page-head">
+          <div>
+            <h1>Artikel, Foto, Event &amp; Video</h1>
+            <p class="muted">Buat dan kelola Artikel, Foto, Event, dan Video (masing-masing dengan judul, foto, dan deskripsi) serta pantau konfirmasi kehadiran event.</p>
+          </div>
+          <button class="btn" id="addContentBtn"><i data-lucide="plus" class="ico"></i> Buat Konten / Event</button>
         </div>
 
-        <!-- Identitas & Logo -->
-        <div class="nav-group">
-          <button class="nav-item" data-panel="panelIdentitas" type="button">
-            <span class="nav-item-main"><span>🏛️</span><span>Identitas & Logo</span></span>
-          </button>
-        </div>
-
-        <!-- Dropdown Event -->
-        <div class="nav-group">
-          <button id="ddEventBtn" class="nav-dropdown-btn" type="button" aria-expanded="false">
-            <span class="nav-item-main"><span>📅</span><span>Event</span></span>
-            <span id="ddEventArrow">▾</span>
-          </button>
-          <div id="ddEventMenu" class="submenu">
-            <button class="sub-item" data-panel="panelBuatEvent" type="button">Buat Event</button>
-            <button class="sub-item" data-panel="panelEventBerjalan" type="button">Event Berjalan</button>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Daftar Artikel, Foto, Event &amp; Video</h3>
+            <div class="toolbar">
+              <select id="contentTypeFilter" class="search" style="min-width:165px">
+                <option value="">Semua Jenis</option>
+                <option value="article">Artikel</option>
+                <option value="photo">Foto</option>
+                <option value="event">Event</option>
+                <option value="video">Video</option>
+              </select>
+              <input class="search" id="contentSearch" placeholder="Cari judul atau deskripsi...">
+              <button class="small-btn" id="refreshContents"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button>
+            </div>
           </div>
-        </div>
-
-        <!-- Dropdown Konten (Konten Artikel & Konten Short) -->
-        <div class="nav-group">
-          <button id="ddKontenBtn" class="nav-dropdown-btn" type="button" aria-expanded="false">
-            <span class="nav-item-main"><span>📰</span><span>Konten</span></span>
-            <span id="ddKontenArrow">▾</span>
-          </button>
-          <div id="ddKontenMenu" class="submenu">
-            <div class="sub-group-label">Konten Artikel</div>
-            <button class="sub-item" data-panel="panelBuatArtikel" type="button">Buat Artikel</button>
-            <button class="sub-item" data-panel="panelArtikelTerpublikasi" type="button">Artikel Terpublikasi</button>
-
-            <div class="sub-group-label">Konten Short</div>
-            <button class="sub-item" data-panel="panelBuatShort" type="button">Buat Short</button>
-            <button class="sub-item" data-panel="panelShortTerpublish" type="button">Short Terpublish</button>
+          <div id="contentMessage" class="loading">Memuat konten...</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Foto / Media</th>
+                  <th>Jenis</th>
+                  <th>Judul &amp; Deskripsi</th>
+                  <th>Kehadiran Event (Klik Angka)</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="contentTable"></tbody>
+            </table>
           </div>
         </div>
-      </aside>
+      </section>
 
-      <main class="main-content">
-        <!-- PANEL RINGKASAN -->
-        <section id="panelRingkasan" class="section-panel active">
-          <div class="page-header">
-            <div>
-              <h2>Ringkasan Super Admin</h2>
-              <p>Kelola logo utama login & kop raport, event 4:5 serta rekap kehadiran, artikel landscape, dan video Short.</p>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="card">
-              <h3 style="color:var(--blue-800);margin-bottom:6px;">Statistik Event & Kehadiran</h3>
-              <p id="statEventSummary" style="color:var(--text-muted);font-size:0.9rem;">Memuat data...</p>
-            </div>
-            <div class="card">
-              <h3 style="color:var(--blue-800);margin-bottom:6px;">Statistik Konten Publikasi</h3>
-              <p id="statContentSummary" style="color:var(--text-muted);font-size:0.9rem;">Memuat data...</p>
-            </div>
-          </div>
-        </section>
+      <section id="page-users" class="page hidden">
+        <div class="page-head"><div><h1>Pengguna</h1><p class="muted">Lihat profil dan peran pengguna yang terdaftar di sistem.</p></div><button class="small-btn" id="refreshUsers"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
+        <div class="notice">Daftar ini membaca tabel <b>profiles</b>. Pembuatan akun Auth, reset password, dan penghapusan akun memerlukan fungsi server yang aman.</div>
+        <div class="panel"><div class="panel-head"><h3>Daftar Profil Pengguna</h3><input class="search" id="userSearch" placeholder="Cari nama atau peran..."></div><div id="userMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID Pengguna</th><th>Peran</th><th>Status</th></tr></thead><tbody id="userTable"></tbody></table></div></div>
+      </section>
 
-        <!-- PANEL IDENTITAS & LOGO -->
-        <section id="panelIdentitas" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Identitas & Logo Utama</h2>
-              <p>Logo yang disimpan di sini akan tampil di form login seluruh peran serta pada kop raport.</p>
-            </div>
-          </div>
-          <div class="card">
-            <form id="brandingForm">
-              <div class="grid-2">
-                <div>
-                  <div class="form-group">
-                    <label for="brandOrgName">Nama Yayasan / Organisasi</label>
-                    <input type="text" id="brandOrgName" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="brandBismillah">Teks Basmalah</label>
-                    <input type="text" id="brandBismillah" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="brandLogoFile">Upload Logo Utama (PNG/JPG/WEBP)</label>
-                    <input type="file" id="brandLogoFile" class="form-control" accept="image/*" />
-                  </div>
-                  <div class="form-group">
-                    <label for="brandLogoUrl">Atau URL Logo Utama</label>
-                    <input type="url" id="brandLogoUrl" class="form-control" placeholder="https://..." />
-                  </div>
-                </div>
-                <div>
-                  <label style="display:block;font-size:0.85rem;font-weight:600;color:var(--blue-900);margin-bottom:6px;">Pratinjau Logo Utama</label>
-                  <div class="ratio-4x5-box" style="max-width:180px;aspect-ratio:1/1;margin-bottom:10px;">
-                    <img id="brandPreviewImg" src="" alt="Preview Logo" style="display:none;" />
-                    <span id="brandPreviewEmpty" style="font-size:0.82rem;color:var(--text-muted);padding:10px;text-align:center;">Belum ada logo</span>
-                  </div>
-                  <button type="submit" class="btn btn-primary">Simpan Identitas & Logo</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </section>
+      <section id="page-mentors" class="page hidden">
+        <div class="page-head"><div><h1>Data Pembimbing</h1><p class="muted">Informasi pembimbing lintas lembaga, termasuk data rekening untuk persiapan payroll.</p></div><button class="small-btn" id="refreshMentors"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
+        <div class="notice">Data rekening bersifat rahasia dan hanya ditampilkan kepada Super Admin yang berwenang.</div>
+        <div class="panel"><div class="panel-head"><h3>Seluruh Pembimbing</h3><input class="search" id="mentorSearch" placeholder="Cari nama, lembaga, email, atau HP..."></div><div id="mentorMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama &amp; Lembaga</th><th>Kontak</th><th>Alamat</th><th>Pekerjaan</th><th>Bank</th><th>Nomor Rekening</th><th>Atas Nama</th><th>Status</th></tr></thead><tbody id="mentorTable"></tbody></table></div></div>
+      </section>
 
-        <!-- PANEL BUAT EVENT -->
-        <section id="panelBuatEvent" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Buat Event</h2>
-              <p>Foto event menggunakan rasio <strong>4:5</strong>. Event yang dipublikasikan akan tampil di dashboard Orang Tua (Index) & Pembimbing.</p>
-            </div>
-          </div>
-          <div class="card">
-            <form id="createEventForm">
-              <div class="grid-2">
-                <div>
-                  <div class="form-group">
-                    <label for="eventTitle">Judul Event</label>
-                    <input type="text" id="eventTitle" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="eventDate">Tanggal & Waktu Event</label>
-                    <input type="datetime-local" id="eventDate" class="form-control" />
-                  </div>
-                  <div class="form-group">
-                    <label for="eventLocation">Lokasi Event</label>
-                    <input type="text" id="eventLocation" class="form-control" placeholder="Contoh: Aula Utama / Online" />
-                  </div>
-                  <div class="form-group">
-                    <label for="eventStatus">Status Publikasi</label>
-                    <select id="eventStatus" class="form-select">
-                      <option value="published">Dipublikasikan (Berjalan)</option>
-                      <option value="draft">Draft</option>
-                      <option value="archived">Diarsipkan</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <div class="form-group">
-                    <label for="eventPhotoFile">Foto Event (Rasio 4:5)</label>
-                    <input type="file" id="eventPhotoFile" class="form-control" accept="image/*" />
-                  </div>
-                  <div class="form-group">
-                    <label for="eventPhotoUrl">Atau URL Foto Event</label>
-                    <input type="url" id="eventPhotoUrl" class="form-control" placeholder="https://..." />
-                  </div>
-                  <div class="form-group">
-                    <label>Pratinjau Foto (4:5)</label>
-                    <div class="ratio-4x5-box">
-                      <img id="eventCreatePreview" src="" alt="Preview Event 4:5" style="display:none;" />
-                      <span id="eventCreateEmpty" style="font-size:0.82rem;color:var(--text-muted);">Rasio 4:5</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="eventDesc">Deskripsi Event</label>
-                <textarea id="eventDesc" class="form-textarea" required></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary">Simpan Event</button>
-            </form>
-          </div>
-        </section>
+      <section id="page-students-guardians" class="page hidden">
+        <div class="page-head"><div><h1>Data Santri &amp; Orang Tua/Wali</h1><p class="muted">Data santri beserta akun orang tua atau wali yang terhubung.</p></div><button class="small-btn" id="refreshStudentsGuardians"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
+        <div class="panel"><div class="panel-head"><h3>Data Santri dan Wali</h3><input class="search" id="studentGuardianSearch" placeholder="Cari nama santri, wali, atau lembaga..."></div><div id="studentGuardianMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Santri</th><th>Lembaga</th><th>Alamat Santri</th><th>Nama Orang Tua/Wali</th><th>Hubungan</th><th>Email Akun</th><th>Nomor HP</th><th>Alamat Wali</th></tr></thead><tbody id="studentGuardianTable"></tbody></table></div></div>
+      </section>
 
-        <!-- PANEL EVENT BERJALAN -->
-        <section id="panelEventBerjalan" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Event Berjalan & Kehadiran</h2>
-              <p>Pantau rekap jumlah serta rincian nama peserta yang <strong>Hadir</strong> dan <strong>Belum Bisa Hadir</strong>, atau kelola status event.</p>
-            </div>
-            <select id="filterEventStatus" class="form-select" style="width:auto;">
-              <option value="all">Semua Status</option>
-              <option value="published" selected>Berjalan (Published)</option>
-              <option value="archived">Diarsipkan</option>
-              <option value="draft">Draft</option>
-            </select>
-          </div>
-          <div id="eventsListContainer"></div>
-        </section>
+      <section id="page-monitoring" class="page hidden">
+        <div class="page-head"><div><h1>Monitoring Pembelajaran</h1><p class="muted">Ringkasan jumlah santri, anggota, dan kelas pada setiap lembaga.</p></div><button class="small-btn" id="refreshMonitoring"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
+        <div class="panel"><div class="panel-head"><h3>Ringkasan per Lembaga</h3><input class="search" id="monitorSearch" placeholder="Cari lembaga..."></div><div id="monitorMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Santri</th><th>Anggota</th><th>Kelas</th><th>Status</th></tr></thead><tbody id="monitorTable"></tbody></table></div></div>
+        <div class="panel"><div class="panel-head"><h3>Hasil Penilaian Santri Terbaru</h3><span class="muted">Semua lembaga</span></div><div id="learningMonitorMessage" class="loading">Memuat catatan penilaian...</div><div class="table-wrap"><table><thead><tr><th>Santri</th><th>Lembaga / Kelas</th><th>Pembimbing</th><th>Materi</th><th>Hasil</th><th>Tanggal &amp; Catatan</th></tr></thead><tbody id="learningMonitorTable"></tbody></table></div></div>
+      </section>
 
-        <!-- PANEL BUAT ARTIKEL -->
-        <section id="panelBuatArtikel" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Buat Artikel</h2>
-              <p>Struktur artikel menggunakan <strong>gambar landscape</strong>, judul, dan deskripsi.</p>
+      <section id="page-settings" class="page hidden">
+        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi, logo lembaga YPI AT-TARTIL, dan konfigurasi aplikasi.</p></div></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Logo Lembaga YPI AT-TARTIL</h3></div>
+          <p class="muted">Upload atau ganti foto logo resmi yang diunggah oleh Super Admin untuk tampil di form login maupun seluruh dashboard.</p>
+          <form id="logoUploadForm" style="margin-top:12px">
+            <div class="field" style="margin-top:0">
+              <label for="institutionLogoFile">Pilih File Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
+              <input id="institutionLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
             </div>
-          </div>
-          <div class="card">
-            <form id="createArticleForm">
-              <div class="grid-2">
-                <div>
-                  <div class="form-group">
-                    <label for="articleTitle">Judul Artikel</label>
-                    <input type="text" id="articleTitle" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="articleCategory">Kategori</label>
-                    <input type="text" id="articleCategory" class="form-control" value="Artikel" />
-                  </div>
-                  <div class="form-group">
-                    <label for="articleStatus">Status</label>
-                    <select id="articleStatus" class="form-select">
-                      <option value="published">Terpublikasi</option>
-                      <option value="draft">Draft</option>
-                      <option value="archived">Diarsipkan</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <div class="form-group">
-                    <label for="articleImgFile">Gambar Landscape</label>
-                    <input type="file" id="articleImgFile" class="form-control" accept="image/*" />
-                  </div>
-                  <div class="form-group">
-                    <label for="articleImgUrl">Atau URL Gambar Landscape</label>
-                    <input type="url" id="articleImgUrl" class="form-control" placeholder="https://..." />
-                  </div>
-                  <div class="form-group">
-                    <label>Pratinjau Gambar Landscape</label>
-                    <div class="ratio-landscape-box">
-                      <img id="articleCreatePreview" src="" alt="Preview Artikel Landscape" style="display:none;" />
-                      <span id="articleCreateEmpty" style="font-size:0.82rem;color:var(--text-muted);">Landscape (16:10)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="articleDesc">Deskripsi / Isi Artikel</label>
-                <textarea id="articleDesc" class="form-textarea" required></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary">Publikasikan Artikel</button>
-            </form>
-          </div>
-        </section>
-
-        <!-- PANEL ARTIKEL TERPUBLIKASI -->
-        <section id="panelArtikelTerpublikasi" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Artikel Terpublikasi</h2>
-              <p>Edit, arsipkan, atau hapus artikel dengan struktur gambar landscape, judul, dan deskripsi.</p>
+            <div class="logo-preview-box">
+              <img id="settingsLogoPreview" class="hidden" alt="Preview Logo YPI AT-TARTIL">
+              <div id="settingsLogoPlaceholder" class="muted">Belum ada foto logo yang diunggah Super Admin (menampilkan ikon bawaan).</div>
             </div>
-            <select id="filterArticleStatus" class="form-select" style="width:auto;">
-              <option value="all">Semua Status</option>
-              <option value="published" selected>Terpublikasi</option>
-              <option value="archived">Diarsipkan</option>
-              <option value="draft">Draft</option>
-            </select>
-          </div>
-          <div id="articlesListContainer" class="grid-2"></div>
-        </section>
-
-        <!-- PANEL BUAT SHORT -->
-        <section id="panelBuatShort" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Buat Konten Short</h2>
-              <p>Masukkan judul, deskripsi, dan <strong>link YouTube Shorts</strong>. Thumbnail akan otomatis diambil dari YouTube.</p>
+            <div class="toolbar" style="margin-top:14px">
+              <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Upload / Ganti Logo</button>
+              <button type="button" class="small-btn" id="removeLogoBtn"><i data-lucide="trash-2" class="ico"></i> Hapus Logo</button>
             </div>
-          </div>
-          <div class="card">
-            <form id="createShortForm">
-              <div class="grid-2">
-                <div>
-                  <div class="form-group">
-                    <label for="shortTitle">Judul Short</label>
-                    <input type="text" id="shortTitle" class="form-control" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="shortYoutubeUrl">Link YouTube Shorts</label>
-                    <input type="url" id="shortYoutubeUrl" class="form-control" placeholder="https://youtube.com/shorts/..." required />
-                  </div>
-                  <div class="form-group">
-                    <label for="shortStatus">Status</label>
-                    <select id="shortStatus" class="form-select">
-                      <option value="published">Terpublish</option>
-                      <option value="draft">Draft</option>
-                      <option value="archived">Diarsipkan</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label style="display:block;font-size:0.85rem;font-weight:600;color:var(--blue-900);margin-bottom:6px;">Pratinjau Thumbnail Otomatis</label>
-                  <div class="short-thumb-box">
-                    <img id="shortCreateThumb" src="" alt="Thumbnail Short" style="display:none;" />
-                  </div>
-                  <small id="shortIdHint" style="display:block;margin-top:6px;color:var(--text-muted);">Tempel link YouTube Shorts untuk melihat thumbnail.</small>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="shortDesc">Deskripsi Short</label>
-                <textarea id="shortDesc" class="form-textarea" required></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary">Simpan Konten Short</button>
-            </form>
-          </div>
-        </section>
-
-        <!-- PANEL SHORT TERPUBLISH -->
-        <section id="panelShortTerpublish" class="section-panel">
-          <div class="page-header">
-            <div>
-              <h2>Short Terpublish</h2>
-              <p>Kelola daftar konten Short (edit judul, deskripsi, link YouTube Shorts, arsipkan, atau hapus).</p>
-            </div>
-            <select id="filterShortStatus" class="form-select" style="width:auto;">
-              <option value="all">Semua Status</option>
-              <option value="published" selected>Terpublish</option>
-              <option value="archived">Diarsipkan</option>
-              <option value="draft">Draft</option>
-            </select>
-          </div>
-          <div id="shortsListContainer" class="grid-2"></div>
-        </section>
-      </main>
+            <div id="logoMessage" class="message"></div>
+          </form>
+        </div>
+        <div class="cards-grid">
+          <div class="info-card"><h3><i data-lucide="shield-check" class="ico"></i> Akun Super Admin</h3><p id="settingsEmail">-</p><p id="settingsUid" style="word-break:break-all;margin-top:8px"></p></div>
+          <div class="info-card"><h3><i data-lucide="lock" class="ico"></i> Keamanan</h3><p>Aplikasi menggunakan Supabase Auth dan Row Level Security (RLS).</p></div>
+          <div class="info-card"><h3><i data-lucide="database" class="ico"></i> Koneksi Database</h3><p id="connectionStatus">Belum diperiksa.</p><button class="small-btn" id="testConnection" style="margin-top:12px"><i data-lucide="activity" class="ico"></i> Periksa Koneksi</button></div>
+          <div class="info-card"><h3><i data-lucide="book-open" class="ico"></i> Tentang Aplikasi</h3><p>Madeena Quran — Sistem Manajemen Pembelajaran Al-Qur'an.</p></div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
+</section>
 
-  <!-- ==================== MODAL EDIT UMUM ==================== -->
-  <div id="editModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="editModalTitle" style="color:var(--blue-900);">Edit Data</h3>
-        <button id="closeEditModal" class="btn btn-secondary btn-sm" type="button">✕</button>
+<div id="institutionModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="modalTitle">Tambah Lembaga</h3><p class="muted" id="modalDesc">Masukkan nama lembaga.</p>
+    <form id="institutionForm">
+      <div class="field"><label for="institutionName">Nama Lembaga</label><input id="institutionName" maxlength="150" required placeholder="Contoh: Lembaga Quran Madeena"></div>
+      <div class="field"><label for="institutionCode">Kode Lembaga</label><input id="institutionCode" maxlength="50" required placeholder="Contoh: MADEENA-001"></div>
+      <div class="field"><label for="institutionAddress">Alamat</label><input id="institutionAddress" maxlength="250" placeholder="Alamat lembaga"></div>
+      <div class="field"><label for="institutionPhone">Nomor Telepon</label><input id="institutionPhone" maxlength="40" placeholder="Nomor telepon lembaga"></div>
+      <div class="field"><label for="institutionEmail">Email Lembaga</label><input id="institutionEmail" type="email" maxlength="150" placeholder="Email lembaga"></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Batal</button><button type="submit" class="btn" id="saveInstitution">Simpan</button></div>
+      <div id="modalMessage" class="message"></div>
+    </form>
+  </div>
+</div>
+
+<div id="contentModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="contentModalTitle">Buat Konten Baru</h3>
+    <p class="muted">Setiap konten memiliki Judul, Foto/Media, dan Deskripsi.</p>
+    <form id="contentForm">
+      <div class="field">
+        <label for="cType">Jenis Konten *</label>
+        <select id="cType" required>
+          <option value="article">Artikel</option>
+          <option value="photo">Foto</option>
+          <option value="event">Event</option>
+          <option value="video">Video</option>
+        </select>
       </div>
-      <form id="editModalForm"></form>
+      <div class="field">
+        <label for="cTitle">Judul *</label>
+        <input id="cTitle" required placeholder="Masukkan judul artikel, foto, event, atau video">
+      </div>
+      <div class="field" id="cEventDateWrap">
+        <label for="cEventDate">Tanggal &amp; Waktu Event</label>
+        <input id="cEventDate" type="datetime-local">
+      </div>
+      <div class="field" id="cEventLocWrap">
+        <label for="cEventLocation">Lokasi Event</label>
+        <input id="cEventLocation" placeholder="Contoh: Aula Utama / Masjid">
+      </div>
+      <div class="field">
+        <label for="cPhotoFile">Upload Foto (Maks 10 MB)</label>
+        <input id="cPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      </div>
+      <div class="field">
+        <label for="cMediaUrl">URL Foto atau Link Video (Opsional jika upload foto)</label>
+        <input id="cMediaUrl" type="url" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label for="cDescription">Deskripsi *</label>
+        <textarea id="cDescription" rows="4" required placeholder="Tulis deskripsi lengkap artikel, foto, event, atau video..."></textarea>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input id="cPublished" type="checkbox" checked style="width:17px;height:17px"> Publikasikan ke Dashboard Lembaga, Pembimbing &amp; Orang Tua
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" id="cancelContentModal">Batal</button>
+        <button type="submit" class="btn" id="saveContentBtn">Simpan</button>
+      </div>
+      <div id="contentModalMessage" class="message"></div>
+    </form>
+  </div>
+</div>
+
+<div id="rsvpModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="rsvpModalTitle">Daftar Kehadiran Event</h3>
+    <p class="muted" id="rsvpModalSub">-</p>
+    <div id="rsvpAttendeeList" class="attendee-list"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn secondary" id="closeRsvpModal">Tutup</button>
     </div>
   </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    // =========================================================================
-    // KONFIGURASI SUPABASE (GANTI DENGAN URL & ANON KEY PROYEK ANDA)
-    // =========================================================================
-    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    // State cache
-    let currentUser = null;
-    let stateBranding = null;
-    let stateEvents = [];
-    let stateRsvps = [];
-    let stateArticles = [];
-    let stateShorts = [];
-
-    // Utilitas notifikasi
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2800);
-    }
-
-    // Ekstrak ID & Thumbnail YouTube Shorts
-    function parseYoutubeShortsId(url) {
-      if (!url) return null;
-      const patterns = [
-        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/i,
-        /youtu\.be\/([a-zA-Z0-9_-]{6,})/i,
-        /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{6,})/i,
-        /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/i
-      ];
-      for (const re of patterns) {
-        const match = url.trim().match(re);
-        if (match && match[1]) return match[1];
-      }
-      return null;
-    }
-
-    function getYoutubeThumbnail(videoId) {
-      return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
-    }
-
-    // Upload file ke bucket portal-media
-    async function uploadMediaFile(file, folder) {
-      if (!file) return null;
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-      const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await sb.storage.from("portal-media").upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: false
-      });
-      if (error) throw error;
-      const { data } = sb.storage.from("portal-media").getPublicUrl(filePath);
-      return data.publicUrl;
-    }
-
-    // =========================================================================
-    // BRANDING & LOGO UTAMA (LOGIN + TOPBAR + KOP RAPORT)
-    // =========================================================================
-    async function loadBranding() {
-      const { data, error } = await sb
-        .from("platform_branding")
-        .select("*")
-        .eq("brand_key", "default")
-        .maybeSingle();
-
-      if (!error && data) {
-        stateBranding = data;
-      } else {
-        stateBranding = {
-          organization_name: "YPI AT-TARTIL",
-          bismillah_text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-          logo_url: null
-        };
-      }
-      applyBrandingUI();
-    }
-
-    function applyBrandingUI() {
-      const org = stateBranding?.organization_name || "YPI AT-TARTIL";
-      const basmalah = stateBranding?.bismillah_text || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-      const logo = stateBranding?.logo_url || "";
-
-      document.getElementById("loginOrgName").textContent = org;
-      document.getElementById("loginBismillah").textContent = basmalah;
-      document.getElementById("topbarOrgName").textContent = org;
-
-      const loginImg = document.getElementById("loginBrandLogo");
-      const loginFb = document.getElementById("loginLogoFallback");
-      const topImg = document.getElementById("topbarBrandLogo");
-      const topFb = document.getElementById("topbarLogoFallback");
-      const prevImg = document.getElementById("brandPreviewImg");
-      const prevEmpty = document.getElementById("brandPreviewEmpty");
-
-      if (logo) {
-        loginImg.src = logo; loginImg.style.display = "block"; loginFb.style.display = "none";
-        topImg.src = logo; topImg.style.display = "block"; topFb.style.display = "none";
-        prevImg.src = logo; prevImg.style.display = "block"; prevEmpty.style.display = "none";
-      } else {
-        loginImg.style.display = "none"; loginFb.style.display = "inline";
-        topImg.style.display = "none"; topFb.style.display = "inline";
-        prevImg.style.display = "none"; prevEmpty.style.display = "block";
-      }
-
-      document.getElementById("brandOrgName").value = org;
-      document.getElementById("brandBismillah").value = basmalah;
-      document.getElementById("brandLogoUrl").value = logo;
-    }
-
-    document.getElementById("brandLogoFile").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      const prev = document.getElementById("brandPreviewImg");
-      prev.src = url; prev.style.display = "block";
-      document.getElementById("brandPreviewEmpty").style.display = "none";
-    });
-
-    document.getElementById("brandingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        let logoUrl = document.getElementById("brandLogoUrl").value.trim() || null;
-        const file = document.getElementById("brandLogoFile").files?.[0];
-        if (file) {
-          logoUrl = await uploadMediaFile(file, "branding");
-        }
-
-        const payload = {
-          brand_key: "default",
-          organization_name: document.getElementById("brandOrgName").value.trim(),
-          bismillah_text: document.getElementById("brandBismillah").value.trim(),
-          logo_url: logoUrl,
-          updated_by: currentUser?.id || null
-        };
-
-        const { error } = await sb
-          .from("platform_branding")
-          .upsert(payload, { onConflict: "brand_key" });
-
-        if (error) throw error;
-        document.getElementById("brandLogoFile").value = "";
-        await loadBranding();
-        showToast("Logo & identitas utama berhasil disimpan.");
-      } catch (err) {
-        showToast("Gagal menyimpan identitas: " + err.message);
-      }
-    });
-
-    // =========================================================================
-    // AUTENTIKASI & ROLE SUPER ADMIN
-    // =========================================================================
-    async function verifySuperAdmin(user) {
-      if (!user) return false;
-      const { data, error } = await sb
-        .from("profiles")
-        .select("platform_role, is_active")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (error || !data) return false;
-      return data.platform_role === "super_admin" && data.is_active !== false;
-    }
-
-    async function showDashboardIfAuthorized(user) {
-      const ok = await verifySuperAdmin(user);
-      if (!ok) {
-        showToast("Akun ini bukan Super Admin.");
-        await sb.auth.signOut();
-        return;
-      }
-      currentUser = user;
-      document.getElementById("loginView").style.display = "none";
-      document.getElementById("appShell").style.display = "flex";
-      await Promise.all([loadEventsAndRsvps(), loadArticles(), loadShorts()]);
-      updateSummaryStats();
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showToast("Login gagal: " + error.message);
-        return;
-      }
-      await showDashboardIfAuthorized(data.user);
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      currentUser = null;
-      document.getElementById("appShell").style.display = "none";
-      document.getElementById("loginView").style.display = "flex";
-    });
-
-    // =========================================================================
-    // NAVIGASI SIDEBAR & DROPDOWN
-    // =========================================================================
-    const sidebar = document.getElementById("sidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-
-    function toggleMobileSidebar(force) {
-      const open = typeof force === "boolean" ? force : !sidebar.classList.contains("open");
-      sidebar.classList.toggle("open", open);
-      backdrop.classList.toggle("open", open);
-    }
-
-    document.getElementById("hamburgerBtn").addEventListener("click", () => toggleMobileSidebar());
-    backdrop.addEventListener("click", () => toggleMobileSidebar(false));
-
-    function setupDropdown(btnId, menuId, arrowId) {
-      const btn = document.getElementById(btnId);
-      const menu = document.getElementById(menuId);
-      const arrow = document.getElementById(arrowId);
-      btn.addEventListener("click", () => {
-        const isOpen = menu.classList.toggle("open");
-        btn.classList.toggle("open", isOpen);
-        btn.setAttribute("aria-expanded", String(isOpen));
-        arrow.textContent = isOpen ? "▴" : "▾";
-      });
-    }
-
-    setupDropdown("ddEventBtn", "ddEventMenu", "ddEventArrow");
-    setupDropdown("ddKontenBtn", "ddKontenMenu", "ddKontenArrow");
-
-    function activatePanel(panelId, clickedBtn) {
-      document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
-      const target = document.getElementById(panelId);
-      if (target) target.classList.add("active");
-
-      document.querySelectorAll(".nav-item, .sub-item").forEach((b) => b.classList.remove("active"));
-      if (clickedBtn) clickedBtn.classList.add("active");
-
-      toggleMobileSidebar(false);
-    }
-
-    document.querySelectorAll("[data-panel]").forEach((btn) => {
-      btn.addEventListener("click", () => activatePanel(btn.dataset.panel, btn));
-    });
-
-    // =========================================================================
-    // MENU EVENT (BUAT EVENT 4:5 + EVENT BERJALAN + REKAP & NAMA KEHADIRAN)
-    // =========================================================================
-    function syncEventCreatePreview() {
-      const file = document.getElementById("eventPhotoFile").files?.[0];
-      const urlInput = document.getElementById("eventPhotoUrl").value.trim();
-      const img = document.getElementById("eventCreatePreview");
-      const empty = document.getElementById("eventCreateEmpty");
-      const src = file ? URL.createObjectURL(file) : urlInput;
-      if (src) {
-        img.src = src; img.style.display = "block"; empty.style.display = "none";
-      } else {
-        img.style.display = "none"; empty.style.display = "block";
-      }
-    }
-
-    document.getElementById("eventPhotoFile").addEventListener("change", syncEventCreatePreview);
-    document.getElementById("eventPhotoUrl").addEventListener("input", syncEventCreatePreview);
-
-    document.getElementById("createEventForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        let photoUrl = document.getElementById("eventPhotoUrl").value.trim() || null;
-        const file = document.getElementById("eventPhotoFile").files?.[0];
-        if (file) photoUrl = await uploadMediaFile(file, "events");
-
-        const status = document.getElementById("eventStatus").value;
-        const dtVal = document.getElementById("eventDate").value;
-
-        const { error } = await sb.from("portal_events").insert({
-          title: document.getElementById("eventTitle").value.trim(),
-          description: document.getElementById("eventDesc").value.trim(),
-          photo_url: photoUrl,
-          photo_aspect_ratio: "4:5",
-          event_date: dtVal ? new Date(dtVal).toISOString() : null,
-          location: document.getElementById("eventLocation").value.trim() || null,
-          status,
-          is_published: status === "published",
-          created_by: currentUser?.id || null
-        });
-
-        if (error) throw error;
-        e.target.reset();
-        syncEventCreatePreview();
-        await loadEventsAndRsvps();
-        updateSummaryStats();
-        showToast("Event berhasil disimpan.");
-        activatePanel("panelEventBerjalan", document.querySelector('[data-panel="panelEventBerjalan"]'));
-      } catch (err) {
-        showToast("Gagal membuat event: " + err.message);
-      }
-    });
-
-    async function loadEventsAndRsvps() {
-      const [evRes, rsvpRes] = await Promise.all([
-        sb.from("portal_events").select("*").order("created_at", { ascending: false }),
-        sb.from("event_attendance_rsvps").select("*").order("updated_at", { ascending: false })
-      ]);
-      stateEvents = evRes.data || [];
-      stateRsvps = rsvpRes.data || [];
-      renderEventsList();
-    }
-
-    document.getElementById("filterEventStatus").addEventListener("change", renderEventsList);
-
-    function renderEventsList() {
-      const filter = document.getElementById("filterEventStatus").value;
-      const container = document.getElementById("eventsListContainer");
-      const list = stateEvents.filter((ev) => filter === "all" || ev.status === filter);
-
-      if (!list.length) {
-        container.innerHTML = `<div class="card empty-state">Belum ada event pada status ini.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map((ev) => {
-        const rsvps = stateRsvps.filter((r) => r.event_id === ev.id);
-        const hadirList = rsvps.filter((r) => r.attendance_status === "attending");
-        const absenList = rsvps.filter((r) => r.attendance_status === "not_attending");
-
-        const badgeClass =
-          ev.status === "published" ? "badge-pub" : ev.status === "archived" ? "badge-arch" : "badge-draft";
-        const statusLabel =
-          ev.status === "published" ? "Berjalan" : ev.status === "archived" ? "Diarsipkan" : "Draft";
-
-        const hadirItems = hadirList.length
-          ? hadirList.map((x) => `<li><strong>${escapeHtml(x.respondent_name)}</strong> <span style="color:var(--text-muted);">(${escapeHtml(x.respondent_role)})</span></li>`).join("")
-          : `<li style="color:var(--text-muted);">Belum ada yang konfirmasi hadir</li>`;
-
-        const absenItems = absenList.length
-          ? absenList.map((x) => `<li><strong>${escapeHtml(x.respondent_name)}</strong>${x.reason_note ? ` — <em>${escapeHtml(x.reason_note)}</em>` : ""}</li>`).join("")
-          : `<li style="color:var(--text-muted);">Tidak ada</li>`;
-
-        return `
-          <div class="card event-card">
-            <div class="ratio-4x5-box">
-              ${ev.photo_url
-                ? `<img src="${escapeAttr(ev.photo_url)}" alt="${escapeAttr(ev.title)}" />`
-                : `<span style="font-size:0.82rem;color:var(--text-muted);">Tanpa Foto (4:5)</span>`}
-            </div>
-            <div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
-                <span class="badge ${badgeClass}">${statusLabel}</span>
-                ${ev.event_date ? `<small style="color:var(--text-muted);">🗓️ ${new Date(ev.event_date).toLocaleString("id-ID")}</small>` : ""}
-                ${ev.location ? `<small style="color:var(--text-muted);">📍 ${escapeHtml(ev.location)}</small>` : ""}
-              </div>
-              <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(ev.title)}</h3>
-              <p style="font-size:0.9rem;color:var(--text-main);white-space:pre-line;">${escapeHtml(ev.description)}</p>
-
-              <div class="rsvp-summary">
-                <span class="rsvp-pill rsvp-hadir">✓ Hadir: ${hadirList.length} orang</span>
-                <span class="rsvp-pill rsvp-absen">✕ Belum Bisa Hadir: ${absenList.length} orang</span>
-              </div>
-
-              <div class="rsvp-names-grid">
-                <div class="rsvp-list-box">
-                  <strong style="color:var(--success-fg);">Daftar Hadir (${hadirList.length})</strong>
-                  <ul>${hadirItems}</ul>
-                </div>
-                <div class="rsvp-list-box">
-                  <strong style="color:var(--warn-fg);">Daftar Belum Bisa Hadir (${absenList.length})</strong>
-                  <ul>${absenItems}</ul>
-                </div>
-              </div>
-
-              <div class="action-row">
-                <button class="btn btn-secondary btn-sm" type="button" onclick="openEditEvent('${ev.id}')">Edit</button>
-                <button class="btn btn-warn btn-sm" type="button" onclick="toggleArchiveEvent('${ev.id}', '${ev.status}')">
-                  ${ev.status === "archived" ? "Publikasikan Lagi" : "Arsipkan"}
-                </button>
-                <button class="btn btn-danger btn-sm" type="button" onclick="deleteEvent('${ev.id}')">Hapus</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function toggleArchiveEvent(id, currentStatus) {
-      const nextStatus = currentStatus === "archived" ? "published" : "archived";
-      const { error } = await sb
-        .from("portal_events")
-        .update({ status: nextStatus, is_published: nextStatus === "published" })
-        .eq("id", id);
-      if (error) return showToast("Gagal mengubah status event: " + error.message);
-      await loadEventsAndRsvps();
-      updateSummaryStats();
-      showToast(nextStatus === "archived" ? "Event diarsipkan." : "Event dipublikasikan.");
-    }
-
-    async function deleteEvent(id) {
-      if (!confirm("Hapus event ini secara permanen?")) return;
-      const { error } = await sb.from("portal_events").delete().eq("id", id);
-      if (error) return showToast("Gagal menghapus event: " + error.message);
-      await loadEventsAndRsvps();
-      updateSummaryStats();
-      showToast("Event dihapus.");
-    }
-
-    // =========================================================================
-    // KONTEN ARTIKEL (LANDSCAPE, JUDUL, DESKRIPSI)
-    // =========================================================================
-    function syncArticleCreatePreview() {
-      const file = document.getElementById("articleImgFile").files?.[0];
-      const urlInput = document.getElementById("articleImgUrl").value.trim();
-      const img = document.getElementById("articleCreatePreview");
-      const empty = document.getElementById("articleCreateEmpty");
-      const src = file ? URL.createObjectURL(file) : urlInput;
-      if (src) {
-        img.src = src; img.style.display = "block"; empty.style.display = "none";
-      } else {
-        img.style.display = "none"; empty.style.display = "block";
-      }
-    }
-
-    document.getElementById("articleImgFile").addEventListener("change", syncArticleCreatePreview);
-    document.getElementById("articleImgUrl").addEventListener("input", syncArticleCreatePreview);
-
-    document.getElementById("createArticleForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        let imgUrl = document.getElementById("articleImgUrl").value.trim() || null;
-        const file = document.getElementById("articleImgFile").files?.[0];
-        if (file) imgUrl = await uploadMediaFile(file, "articles");
-
-        const status = document.getElementById("articleStatus").value;
-        const { error } = await sb.from("portal_articles").insert({
-          title: document.getElementById("articleTitle").value.trim(),
-          description: document.getElementById("articleDesc").value.trim(),
-          category: document.getElementById("articleCategory").value.trim() || "Artikel",
-          landscape_image_url: imgUrl,
-          image_orientation: "landscape",
-          status,
-          is_published: status === "published",
-          created_by: currentUser?.id || null
-        });
-
-        if (error) throw error;
-        e.target.reset();
-        syncArticleCreatePreview();
-        await loadArticles();
-        updateSummaryStats();
-        showToast("Artikel berhasil disimpan.");
-        activatePanel("panelArtikelTerpublikasi", document.querySelector('[data-panel="panelArtikelTerpublikasi"]'));
-      } catch (err) {
-        showToast("Gagal menyimpan artikel: " + err.message);
-      }
-    });
-
-    async function loadArticles() {
-      const { data } = await sb
-        .from("portal_articles")
-        .select("*")
-        .order("created_at", { ascending: false });
-      stateArticles = data || [];
-      renderArticlesList();
-    }
-
-    document.getElementById("filterArticleStatus").addEventListener("change", renderArticlesList);
-
-    function renderArticlesList() {
-      const filter = document.getElementById("filterArticleStatus").value;
-      const container = document.getElementById("articlesListContainer");
-      const list = stateArticles.filter((a) => filter === "all" || a.status === filter);
-
-      if (!list.length) {
-        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada artikel pada status ini.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map((art) => {
-        const badgeClass =
-          art.status === "published" ? "badge-pub" : art.status === "archived" ? "badge-arch" : "badge-draft";
-        return `
-          <div class="card">
-            <div class="ratio-landscape-box" style="margin-bottom:12px;">
-              ${art.landscape_image_url
-                ? `<img src="${escapeAttr(art.landscape_image_url)}" alt="${escapeAttr(art.title)}" />`
-                : `<span style="font-size:0.82rem;color:var(--text-muted);">Gambar Landscape</span>`}
-            </div>
-            <span class="badge ${badgeClass}" style="margin-bottom:6px;">${escapeHtml(art.status)}</span>
-            <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(art.title)}</h3>
-            <p style="font-size:0.88rem;color:var(--text-muted);white-space:pre-line;">${escapeHtml(art.description)}</p>
-            <div class="action-row">
-              <button class="btn btn-secondary btn-sm" type="button" onclick="openEditArticle('${art.id}')">Edit</button>
-              <button class="btn btn-warn btn-sm" type="button" onclick="toggleArchiveArticle('${art.id}', '${art.status}')">
-                ${art.status === "archived" ? "Publikasikan" : "Arsipkan"}
-              </button>
-              <button class="btn btn-danger btn-sm" type="button" onclick="deleteArticle('${art.id}')">Hapus</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function toggleArchiveArticle(id, currentStatus) {
-      const nextStatus = currentStatus === "archived" ? "published" : "archived";
-      const { error } = await sb
-        .from("portal_articles")
-        .update({ status: nextStatus, is_published: nextStatus === "published" })
-        .eq("id", id);
-      if (error) return showToast("Gagal mengubah status artikel: " + error.message);
-      await loadArticles();
-      updateSummaryStats();
-      showToast(nextStatus === "archived" ? "Artikel diarsipkan." : "Artikel dipublikasikan.");
-    }
-
-    async function deleteArticle(id) {
-      if (!confirm("Hapus artikel ini?")) return;
-      const { error } = await sb.from("portal_articles").delete().eq("id", id);
-      if (error) return showToast("Gagal menghapus artikel: " + error.message);
-      await loadArticles();
-      updateSummaryStats();
-      showToast("Artikel dihapus.");
-    }
-
-    // =========================================================================
-    // KONTEN SHORT (JUDUL, DESKRIPSI, LINK YOUTUBE SHORTS & THUMBNAIL)
-    // =========================================================================
-    document.getElementById("shortYoutubeUrl").addEventListener("input", (e) => {
-      const vid = parseYoutubeShortsId(e.target.value);
-      const img = document.getElementById("shortCreateThumb");
-      const hint = document.getElementById("shortIdHint");
-      if (vid) {
-        img.src = getYoutubeThumbnail(vid);
-        img.style.display = "block";
-        hint.textContent = `YouTube ID terdeteksi: ${vid}`;
-      } else {
-        img.style.display = "none";
-        hint.textContent = "Tempel link YouTube Shorts untuk melihat thumbnail.";
-      }
-    });
-
-    document.getElementById("createShortForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const ytUrl = document.getElementById("shortYoutubeUrl").value.trim();
-      const vid = parseYoutubeShortsId(ytUrl);
-      if (!vid) {
-        showToast("Link YouTube Shorts tidak valid.");
-        return;
-      }
-
-      const status = document.getElementById("shortStatus").value;
-      const { error } = await sb.from("portal_shorts").insert({
-        title: document.getElementById("shortTitle").value.trim(),
-        description: document.getElementById("shortDesc").value.trim(),
-        youtube_url: ytUrl,
-        youtube_video_id: vid,
-        thumbnail_url: getYoutubeThumbnail(vid),
-        status,
-        is_published: status === "published",
-        created_by: currentUser?.id || null
-      });
-
-      if (error) return showToast("Gagal menyimpan Short: " + error.message);
-      e.target.reset();
-      document.getElementById("shortCreateThumb").style.display = "none";
-      document.getElementById("shortIdHint").textContent = "Tempel link YouTube Shorts untuk melihat thumbnail.";
-      await loadShorts();
-      updateSummaryStats();
-      showToast("Konten Short berhasil disimpan.");
-      activatePanel("panelShortTerpublish", document.querySelector('[data-panel="panelShortTerpublish"]'));
-    });
-
-    async function loadShorts() {
-      const { data } = await sb
-        .from("portal_shorts")
-        .select("*")
-        .order("created_at", { ascending: false });
-      stateShorts = data || [];
-      renderShortsList();
-    }
-
-    document.getElementById("filterShortStatus").addEventListener("change", renderShortsList);
-
-    function renderShortsList() {
-      const filter = document.getElementById("filterShortStatus").value;
-      const container = document.getElementById("shortsListContainer");
-      const list = stateShorts.filter((s) => filter === "all" || s.status === filter);
-
-      if (!list.length) {
-        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada konten Short pada status ini.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map((sh) => {
-        const badgeClass =
-          sh.status === "published" ? "badge-pub" : sh.status === "archived" ? "badge-arch" : "badge-draft";
-        return `
-          <div class="card">
-            <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
-              <div class="short-thumb-box" style="width:110px;max-width:110px;">
-                <img src="${escapeAttr(sh.thumbnail_url || getYoutubeThumbnail(sh.youtube_video_id))}" alt="${escapeAttr(sh.title)}" />
-              </div>
-              <div style="flex:1;min-width:190px;">
-                <span class="badge ${badgeClass}" style="margin-bottom:6px;">${escapeHtml(sh.status)}</span>
-                <h3 style="color:var(--blue-900);margin-bottom:4px;">${escapeHtml(sh.title)}</h3>
-                <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:6px;white-space:pre-line;">${escapeHtml(sh.description)}</p>
-                <small style="color:var(--blue-700);word-break:break-all;">ID: ${escapeHtml(sh.youtube_video_id)}</small>
-                <div class="action-row">
-                  <button class="btn btn-secondary btn-sm" type="button" onclick="openEditShort('${sh.id}')">Edit</button>
-                  <button class="btn btn-warn btn-sm" type="button" onclick="toggleArchiveShort('${sh.id}', '${sh.status}')">
-                    ${sh.status === "archived" ? "Publikasikan" : "Arsipkan"}
-                  </button>
-                  <button class="btn btn-danger btn-sm" type="button" onclick="deleteShort('${sh.id}')">Hapus</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function toggleArchiveShort(id, currentStatus) {
-      const nextStatus = currentStatus === "archived" ? "published" : "archived";
-      const { error } = await sb
-        .from("portal_shorts")
-        .update({ status: nextStatus, is_published: nextStatus === "published" })
-        .eq("id", id);
-      if (error) return showToast("Gagal mengubah status Short: " + error.message);
-      await loadShorts();
-      updateSummaryStats();
-      showToast(nextStatus === "archived" ? "Short diarsipkan." : "Short dipublikasikan.");
-    }
-
-    async function deleteShort(id) {
-      if (!confirm("Hapus konten Short ini?")) return;
-      const { error } = await sb.from("portal_shorts").delete().eq("id", id);
-      if (error) return showToast("Gagal menghapus Short: " + error.message);
-      await loadShorts();
-      updateSummaryStats();
-      showToast("Konten Short dihapus.");
-    }
-
-    // =========================================================================
-    // MODAL EDIT (EVENT, ARTIKEL, SHORT)
-    // =========================================================================
-    const editModal = document.getElementById("editModal");
-    const editModalForm = document.getElementById("editModalForm");
-    document.getElementById("closeEditModal").addEventListener("click", () => editModal.classList.remove("open"));
-    editModal.addEventListener("click", (e) => {
-      if (e.target === editModal) editModal.classList.remove("open");
-    });
-
-    function openEditEvent(id) {
-      const ev = stateEvents.find((x) => x.id === id);
-      if (!ev) return;
-      document.getElementById("editModalTitle").textContent = "Edit Event";
-      editModalForm.innerHTML = `
-        <div class="form-group">
-          <label>Judul Event</label>
-          <input type="text" id="edEvTitle" class="form-control" value="${escapeAttr(ev.title)}" required />
-        </div>
-        <div class="form-group">
-          <label>URL Foto (Rasio 4:5)</label>
-          <input type="url" id="edEvPhotoUrl" class="form-control" value="${escapeAttr(ev.photo_url || "")}" />
-        </div>
-        <div class="form-group">
-          <label>Upload Foto Baru (Opsional)</label>
-          <input type="file" id="edEvPhotoFile" class="form-control" accept="image/*" />
-        </div>
-        <div class="form-group">
-          <label>Lokasi</label>
-          <input type="text" id="edEvLocation" class="form-control" value="${escapeAttr(ev.location || "")}" />
-        </div>
-        <div class="form-group">
-          <label>Status</label>
-          <select id="edEvStatus" class="form-select">
-            <option value="published" ${ev.status === "published" ? "selected" : ""}>Berjalan (Published)</option>
-            <option value="archived" ${ev.status === "archived" ? "selected" : ""}>Diarsipkan</option>
-            <option value="draft" ${ev.status === "draft" ? "selected" : ""}>Draft</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Deskripsi</label>
-          <textarea id="edEvDesc" class="form-textarea" required>${escapeHtml(ev.description)}</textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Event</button>
-      `;
-      editModalForm.onsubmit = async (e) => {
-        e.preventDefault();
-        try {
-          let pUrl = document.getElementById("edEvPhotoUrl").value.trim() || null;
-          const file = document.getElementById("edEvPhotoFile").files?.[0];
-          if (file) pUrl = await uploadMediaFile(file, "events");
-          const status = document.getElementById("edEvStatus").value;
-          const { error } = await sb.from("portal_events").update({
-            title: document.getElementById("edEvTitle").value.trim(),
-            photo_url: pUrl,
-            location: document.getElementById("edEvLocation").value.trim() || null,
-            description: document.getElementById("edEvDesc").value.trim(),
-            status,
-            is_published: status === "published"
-          }).eq("id", id);
-          if (error) throw error;
-          editModal.classList.remove("open");
-          await loadEventsAndRsvps();
-          updateSummaryStats();
-          showToast("Event diperbarui.");
-        } catch (err) {
-          showToast("Gagal update event: " + err.message);
-        }
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const SUPABASE_URL = "https://ydiuaazfozbsrxwefzje.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
+const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
+let currentUser = null;
+let brandLogoUrl = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || "";
+let institutionsCache = [];
+let contentsCache = [];
+let rsvpsCache = [];
+let usersCache = [];
+let mentorsCache = [];
+let studentGuardianCache = [];
+let editingInstitutionId = null;
+let editingContentId = null;
+
+function renderIcons(){ if(window.lucide) lucide.createIcons(); }
+
+function applyBrandLogo(url){
+  brandLogoUrl = (url || "").trim();
+  if(brandLogoUrl){
+    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, brandLogoUrl);
+  }else{
+    localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
+  }
+  const hasLogo = Boolean(brandLogoUrl);
+
+  [$("loginBrandLogo"), $("sidebarBrandLogo")].forEach(img=>{
+    if(!img) return;
+    if(hasLogo){
+      img.onerror = ()=>{
+        img.classList.add("hidden");
+        const badgeId = img.id === "loginBrandLogo" ? "loginBrandBadge" : "sidebarBrandBadge";
+        if($(badgeId)) $(badgeId).classList.remove("hidden");
       };
-      editModal.classList.add("open");
+      img.src = brandLogoUrl;
+      img.classList.remove("hidden");
+    }else{
+      img.onerror = null;
+      img.removeAttribute("src");
+      img.classList.add("hidden");
     }
+  });
 
-    function openEditArticle(id) {
-      const art = stateArticles.find((x) => x.id === id);
-      if (!art) return;
-      document.getElementById("editModalTitle").textContent = "Edit Artikel";
-      editModalForm.innerHTML = `
-        <div class="form-group">
-          <label>Judul Artikel</label>
-          <input type="text" id="edArtTitle" class="form-control" value="${escapeAttr(art.title)}" required />
-        </div>
-        <div class="form-group">
-          <label>URL Gambar Landscape</label>
-          <input type="url" id="edArtImgUrl" class="form-control" value="${escapeAttr(art.landscape_image_url || "")}" />
-        </div>
-        <div class="form-group">
-          <label>Upload Gambar Baru (Opsional)</label>
-          <input type="file" id="edArtImgFile" class="form-control" accept="image/*" />
-        </div>
-        <div class="form-group">
-          <label>Status</label>
-          <select id="edArtStatus" class="form-select">
-            <option value="published" ${art.status === "published" ? "selected" : ""}>Terpublikasi</option>
-            <option value="archived" ${art.status === "archived" ? "selected" : ""}>Diarsipkan</option>
-            <option value="draft" ${art.status === "draft" ? "selected" : ""}>Draft</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Deskripsi Artikel</label>
-          <textarea id="edArtDesc" class="form-textarea" required>${escapeHtml(art.description)}</textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Artikel</button>
-      `;
-      editModalForm.onsubmit = async (e) => {
-        e.preventDefault();
-        try {
-          let imgUrl = document.getElementById("edArtImgUrl").value.trim() || null;
-          const file = document.getElementById("edArtImgFile").files?.[0];
-          if (file) imgUrl = await uploadMediaFile(file, "articles");
-          const status = document.getElementById("edArtStatus").value;
-          const { error } = await sb.from("portal_articles").update({
-            title: document.getElementById("edArtTitle").value.trim(),
-            landscape_image_url: imgUrl,
-            description: document.getElementById("edArtDesc").value.trim(),
-            status,
-            is_published: status === "published"
-          }).eq("id", id);
-          if (error) throw error;
-          editModal.classList.remove("open");
-          await loadArticles();
-          updateSummaryStats();
-          showToast("Artikel diperbarui.");
-        } catch (err) {
-          showToast("Gagal update artikel: " + err.message);
-        }
-      };
-      editModal.classList.add("open");
-    }
+  [$("loginBrandBadge"), $("sidebarBrandBadge")].forEach(badge=>{
+    if(badge) badge.classList.toggle("hidden", hasLogo);
+  });
 
-    function openEditShort(id) {
-      const sh = stateShorts.find((x) => x.id === id);
-      if (!sh) return;
-      document.getElementById("editModalTitle").textContent = "Edit Konten Short";
-      editModalForm.innerHTML = `
-        <div class="form-group">
-          <label>Judul Short</label>
-          <input type="text" id="edShTitle" class="form-control" value="${escapeAttr(sh.title)}" required />
-        </div>
-        <div class="form-group">
-          <label>Link YouTube Shorts</label>
-          <input type="url" id="edShUrl" class="form-control" value="${escapeAttr(sh.youtube_url)}" required />
-        </div>
-        <div class="form-group">
-          <label>Status</label>
-          <select id="edShStatus" class="form-select">
-            <option value="published" ${sh.status === "published" ? "selected" : ""}>Terpublish</option>
-            <option value="archived" ${sh.status === "archived" ? "selected" : ""}>Diarsipkan</option>
-            <option value="draft" ${sh.status === "draft" ? "selected" : ""}>Draft</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Deskripsi Short</label>
-          <textarea id="edShDesc" class="form-textarea" required>${escapeHtml(sh.description)}</textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Short</button>
-      `;
-      editModalForm.onsubmit = async (e) => {
-        e.preventDefault();
-        const ytUrl = document.getElementById("edShUrl").value.trim();
-        const vid = parseYoutubeShortsId(ytUrl);
-        if (!vid) return showToast("Link YouTube Shorts tidak valid.");
-        const status = document.getElementById("edShStatus").value;
-        const { error } = await sb.from("portal_shorts").update({
-          title: document.getElementById("edShTitle").value.trim(),
-          description: document.getElementById("edShDesc").value.trim(),
-          youtube_url: ytUrl,
-          youtube_video_id: vid,
-          thumbnail_url: getYoutubeThumbnail(vid),
-          status,
-          is_published: status === "published"
-        }).eq("id", id);
-        if (error) return showToast("Gagal update Short: " + error.message);
-        editModal.classList.remove("open");
-        await loadShorts();
-        updateSummaryStats();
-        showToast("Konten Short diperbarui.");
-      };
-      editModal.classList.add("open");
-    }
+  syncSettingsLogoPreview(brandLogoUrl);
+}
 
-    // =========================================================================
-    // RINGKASAN & KEAMANAN STRING
-    // =========================================================================
-    function updateSummaryStats() {
-      const pubEvents = stateEvents.filter((x) => x.status === "published").length;
-      const totalHadir = stateRsvps.filter((x) => x.attendance_status === "attending").length;
-      const totalAbsen = stateRsvps.filter((x) => x.attendance_status === "not_attending").length;
-      document.getElementById("statEventSummary").textContent =
-        `${pubEvents} event berjalan (total ${stateEvents.length} event) • ${totalHadir} Hadir • ${totalAbsen} Belum Bisa Hadir.`;
+function syncSettingsLogoPreview(previewUrl){
+  const img = $("settingsLogoPreview");
+  const placeholder = $("settingsLogoPlaceholder");
+  if(!img || !placeholder) return;
+  const clean = (previewUrl || "").trim();
+  if(clean){
+    img.onerror = ()=>{
+      img.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+    };
+    img.src = clean;
+    img.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+  }else{
+    img.onerror = null;
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    placeholder.classList.remove("hidden");
+  }
+}
 
-      const pubArt = stateArticles.filter((x) => x.status === "published").length;
-      const pubSh = stateShorts.filter((x) => x.status === "published").length;
-      document.getElementById("statContentSummary").textContent =
-        `${pubArt} artikel terpublikasi • ${pubSh} video Short terpublish.`;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    // Init
-    (async function init() {
-      await loadBranding();
-      const { data: { session } } = await sb.auth.getSession();
-      if (session?.user) {
-        await showDashboardIfAuthorized(session.user);
+async function loadBrandLogo(){
+  applyBrandLogo(brandLogoUrl);
+  try{
+    const {data, error} = await db
+      .from("portal_contents")
+      .select("media_url")
+      .eq("content_type", "branding")
+      .eq("title", BRAND_LOGO_TITLE)
+      .maybeSingle();
+    if(!error){
+      const remoteUrl = (data?.media_url || "").trim();
+      if(remoteUrl){
+        applyBrandLogo(remoteUrl);
+      }else if(data){
+        applyBrandLogo("");
       }
-    })();
-  </script>
+    }
+  }catch(_e){}
+}
+
+async function saveBrandLogoRecord(url){
+  const cleanUrl = (url || "").trim();
+  const existing = await db
+    .from("portal_contents")
+    .select("id")
+    .eq("content_type", "branding")
+    .eq("title", BRAND_LOGO_TITLE)
+    .maybeSingle();
+  if(existing.error) throw new Error(existing.error.message);
+  const payload = {
+    content_type: "branding",
+    title: BRAND_LOGO_TITLE,
+    description: "Logo resmi lembaga YPI AT-TARTIL yang diunggah Super Admin",
+    media_url: cleanUrl || null,
+    is_published: true,
+    updated_at: new Date().toISOString()
+  };
+  if(existing.data?.id){
+    const {error} = await db.from("portal_contents").update(payload).eq("id", existing.data.id);
+    if(error) throw new Error(error.message);
+  }else if(cleanUrl && currentUser?.id){
+    const {error} = await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+    if(error) throw new Error(error.message);
+  }
+}
+
+function toast(message){
+  $("toast").textContent = message;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+function showLogin(message="",isError=true){
+  $("loginPage").classList.remove("hidden");
+  $("dashboardPage").classList.add("hidden");
+  $("loginMessage").textContent=message;
+  $("loginMessage").className="message "+(isError?"error":"success");
+  applyBrandLogo(brandLogoUrl);
+  renderIcons();
+}
+function showDashboard(email){
+  $("loginPage").classList.add("hidden");
+  $("dashboardPage").classList.remove("hidden");
+  $("adminEmail").textContent=email||"";
+  $("settingsEmail").textContent=email||"-";
+  $("settingsUid").textContent=currentUser?.id ? "User ID: "+currentUser.id : "";
+  applyBrandLogo(brandLogoUrl);
+  renderIcons();
+}
+async function verifyAdmin(user){
+  const {data,error}=await db.from("profiles").select("platform_role,full_name").eq("id",user.id).maybeSingle();
+  if(error) throw new Error("Gagal membaca profil: "+error.message);
+  if(!data) throw new Error("Profil belum ditemukan.");
+  if(data.platform_role!=="super_admin") throw new Error("Akun ini belum memiliki role super_admin.");
+  return data;
+}
+async function getCount(table){
+  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+  if(error) throw new Error(table+": "+error.message);
+  return count??0;
+}
+async function callSuperAdmin(action,payload={}){
+  const {data,error}=await db.functions.invoke("super-admin",{body:{action,...payload}});
+  if(error) throw new Error(error.message||"Fungsi server gagal dijalankan.");
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+function activeOf(item){
+  return item.is_active!==false && item.status!=="inactive" && item.status!=="nonaktif";
+}
+function dateOf(value){
+  return value ? new Date(value).toLocaleDateString("id-ID") : "-";
+}
+function safeCell(value){
+  const td=document.createElement("td");
+  td.textContent=value==null || value==="" ? "-" : String(value);
+  return td;
+}
+function statusBadge(active){
+  const span=document.createElement("span");
+  span.className="status"+(active?"":" off");
+  span.textContent=active?"Aktif":"Nonaktif";
+  return span;
+}
+function roleLabel(role){
+  return ({institution_admin:"Admin Lembaga",mentor:"Pembimbing",parent:"Orang Tua"})[role]||role||"Pengguna";
+}
+function setPage(page){
+  const names={
+    dashboard:"Dashboard Super Admin",
+    institutions:"Data Lembaga",
+    contents:"Artikel, Foto, Event & Video",
+    users:"Pengguna",
+    mentors:"Data Pembimbing",
+    "students-guardians":"Data Santri & Wali",
+    monitoring:"Monitoring Pembelajaran",
+    settings:"Pengaturan Sistem"
+  };
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  $("page-"+page).classList.remove("hidden");
+  document.querySelectorAll(".menu").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  $("topTitle").textContent=names[page]||"At-tartil";
+  if(page==="dashboard") loadDashboard();
+  if(page==="institutions") loadInstitutions();
+  if(page==="contents") loadContents();
+  if(page==="users") loadUsers();
+  if(page==="mentors") loadMentors();
+  if(page==="students-guardians") loadStudentsGuardians();
+  if(page==="monitoring") loadMonitoring();
+  if(page==="settings"){
+    if($("institutionLogoFile")) $("institutionLogoFile").value = "";
+    applyBrandLogo(brandLogoUrl);
+  }
+  renderIcons();
+}
+document.querySelectorAll(".menu").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
+
+$("institutionLogoFile").addEventListener("change", e=>{
+  const file = e.target.files?.[0];
+  if(!file){
+    syncSettingsLogoPreview(brandLogoUrl);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    if(typeof ev.target?.result === "string"){
+      syncSettingsLogoPreview(ev.target.result);
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+$("logoUploadForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const file = $("institutionLogoFile").files?.[0];
+  $("logoMessage").textContent = "";
+  if(!file){
+    $("logoMessage").textContent = "Pilih file logo terlebih dahulu.";
+    $("logoMessage").className = "message error";
+    return;
+  }
+  if(file.size > 5 * 1024 * 1024){
+    $("logoMessage").textContent = "Ukuran file logo maksimal 5 MB.";
+    $("logoMessage").className = "message error";
+    return;
+  }
+  const btn = $("saveLogoBtn");
+  btn.disabled = true;
+  btn.textContent = "Mengupload...";
+  try{
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
+    const filePath = `branding/logo-super-admin-${Date.now()}.${ext}`;
+    const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
+    if(upErr) throw new Error("Upload logo gagal: " + upErr.message);
+    const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
+    const publicUrl = pub.publicUrl;
+    await saveBrandLogoRecord(publicUrl);
+    applyBrandLogo(publicUrl);
+    $("institutionLogoFile").value = "";
+    $("logoMessage").textContent = "Logo yang diunggah Super Admin berhasil diterapkan.";
+    $("logoMessage").className = "message success";
+    toast("Logo Super Admin berhasil disimpan.");
+  }catch(err){
+    $("logoMessage").textContent = err.message;
+    $("logoMessage").className = "message error";
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Upload / Ganti Logo';
+    renderIcons();
+  }
+});
+
+$("removeLogoBtn").addEventListener("click", async ()=>{
+  if(!confirm("Hapus logo yang diunggah Super Admin dan kembalikan ke ikon bawaan?")) return;
+  try{
+    await saveBrandLogoRecord(null);
+    $("institutionLogoFile").value = "";
+    applyBrandLogo("");
+    $("logoMessage").textContent = "Logo berhasil dihapus.";
+    $("logoMessage").className = "message success";
+    toast("Logo Super Admin dihapus.");
+  }catch(err){
+    $("logoMessage").textContent = "Gagal menghapus logo: " + err.message;
+    $("logoMessage").className = "message error";
+  }
+});
+
+async function loadDashboard(){
+  $("dashboardTableMessage").textContent="Mengambil data dari Supabase...";
+  $("globalError").classList.add("hidden");
+  try{
+    const [a,b,c,d]=await Promise.all([getCount("institutions"),getCount("students"),getCount("institution_members"),getCount("student_guardians")]);
+    $("totalInstitutions").textContent=a;$("totalStudents").textContent=b;$("totalMembers").textContent=c;$("totalGuardians").textContent=d;
+    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false}).limit(8);
+    if(error) throw error;
+    const tbody=$("dashboardInstitutionTable");tbody.replaceChildren();
+    if(!data?.length){$("dashboardTableMessage").textContent="Belum ada lembaga terdaftar.";return;}
+    $("dashboardTableMessage").textContent="";
+    data.forEach(item=>{
+      const tr=document.createElement("tr");
+      tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
+      const td=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";td.append(b);}else td.append(statusBadge(activeOf(item)));tr.append(td,safeCell(dateOf(item.created_at)));tbody.append(tr);
+    });
+  }catch(e){$("dashboardTableMessage").textContent="Gagal mengambil data."; $("globalError").textContent="Kesalahan database: "+e.message;$("globalError").classList.remove("hidden");}
+}
+
+async function loadContents(){
+  $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
+  try{
+    const [cRes, rRes] = await Promise.all([
+      db.from("portal_contents").select("*").neq("content_type","branding").order("created_at",{ascending:false}),
+      db.from("event_rsvps").select("*").order("updated_at",{ascending:false})
+    ]);
+    if(cRes.error) throw cRes.error;
+    if(rRes.error) throw rRes.error;
+    contentsCache = cRes.data || [];
+    rsvpsCache = rRes.data || [];
+    renderContents();
+  }catch(e){
+    $("contentMessage").textContent="Gagal memuat data: "+e.message;
+  }
+}
+
+function openRsvpModal(eventItem, filterStatus){
+  const list = rsvpsCache.filter(r => r.event_id === eventItem.id && r.attendance_status === filterStatus);
+  const labelStatus = filterStatus === "attending" ? "Insyaallah Hadir" : "Belum Bisa Hadir";
+  $("rsvpModalTitle").textContent = `${labelStatus} (${list.length})`;
+  $("rsvpModalSub").textContent = `Event: ${eventItem.title}`;
+  const wrap = $("rsvpAttendeeList");
+  wrap.replaceChildren();
+  if(!list.length){
+    wrap.innerHTML = `<div class="empty">Belum ada akun yang menyatakan ${labelStatus.toLowerCase()} pada event ini.</div>`;
+  }else{
+    list.forEach(item=>{
+      const div=document.createElement("div");
+      div.className="attendee-item";
+      div.innerHTML=`<div><b>${item.respondent_name}</b><small>${item.respondent_email||"-"} ${item.note?"• "+item.note:""}</small></div><span class="role-tag">${roleLabel(item.respondent_role)}</span>`;
+      wrap.append(div);
+    });
+  }
+  $("rsvpModal").classList.remove("hidden");
+}
+$("closeRsvpModal").addEventListener("click",()=>$("rsvpModal").classList.add("hidden"));
+$("rsvpModal").addEventListener("click",e=>{if(e.target===$("rsvpModal"))$("rsvpModal").classList.add("hidden");});
+
+function renderContents(){
+  const q=$("contentSearch").value.trim().toLowerCase();
+  const typeF=$("contentTypeFilter").value;
+  const rows=contentsCache.filter(x=>{
+    const matchType=!typeF || x.content_type===typeF;
+    const matchQ=[x.title,x.description,x.event_location].some(v=>String(v||"").toLowerCase().includes(q));
+    return matchType && matchQ;
+  });
+  const tbody=$("contentTable");tbody.replaceChildren();
+  if(!rows.length){$("contentMessage").textContent="Belum ada konten yang sesuai.";return;}
+  $("contentMessage").textContent="";
+  const typeLabels={article:"Artikel",photo:"Foto",event:"Event",video:"Video"};
+
+  rows.forEach(item=>{
+    const tr=document.createElement("tr");
+    const tdMedia=document.createElement("td");
+    if(item.media_url && /\.(png|jpg|jpeg|webp|gif)(\?|$)/i.test(item.media_url)){
+      const img=document.createElement("img");img.src=item.media_url;img.className="thumb-mini";img.alt=item.title;tdMedia.append(img);
+    }else{
+      tdMedia.innerHTML=`<span class="badge-type">${item.media_url?"LINK":"NO FOTO"}</span>`;
+    }
+
+    const tdType=document.createElement("td");
+    tdType.innerHTML=`<span class="badge-type">${typeLabels[item.content_type]||item.content_type}</span>`;
+
+    const tdTitle=document.createElement("td");
+    const descPreview = String(item.description||"").length>110 ? String(item.description).slice(0,110)+"..." : (item.description||"-");
+    const extraEvent = item.content_type==="event"
+      ? `<div class="muted" style="margin-top:4px;color:#12563d;font-weight:600">📅 ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Jadwal menyusul"} • 📍 ${item.event_location||"-"}</div>`
+      : "";
+    tdTitle.innerHTML=`<b>${item.title}</b><div class="muted">${descPreview}</div>${extraEvent}`;
+
+    const tdRsvp=document.createElement("td");
+    if(item.content_type==="event"){
+      const yesCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="attending").length;
+      const noCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="not_attending").length;
+      const btnYes=document.createElement("button");
+      btnYes.type="button";btnYes.className="rsvp-pill yes";
+      btnYes.textContent=`Insyaallah Hadir: ${yesCount}`;
+      btnYes.onclick=()=>openRsvpModal(item,"attending");
+
+      const btnNo=document.createElement("button");
+      btnNo.type="button";btnNo.className="rsvp-pill no";
+      btnNo.textContent=`Belum Bisa Hadir: ${noCount}`;
+      btnNo.onclick=()=>openRsvpModal(item,"not_attending");
+      tdRsvp.append(btnYes,btnNo);
+    }else{
+      tdRsvp.innerHTML=`<span class="muted">-</span>`;
+    }
+
+    const tdStatus=document.createElement("td");
+    tdStatus.append(statusBadge(item.is_published));
+
+    const tdAct=document.createElement("td");
+    const editBtn=document.createElement("button");editBtn.className="action";editBtn.textContent="Edit";editBtn.onclick=()=>openContentModal(item);
+    const delBtn=document.createElement("button");delBtn.className="action danger";delBtn.textContent="Hapus";delBtn.onclick=()=>deleteContent(item);
+    tdAct.append(editBtn,delBtn);
+
+    tr.append(tdMedia,tdType,tdTitle,tdRsvp,tdStatus,tdAct);
+    tbody.append(tr);
+  });
+}
+
+$("contentSearch").addEventListener("input",renderContents);
+$("contentTypeFilter").addEventListener("change",renderContents);
+$("refreshContents").addEventListener("click",loadContents);
+
+function toggleEventFields(){
+  const isEvent=$("cType").value==="event";
+  $("cEventDateWrap").classList.toggle("hidden",!isEvent);
+  $("cEventLocWrap").classList.toggle("hidden",!isEvent);
+}
+$("cType").addEventListener("change",toggleEventFields);
+
+function openContentModal(item=null){
+  editingContentId=item?.id||null;
+  $("contentModalTitle").textContent=item?"Edit Konten":"Buat Konten Baru";
+  $("cType").value=item?.content_type||"article";
+  $("cTitle").value=item?.title||"";
+  $("cEventDate").value=item?.event_date?new Date(item.event_date).toISOString().slice(0,16):"";
+  $("cEventLocation").value=item?.event_location||"";
+  $("cPhotoFile").value="";
+  $("cMediaUrl").value=item?.media_url||"";
+  $("cDescription").value=item?.description||"";
+  $("cPublished").checked=item?item.is_published!==false:true;
+  $("contentModalMessage").textContent="";
+  toggleEventFields();
+  $("contentModal").classList.remove("hidden");
+}
+$("addContentBtn").addEventListener("click",()=>openContentModal());
+$("cancelContentModal").addEventListener("click",()=>$("contentModal").classList.add("hidden"));
+$("contentModal").addEventListener("click",e=>{if(e.target===$("contentModal"))$("contentModal").classList.add("hidden");});
+
+$("contentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=$("saveContentBtn");btn.disabled=true;btn.textContent="Menyimpan...";
+  $("contentModalMessage").textContent="";
+  try{
+    let mediaUrl=$("cMediaUrl").value.trim()||null;
+    const file=$("cPhotoFile").files?.[0];
+    if(file){
+      if(file.size>10*1024*1024) throw new Error("Ukuran foto maksimal 10 MB.");
+      const ext=file.name.split(".").pop()||"jpg";
+      const filePath=`${$("cType").value}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+      const {error:upErr}=await db.storage.from("portal-media").upload(filePath,file,{upsert:true,contentType:file.type});
+      if(upErr) throw new Error("Upload foto gagal: "+upErr.message);
+      const {data:pub}=db.storage.from("portal-media").getPublicUrl(filePath);
+      mediaUrl=pub.publicUrl;
+    }
+    const payload={
+      content_type:$("cType").value,
+      title:$("cTitle").value.trim(),
+      description:$("cDescription").value.trim(),
+      event_date:$("cType").value==="event" && $("cEventDate").value ? new Date($("cEventDate").value).toISOString() : null,
+      event_location:$("cType").value==="event" ? ($("cEventLocation").value.trim()||null) : null,
+      media_url:mediaUrl,
+      is_published:$("cPublished").checked,
+      updated_at:new Date().toISOString()
+    };
+    const res=editingContentId
+      ? await db.from("portal_contents").update(payload).eq("id",editingContentId)
+      : await db.from("portal_contents").insert({...payload,created_by:currentUser.id});
+    if(res.error) throw res.error;
+    $("contentModal").classList.add("hidden");
+    toast(editingContentId?"Konten berhasil diperbarui.":"Konten baru berhasil disimpan.");
+    await loadContents();
+  }catch(err){
+    $("contentModalMessage").textContent="Gagal menyimpan: "+err.message;
+    $("contentModalMessage").className="message error";
+  }finally{
+    btn.disabled=false;btn.textContent="Simpan";
+  }
+});
+
+async function deleteContent(item){
+  if(!confirm(`Hapus "${item.title}"?`)) return;
+  try{
+    const {error}=await db.from("portal_contents").delete().eq("id",item.id);
+    if(error) throw error;
+    toast("Konten berhasil dihapus.");
+    await loadContents();
+  }catch(e){alert("Gagal menghapus: "+e.message);}
+}
+
+async function loadInstitutions(){
+  $("institutionMessage").textContent="Memuat data lembaga...";
+  try{
+    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false});
+    if(error) throw error;
+    institutionsCache=data||[];renderInstitutions();
+  }catch(e){$("institutionMessage").textContent="Gagal memuat lembaga: "+e.message;}
+}
+function renderInstitutions(){
+  const q=$("institutionSearch").value.trim().toLowerCase();
+  const rows=institutionsCache.filter(x=>(x.name||x.institution_name||"").toLowerCase().includes(q));
+  const tbody=$("institutionTable");tbody.replaceChildren();
+  if(!rows.length){$("institutionMessage").textContent="Tidak ada data yang cocok.";return;}
+  $("institutionMessage").textContent="";
+  rows.forEach(item=>{
+    const tr=document.createElement("tr");
+    tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
+    const st=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";st.append(b);}else st.append(statusBadge(activeOf(item)));tr.append(st,safeCell(dateOf(item.created_at)));
+    const actions=document.createElement("td");
+    const edit=document.createElement("button");edit.className="action";edit.textContent="Ubah";edit.addEventListener("click",()=>openInstitutionModal(item));
+    actions.append(edit);
+    if(item.deleted_at){
+      const restore=document.createElement("button");restore.className="action";restore.textContent="Pulihkan";restore.addEventListener("click",()=>restoreInstitution(item));actions.append(restore);
+    }else{
+      const admin=document.createElement("button");admin.className="action";admin.textContent="Buat Admin";admin.addEventListener("click",()=>createInstitutionAdmin(item));
+      const warn=document.createElement("button");warn.className="action";warn.textContent="Peringatkan";warn.addEventListener("click",()=>warnInstitution(item));
+      const toggle=document.createElement("button");toggle.className="action "+(activeOf(item)?"danger":"");toggle.textContent=activeOf(item)?"Bekukan":"Aktifkan";toggle.addEventListener("click",()=>setInstitutionStatus(item,!activeOf(item)));
+      const archive=document.createElement("button");archive.className="action danger";archive.textContent="Hapus/Arsip";archive.addEventListener("click",()=>archiveInstitution(item));
+      actions.append(admin,warn,toggle,archive);
+    }
+    tr.append(actions);tbody.append(tr);
+  });
+}
+$("institutionSearch").addEventListener("input",renderInstitutions);
+
+function openInstitutionModal(item=null){
+  editingInstitutionId=item?.id||null;
+  $("modalTitle").textContent=item?"Ubah Data Lembaga":"Tambah Lembaga";
+  $("modalDesc").textContent=item?"Perbarui informasi lembaga yang dipilih.":"Masukkan nama dan kode lembaga. Kode wajib diisi.";
+  $("institutionName").value=item?.name||item?.institution_name||"";
+  $("institutionCode").value=item?.code||"";
+  $("institutionAddress").value=item?.address||"";
+  $("institutionPhone").value=item?.phone||"";
+  $("institutionEmail").value=item?.email||"";
+  $("modalMessage").textContent="";
+  $("institutionModal").classList.remove("hidden");
+  $("institutionName").focus();
+}
+function closeModal(){$("institutionModal").classList.add("hidden");}
+$("addInstitution").addEventListener("click",()=>openInstitutionModal());
+$("cancelModal").addEventListener("click",closeModal);
+$("institutionModal").addEventListener("click",e=>{if(e.target===$("institutionModal"))closeModal();});
+
+async function createInstitutionAdmin(item){
+  const full_name=prompt("Nama lengkap Admin Lembaga:");if(!full_name)return;
+  const email=prompt("Email untuk login Admin Lembaga:");if(!email)return;
+  const phone=prompt("Nomor HP (boleh dikosongkan):")||"";
+  const password=prompt("Password awal (minimal 8 karakter):");if(!password)return;
+  if(password.length<8){alert("Password minimal 8 karakter.");return;}
+  if(!confirm(`Buat akun Admin Lembaga untuk ${item.name} dengan email ${email}?`))return;
+  try{await callSuperAdmin("create_institution_admin",{institution_id:item.id,full_name,email,phone,password});toast("Akun Admin Lembaga berhasil dibuat.");}
+  catch(e){alert("Gagal membuat akun: "+e.message);}
+}
+async function warnInstitution(item){
+  const title=prompt("Judul peringatan untuk "+item.name+":","Peringatan dari Super Admin");if(!title)return;
+  const message=prompt("Isi peringatan:");if(!message)return;
+  try{await callSuperAdmin("warn_institution",{institution_id:item.id,title,message});toast("Peringatan berhasil dicatat.");}
+  catch(e){alert("Gagal mengirim peringatan: "+e.message);}
+}
+async function setInstitutionStatus(item,active){
+  const action=active?"mengaktifkan kembali":"MEMBEKUKAN";
+  if(!confirm(`${action} akses lembaga ${item.name}?`))return;
+  try{await callSuperAdmin("set_institution_status",{institution_id:item.id,is_active:active});toast(active?"Lembaga diaktifkan kembali.":"Lembaga berhasil dibekukan.");await loadInstitutions();await loadDashboard();}
+  catch(e){alert("Gagal mengubah status: "+e.message);}
+}
+async function restoreInstitution(item){
+  if(!confirm(`Pulihkan lembaga ${item.name}?`))return;
+  try{await callSuperAdmin("restore_institution",{institution_id:item.id});toast("Lembaga berhasil dipulihkan.");await loadInstitutions();await loadDashboard();}
+  catch(e){alert("Gagal memulihkan lembaga: "+e.message);}
+}
+async function archiveInstitution(item){
+  const check=prompt(`Ketik ARSIP untuk mengarsipkan lembaga ${item.name}.`);
+  if(check!=="ARSIP")return;
+  try{await callSuperAdmin("archive_institution",{institution_id:item.id});toast("Lembaga diarsipkan.");await loadInstitutions();await loadDashboard();}
+  catch(e){alert("Gagal mengarsipkan lembaga: "+e.message);}
+}
+
+$("institutionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("institutionName").value.trim();
+  const code=$("institutionCode").value.trim().toUpperCase();
+  const address=$("institutionAddress").value.trim()||null;
+  const phone=$("institutionPhone").value.trim()||null;
+  const email=$("institutionEmail").value.trim()||null;
+  if(!name||!code){
+    $("modalMessage").textContent="Nama dan kode lembaga wajib diisi.";
+    $("modalMessage").className="message error";
+    return;
+  }
+  const btn=$("saveInstitution");btn.disabled=true;btn.textContent="Menyimpan...";
+  try{
+    let result;
+    const payload={name,code,address,phone,email};
+    if(editingInstitutionId){
+      result=await db.from("institutions").update(payload).eq("id",editingInstitutionId);
+    }else{
+      result=await db.from("institutions").insert({...payload,is_active:true});
+    }
+    if(result.error)throw result.error;
+    closeModal();toast(editingInstitutionId?"Data lembaga diperbarui.":"Lembaga berhasil ditambahkan.");
+    await loadInstitutions();await loadDashboard();
+  }catch(err){
+    $("modalMessage").textContent="Gagal menyimpan: "+err.message;
+    $("modalMessage").className="message error";
+  }finally{btn.disabled=false;btn.textContent="Simpan";}
+});
+
+async function loadUsers(){
+  $("userMessage").textContent="Memuat profil pengguna...";
+  try{
+    const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
+    if(error)throw error;
+    usersCache=data||[];renderUsers();
+  }catch(e){$("userMessage").textContent="Gagal memuat pengguna: "+e.message;}
+}
+function renderUsers(){
+  const q=$("userSearch").value.trim().toLowerCase();
+  const rows=usersCache.filter(x=>[x.full_name,x.email,x.platform_role,x.id].some(v=>String(v||"").toLowerCase().includes(q)));
+  const tbody=$("userTable");tbody.replaceChildren();
+  if(!rows.length){$("userMessage").textContent="Tidak ada profil yang cocok.";return;}
+  $("userMessage").textContent="";
+  rows.forEach(item=>{
+    const tr=document.createElement("tr");
+    tr.append(safeCell(item.full_name||item.name||item.email||"Tanpa nama"),safeCell(item.id));
+    tr.append(safeCell(item.platform_role||"user"));
+    const td=document.createElement("td");td.append(statusBadge(item.is_active!==false));tr.append(td);tbody.append(tr);
+  });
+}
+$("userSearch").addEventListener("input",renderUsers);
+
+async function loadMentors(){
+  $("mentorMessage").textContent="Memuat data pembimbing...";
+  try{
+    const {data:members,error}=await db.from("institution_members").select("id,institution_id,user_id,role,is_active").eq("role","mentor");
+    if(error)throw error;
+    await callSuperAdmin("sync_profile_emails");
+    const ids=[...new Set((members||[]).map(x=>x.user_id).filter(Boolean))];
+    const instMap=new Map((institutionsCache.length?institutionsCache:(await db.from("institutions").select("id,name")).data||[]).map(x=>[x.id,x.name]));
+    let profiles=[],paymentDetails=[];
+    if(ids.length){
+      const p=await db.from("profiles").select("id,full_name,email,phone,address,occupation,avatar_url,is_active").in("id",ids);
+      if(p.error)throw p.error;profiles=p.data||[];
+      const payment=await callSuperAdmin("list_mentor_payment_details",{user_ids:ids});
+      paymentDetails=payment.details||[];
+    }
+    const paymentMap=new Map(paymentDetails.map(x=>[x.user_id,x]));
+    mentorsCache=(members||[]).map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{},payment:paymentMap.get(m.user_id)||{},institution_name:instMap.get(m.institution_id)||"-"}));
+    renderMentors();
+  }catch(e){$("mentorMessage").textContent="Gagal memuat data pembimbing: "+e.message;}
+}
+function renderMentors(){
+  const q=$("mentorSearch").value.trim().toLowerCase();
+  const rows=mentorsCache.filter(m=>[m.profile.full_name,m.profile.email,m.profile.phone,m.institution_name,m.profile.address,m.profile.occupation,m.payment.bank_name,m.payment.account_number,m.payment.account_name].some(v=>String(v||"").toLowerCase().includes(q)));
+  const body=$("mentorTable");body.replaceChildren();
+  if(!rows.length){$("mentorMessage").textContent="Belum ada pembimbing yang cocok.";return;}
+  $("mentorMessage").textContent="";
+  rows.forEach(m=>{const p=m.profile||{},pay=m.payment||{};const tr=document.createElement("tr");
+    const nameCell=document.createElement("td");
+    const nameWrap=document.createElement("div");nameWrap.style.display="flex";nameWrap.style.alignItems="center";nameWrap.style.gap="9px";
+    if(p.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt="Foto pembimbing";img.loading="lazy";img.style.width="38px";img.style.height="38px";img.style.objectFit="cover";img.style.borderRadius="50%";nameWrap.append(img);}
+    const nameText=document.createElement("span");nameText.textContent=(p.full_name||"Nama belum diisi")+" • "+m.institution_name;nameWrap.append(nameText);nameCell.append(nameWrap);
+    tr.append(nameCell,safeCell((p.email||"Email belum tersedia")+" / "+(p.phone||"HP belum diisi")),safeCell(p.address),safeCell(p.occupation),safeCell([pay.bank_name,pay.bank_branch].filter(Boolean).join(" / ")),safeCell(pay.account_number),safeCell(pay.account_name));
+    const td=document.createElement("td");td.append(statusBadge(m.is_active!==false&&p.is_active!==false));tr.append(td);body.append(tr);
+  });
+}
+async function loadStudentsGuardians(){
+  $("studentGuardianMessage").textContent="Memuat data santri dan wali...";
+  try{
+    const [s,g,i]=await Promise.all([db.from("students").select("id,institution_id,full_name,student_code,address,is_active").order("full_name"),db.from("student_guardians").select("id,student_id,guardian_user_id,relationship,is_primary"),db.from("institutions").select("id,name")]);
+    for(const r of [s,g,i])if(r.error)throw r.error;
+    await callSuperAdmin("sync_profile_emails");
+    const guardianIds=[...new Set((g.data||[]).map(x=>x.guardian_user_id).filter(Boolean))];let profiles=[];
+    if(guardianIds.length){const p=await db.from("profiles").select("id,full_name,email,phone,address,is_active").in("id",guardianIds);if(p.error)throw p.error;profiles=p.data||[];}
+    const imap=new Map((i.data||[]).map(x=>[x.id,x.name]));const smap=new Map((s.data||[]).map(x=>[x.id,x]));
+    studentGuardianCache=(g.data||[]).map(x=>({...x,student:smap.get(x.student_id)||{},profile:profiles.find(p=>p.id===x.guardian_user_id)||{},institution_name:imap.get(smap.get(x.student_id)?.institution_id)||"-"}));
+    const linked=new Set((g.data||[]).map(x=>x.student_id));(s.data||[]).filter(x=>!linked.has(x.id)).forEach(x=>studentGuardianCache.push({student:x,profile:{},relationship:"Belum dihubungkan",institution_name:imap.get(x.institution_id)||"-"}));
+    renderStudentsGuardians();
+  }catch(e){$("studentGuardianMessage").textContent="Gagal memuat data santri/wali: "+e.message;}
+}
+function renderStudentsGuardians(){
+  const q=$("studentGuardianSearch").value.trim().toLowerCase();const rows=studentGuardianCache.filter(x=>[x.student.full_name,x.profile.full_name,x.profile.email,x.institution_name].some(v=>String(v||"").toLowerCase().includes(q)));
+  const body=$("studentGuardianTable");body.replaceChildren();if(!rows.length){$("studentGuardianMessage").textContent="Tidak ada data yang cocok.";return;}$("studentGuardianMessage").textContent="";
+  rows.forEach(x=>{const p=x.profile||{},s=x.student||{};const tr=document.createElement("tr");tr.append(safeCell(s.full_name),safeCell(x.institution_name),safeCell(s.address),safeCell(p.full_name),safeCell((x.relationship||"-")+(x.is_primary?" (utama)":"")),safeCell(p.email),safeCell(p.phone),safeCell(p.address));body.append(tr);});
+}
+$("mentorSearch").addEventListener("input",renderMentors);
+$("studentGuardianSearch").addEventListener("input",renderStudentsGuardians);
+
+async function loadMonitoring(){
+  $("monitorMessage").textContent="Mengambil data monitoring...";
+  $("learningMonitorMessage").textContent="Memuat catatan penilaian...";
+  try{
+    const [inst,students,members,classes,learning]=await Promise.all([
+      db.from("institutions").select("id,name,is_active"),
+      db.from("students").select("id,institution_id,full_name"),
+      db.from("institution_members").select("id,institution_id,user_id,role"),
+      db.from("classes").select("id,institution_id,name"),
+      db.from("mentor_learning_records").select("id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").order("created_at",{ascending:false}).limit(500)
+    ]);
+    for(const r of [inst,students,members,classes,learning])if(r.error)throw r.error;
+    const q=$("monitorSearch").value.trim().toLowerCase();
+    const rows=(inst.data||[]).filter(x=>(x.name||"").toLowerCase().includes(q));
+    const tbody=$("monitorTable");tbody.replaceChildren();
+    if(!rows.length){$("monitorMessage").textContent="Belum ada data lembaga.";}else{
+      $("monitorMessage").textContent="";
+      rows.forEach(x=>{
+        const tr=document.createElement("tr");
+        const count=(arr)=>arr.filter(y=>y.institution_id===x.id).length;
+        tr.append(safeCell(x.name||"Tanpa nama"),safeCell(count(students.data||[])),safeCell(count(members.data||[])),safeCell(count(classes.data||[])));
+        const td=document.createElement("td");td.append(statusBadge(activeOf(x)));tr.append(td);tbody.append(tr);
+      });
+    }
+    const recordRows=learning.data||[];
+    const studentMap=new Map((students.data||[]).map(x=>[x.id,x]));
+    const institutionMap=new Map((inst.data||[]).map(x=>[x.id,x.name]));
+    const classMap=new Map((classes.data||[]).map(x=>[x.id,x.name]));
+    const mentorIds=[...new Set(recordRows.map(x=>x.mentor_user_id).filter(Boolean))];
+    let mentorProfiles=[];
+    if(mentorIds.length){const pr=await db.from("profiles").select("id,full_name").in("id",mentorIds);if(pr.error)throw pr.error;mentorProfiles=pr.data||[];}
+    const mentorMap=new Map(mentorProfiles.map(x=>[x.id,x.full_name]));
+    const ltbody=$("learningMonitorTable");ltbody.replaceChildren();
+    if(!recordRows.length){$("learningMonitorMessage").textContent="Belum ada penilaian pembelajaran yang disimpan.";}
+    else{
+      $("learningMonitorMessage").textContent=`Menampilkan ${recordRows.length} catatan terbaru.`;
+      recordRows.forEach(r=>{
+        const tr=document.createElement("tr"),student=studentMap.get(r.student_id)||{};
+        const unit=r.learning_type==="iqro"
+          ? `${String(r.book_code||"").replace("iqro_","Iqro ").replace("_"," ")} • Halaman ${r.page_number}`
+          : `${r.learning_type==="tahfidz"?"Tahfidz":"Tahsin"} • Juz ${r.juz_number} • ${r.surah_name||"Surat"} • Hal. ${r.page_number} • Blok ${r.block_number}`;
+        const status=({lanjut:"Lanjut",perbaiki:"Perbaiki",ulang:"Ulang",lancar:"Lancar",perlu_ulang:"Perlu diulang",hafal:"Hafal",murojaah:"Murojaah",belum_setor:"Belum disetor"})[r.status]||r.status;
+        tr.append(safeCell(student.full_name||"Santri"),safeCell((institutionMap.get(r.institution_id)||"-")+" / "+(classMap.get(r.class_id)||"-")),safeCell(mentorMap.get(r.mentor_user_id)||"Pembimbing"),safeCell(unit),safeCell(status),safeCell((r.assessment_date||"")+(r.notes?" • "+r.notes:"")));
+        ltbody.append(tr);
+      });
+    }
+  }catch(e){
+    $("monitorMessage").textContent="Gagal memuat monitoring: "+e.message;
+    if($("learningMonitorMessage"))$("learningMonitorMessage").textContent="Gagal memuat penilaian: "+e.message;
+  }
+}
+$("monitorSearch").addEventListener("input",loadMonitoring);
+
+$("refreshDashboard").addEventListener("click",loadDashboard);
+$("refreshInstitutions").addEventListener("click",loadInstitutions);
+$("refreshUsers").addEventListener("click",loadUsers);
+$("refreshMentors").addEventListener("click",loadMentors);
+$("refreshStudentsGuardians").addEventListener("click",loadStudentsGuardians);
+$("refreshMonitoring").addEventListener("click",loadMonitoring);
+$("testConnection").addEventListener("click",async()=>{
+  $("connectionStatus").textContent="Memeriksa...";
+  try{const {error}=await db.from("institutions").select("id",{head:true,count:"exact"});if(error)throw error;$("connectionStatus").textContent="Koneksi database berhasil.";toast("Koneksi berhasil.");}
+  catch(e){$("connectionStatus").textContent="Gagal: "+e.message;}
+});
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=$("loginButton");btn.disabled=true;btn.textContent="Memeriksa akun...";
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error)throw error;
+    currentUser=data.user;
+    await verifyAdmin(data.user);
+    await loadBrandLogo();
+    showDashboard(data.user.email);
+    await loadDashboard();
+  }catch(err){showLogin(err.message||"Login gagal.");}
+  finally{btn.disabled=false;btn.innerHTML='<i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard';renderIcons();}
+});
+$("logoutButton").addEventListener("click",async()=>{
+  await db.auth.signOut();currentUser=null;showLogin("Kamu sudah keluar dari akun.",false);
+});
+async function startApp(){
+  renderIcons();
+  await loadBrandLogo();
+  try{
+    const {data,error}=await db.auth.getSession();if(error)throw error;
+    if(!data.session){showLogin();return;}
+    currentUser=data.session.user;await verifyAdmin(currentUser);await loadBrandLogo();showDashboard(currentUser.email);await loadDashboard();
+  }catch(e){await db.auth.signOut();showLogin(e.message);}
+}
+startApp();
+</script>
 </body>
 </html>
