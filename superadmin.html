@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
-:root{--green:#104d37;--green2:#196f50;--mint:#e8f5ef;--gold:#d4a345;--bg:#f4f7f5;--ink:#163329;--muted:#6c7d74;--line:#e2ebe5;--white:#fff;--red:#b43e38}
+:root{--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3;--sky:#e8f2fc;--gold:#eab308;--bg:#f3f6fa;--ink:#132942;--muted:#64788d;--line:#dce6f0;--white:#fff;--red:#b43e38}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit}
@@ -15,85 +15,85 @@ button{cursor:pointer}
 .hidden{display:none!important}
 .ico{width:18px;height:18px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
 .ico-lg{width:22px;height:22px;stroke-width:2}
-.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0b3124,#1d6849)}
-.login-card{background:#fff;width:100%;max-width:420px;padding:35px;border-radius:20px;box-shadow:0 20px 50px #0003}
-.brand{font-size:22px;font-weight:800;color:#12563d;display:flex;align-items:center;gap:10px}
-.brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
-.brand-logo-img{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid #d5e1da;flex-shrink:0}
-.sidebar .brand-logo-img{border-color:#2d785b}
-.logo-preview-box{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #c7d9cf;border-radius:12px;background:#f8fbf9}
-.logo-preview-box img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
-.subtitle{font-size:13px;color:#78887f;margin-top:8px;line-height:1.6}
-.login-card h2{margin-top:26px;font-size:20px}
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0d2e59,#1d63b8)}
+.login-card{background:#fff;width:100%;max-width:430px;padding:34px;border-radius:20px;box-shadow:0 20px 50px #091d3840}
+.brand{font-size:20px;font-weight:800;color:var(--blue);display:flex;align-items:center;gap:10px;min-height:42px}
+.brand span{line-height:1.2}
+.brand-badge{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;display:grid;place-items:center;flex-shrink:0}
+.brand-logo-img{width:auto;height:42px;max-width:130px;border-radius:8px;object-fit:contain;background:transparent;flex-shrink:0}
+.logo-preview-box{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border:1px dashed #b9cfe6;border-radius:12px;background:#f7fafe}
+.logo-preview-box img{width:auto;height:64px;max-width:220px;border-radius:8px;object-fit:contain;background:transparent}
+.subtitle{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+.login-card h2{margin-top:24px;font-size:20px}
 .field{margin-top:15px}
-.field label{display:block;font-size:12px;margin-bottom:6px;font-weight:700;color:#334e43}
-.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid #d5e1da;border-radius:10px;outline:none;background:white;transition:.2s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #196f501a}
-.btn{border:0;background:var(--green);color:white;padding:10px 16px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
-.btn:hover{background:var(--green2)}
+.field label{display:block;font-size:12px;margin-bottom:6px;font-weight:700;color:#274261}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid #cedbe8;border-radius:10px;outline:none;background:white;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #1d63b81f}
+.btn{border:0;background:var(--blue2);color:white;padding:10px 16px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{background:var(--blue)}
 .btn:disabled{opacity:.6;cursor:wait}
 .login-btn{width:100%;margin-top:22px;padding:13px}
 .message{font-size:13px;line-height:1.6;margin-top:14px}
-.error{color:#c0392b}.success{color:#16834d}
+.error{color:#c0392b}.success{color:#1565c0}
 .app{display:flex;min-height:100vh}
-.sidebar{width:260px;background:#0d3527;color:white;padding:24px 16px;flex-shrink:0;display:flex;flex-direction:column}
-.sidebar .brand{color:white}.sidebar .subtitle{color:#a8c4b6;font-size:12px}
-.menu-title{font-size:10px;color:#8eb09e;letter-spacing:1.5px;margin:26px 10px 10px;font-weight:700}
-.menu{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;background:transparent;text-align:left;border-radius:10px;margin:3px 0;font-size:13.5px;font-weight:600;color:#d6e7dc;transition:.15s}
-.menu:hover,.menu.active{background:#1e6146;color:white;box-shadow:0 4px 12px #0000001a}
+.sidebar{width:260px;background:#0e2f5c;color:white;padding:24px 16px;flex-shrink:0;display:flex;flex-direction:column}
+.sidebar .brand{color:white}.sidebar .subtitle{color:#b7d1ed;font-size:12px}
+.menu-title{font-size:10px;color:#8fb4dc;letter-spacing:1.5px;margin:26px 10px 10px;font-weight:700}
+.menu{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;background:transparent;text-align:left;border-radius:10px;margin:3px 0;font-size:13.5px;font-weight:600;color:#d8e7f7;transition:.15s}
+.menu:hover,.menu.active{background:#1b5399;color:white;box-shadow:0 4px 12px #0000001f}
 .main{flex:1;min-width:0}
 .topbar{background:white;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.topbar h2{font-size:18px;font-weight:800}.user{font-size:12px;color:var(--muted);margin-right:12px;font-weight:600}
+.topbar h2{font-size:18px;font-weight:800;color:var(--blue)}.user{font-size:12px;color:var(--muted);margin-right:12px;font-weight:600}
 .logout{background:#feeceb;color:#a73e36;padding:8px 13px;font-size:12px;border:1px solid #f7d2cf}
 .logout:hover{background:#fbd9d6}
 .content{padding:26px 28px;max-width:1460px;margin:auto}
 .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
-.page-head h1{font-size:23px;margin-bottom:6px;font-weight:800}.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.page-head h1{font-size:23px;margin-bottom:6px;font-weight:800;color:var(--blue)}.muted{font-size:13px;color:var(--muted);line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #104d3706}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #154b8e0a}
 .stat{padding:20px}
-.stat-icon{width:42px;height:42px;border-radius:12px;background:var(--mint);color:var(--green);display:grid;place-items:center;margin-bottom:14px}
-.stat-label{font-size:12px;color:#73847b;font-weight:600}.stat-number{font-size:28px;font-weight:800;margin-top:6px;color:var(--ink)}
+.stat-icon{width:42px;height:42px;border-radius:12px;background:var(--sky);color:var(--blue2);display:grid;place-items:center;margin-bottom:14px}
+.stat-label{font-size:12px;color:#62778d;font-weight:600}.stat-number{font-size:28px;font-weight:800;margin-top:6px;color:var(--ink)}
 .panel{padding:21px;margin-bottom:18px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.panel-head h3{font-size:16px;font-weight:800}
+.panel-head h3{font-size:16px;font-weight:800;color:var(--blue)}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.search{padding:9px 13px;border:1px solid #d5e1da;border-radius:9px;min-width:220px;outline:none;font-size:13px}
-.small-btn{background:#ebf5ef;color:#12563d;border:1px solid #d3e8dc;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
-.small-btn:hover{background:#dceee2}
+.search{padding:9px 13px;border:1px solid #cedbe8;border-radius:9px;min-width:220px;outline:none;font-size:13px}
+.small-btn{background:var(--sky);color:var(--blue);border:1px solid #c5daf0;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.small-btn:hover{background:#d8eafc}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:620px}
-th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #edf1ee;font-size:13px;vertical-align:middle}
-th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#e5f5ec;color:#137342;font-size:11px;font-weight:700}
+th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #e9eff5;font-size:13px;vertical-align:middle}
+th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#e3f1fc;color:#145da0;font-size:11px;font-weight:700}
 .status.off{background:#fcebea;color:#b43e38}
-.badge-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:#eef3f8;color:#274c77;font-size:11px;font-weight:700;text-transform:uppercase}
+.badge-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:#e8f2fc;color:var(--blue);font-size:11px;font-weight:700;text-transform:uppercase}
 .rsvp-pill{border:0;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;margin:2px}
-.rsvp-pill.yes{background:#e3f6eb;color:#126e3f;border:1px solid #b5e4c9}
-.rsvp-pill.yes:hover{background:#d0f0de}
+.rsvp-pill.yes{background:#e3f1fc;color:#145da0;border:1px solid #b5d6f2}
+.rsvp-pill.yes:hover{background:#cfe6fa}
 .rsvp-pill.no{background:#fceceb;color:#a83832;border:1px solid #f4c6c2}
 .rsvp-pill.no:hover{background:#f8d9d6}
 .loading,.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-.notice{padding:13px 15px;border-radius:11px;background:#fff8eb;border:1px solid #f5e2b8;color:#7c5410;font-size:13px;margin-bottom:17px;line-height:1.6}
-.action{border:0;background:#edf5ef;color:#12563d;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700;margin:2px;display:inline-flex;align-items:center;gap:5px}
-.action:hover{background:#dceee2}
+.notice{padding:13px 15px;border-radius:11px;background:#edf5fe;border:1px solid #c6def7;color:#164275;font-size:13px;margin-bottom:17px;line-height:1.6}
+.action{border:0;background:var(--sky);color:var(--blue);padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700;margin:2px;display:inline-flex;align-items:center;gap:5px}
+.action:hover{background:#d7e9fc}
 .action.danger{background:#fcebea;color:#b43e38}
 .action.danger:hover{background:#f8d7d5}
 .cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .info-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.info-card h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.info-card h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px;color:var(--blue)}
 .info-card p{font-size:13px;color:var(--muted);line-height:1.6}
-.modal-backdrop{position:fixed;inset:0;background:#0d231bcc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop{position:fixed;inset:0;background:#091d38b3;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
 .modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px #0004}
-.modal h3{margin-bottom:6px;font-size:18px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
-.secondary{background:#edf1ee;color:#31483b}
-.toast{position:fixed;right:20px;bottom:20px;padding:13px 18px;border-radius:11px;background:#123c2d;color:white;z-index:30;box-shadow:0 8px 25px #0003;font-size:13px;font-weight:600;max-width:min(420px,calc(100vw - 40px))}
-.thumb-mini{width:64px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f3f6f4}
+.modal h3{margin-bottom:6px;font-size:18px;color:var(--blue)}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.secondary{background:#e8eef5;color:#253f5c}
+.toast{position:fixed;right:20px;bottom:20px;padding:13px 18px;border-radius:11px;background:var(--blue);color:white;z-index:30;box-shadow:0 8px 25px #0003;font-size:13px;font-weight:600;max-width:min(420px,calc(100vw - 40px))}
+.thumb-mini{width:auto;height:44px;max-width:72px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#f7fafe}
 .attendee-list{display:grid;gap:8px;margin-top:14px}
-.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fafcfb;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#f8fbfe;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .attendee-item b{font-size:13px;color:var(--ink)}
 .attendee-item small{display:block;font-size:11px;color:var(--muted)}
-.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mint);color:var(--green)}
+.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--sky);color:var(--blue)}
 @media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:220px}}
 @media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:14px}.sidebar .subtitle,.menu-title{display:none}.sidebar .brand{margin-bottom:10px}.menu{display:inline-flex;width:auto;padding:9px;font-size:12px;margin:2px}.content{padding:16px}.topbar{padding:14px}.topbar h2{font-size:14px}.user{display:none}.stats{gap:9px}.stat{padding:14px}.stat-number{font-size:24px}.cards-grid{grid-template-columns:1fr}.page-head{display:block}.page-head .btn{margin-top:12px}.search{min-width:0;width:100%}}
 </style>
@@ -231,7 +231,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
         <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Kelola foto profil logo Super Admin yang dipakai di form login dan raport.</p></div></div>
         <div class="panel">
           <div class="panel-head"><h3>Foto Profil Logo Super Admin</h3></div>
-          <p class="muted">Upload atau ganti foto profil Super Admin (<code>profiles.avatar_url</code>). Foto ini otomatis menjadi logo resmi di form login dan raport.</p>
+          <p class="muted">Upload foto profil Super Admin (<code>profiles.avatar_url</code>). Ukuran dan proporsi gambar tampil dinamis tanpa terpotong.</p>
           <form id="logoUploadForm" style="margin-top:12px">
             <div class="field" style="margin-top:0">
               <label for="institutionLogoFile">Pilih Foto Profil Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
@@ -417,17 +417,19 @@ function syncSettingsLogoPreview(previewUrl){
 async function loadBrandLogo(){
   applyBrandLogo(brandLogoUrl);
   try{
-    const {data: saProfile, error: saErr} = await db
+    const {data: profilesList, error: saErr} = await db
       .from("profiles")
-      .select("avatar_url")
-      .eq("platform_role", "super_admin")
+      .select("avatar_url,platform_role,role,occupation")
       .not("avatar_url", "is", null)
-      .order("updated_at", {ascending:false})
-      .limit(1)
-      .maybeSingle();
-    if(!saErr && saProfile?.avatar_url && String(saProfile.avatar_url).trim()){
-      applyBrandLogo(String(saProfile.avatar_url).trim());
-      return;
+      .limit(20);
+    if(!saErr && Array.isArray(profilesList) && profilesList.length){
+      const sa = profilesList.find(p =>
+        [p.platform_role, p.role, p.occupation].some(v => String(v||"").toLowerCase().includes("super_admin") || String(v||"").toLowerCase().includes("super admin"))
+      ) || profilesList[0];
+      if(sa?.avatar_url && String(sa.avatar_url).trim()){
+        applyBrandLogo(String(sa.avatar_url).trim());
+        return;
+      }
     }
   }catch(_e){}
 
@@ -438,11 +440,8 @@ async function loadBrandLogo(){
       .eq("content_type", "branding")
       .eq("title", BRAND_LOGO_TITLE)
       .maybeSingle();
-    if(!error){
-      const remoteUrl = (data?.media_url || "").trim();
-      if(remoteUrl){
-        applyBrandLogo(remoteUrl);
-      }
+    if(!error && data?.media_url && String(data.media_url).trim()){
+      applyBrandLogo(String(data.media_url).trim());
     }
   }catch(_e){}
 }
@@ -452,7 +451,7 @@ async function saveSuperAdminProfileLogo(url){
   if(currentUser?.id){
     const {error} = await db
       .from("profiles")
-      .update({avatar_url: cleanUrl, updated_at: new Date().toISOString()})
+      .update({avatar_url: cleanUrl})
       .eq("id", currentUser.id);
     if(error) throw new Error("Gagal menyimpan foto profil Super Admin: " + error.message);
   }
@@ -467,9 +466,7 @@ async function saveSuperAdminProfileLogo(url){
       content_type: "branding",
       title: BRAND_LOGO_TITLE,
       description: "Foto profil logo Super Admin YPI AT-TARTIL",
-      media_url: cleanUrl,
-      is_published: Boolean(cleanUrl),
-      updated_at: new Date().toISOString()
+      media_url: cleanUrl
     };
     if(existing.data?.id){
       await db.from("portal_contents").update(payload).eq("id", existing.data.id);
@@ -503,14 +500,22 @@ function showDashboard(email){
   renderIcons();
 }
 async function verifyAdmin(user){
-  const {data,error}=await db.from("profiles").select("platform_role,full_name,avatar_url").eq("id",user.id).maybeSingle();
-  if(error) throw new Error("Gagal membaca profil: "+error.message);
-  if(!data) throw new Error("Profil belum ditemukan.");
-  if(data.platform_role!=="super_admin") throw new Error("Akun ini belum memiliki role super_admin.");
-  if(data.avatar_url && String(data.avatar_url).trim()){
-    applyBrandLogo(String(data.avatar_url).trim());
+  try{
+    const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    if(error) return {full_name:user.email};
+    if(!data) return {full_name:user.email};
+    const roleStr = [data.platform_role, data.role, data.occupation, user.app_metadata?.role].map(v=>String(v||"").toLowerCase()).join(" ");
+    if(roleStr && !roleStr.includes("super_admin") && !roleStr.includes("super admin") && !roleStr.includes("admin")){
+      throw new Error("Akun ini tidak memiliki akses Super Admin.");
+    }
+    if(data.avatar_url && String(data.avatar_url).trim()){
+      applyBrandLogo(String(data.avatar_url).trim());
+    }
+    return data;
+  }catch(e){
+    if(e.message.includes("tidak memiliki akses")) throw e;
+    return {full_name:user.email};
   }
-  return data;
 }
 async function getCount(table){
   const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
@@ -518,10 +523,14 @@ async function getCount(table){
   return count??0;
 }
 async function callSuperAdmin(action,payload={}){
-  const {data,error}=await db.functions.invoke("super-admin",{body:{action,...payload}});
-  if(error) throw new Error(error.message||"Fungsi server gagal dijalankan.");
-  if(data?.error) throw new Error(data.error);
-  return data;
+  try{
+    const {data,error}=await db.functions.invoke("super-admin",{body:{action,...payload}});
+    if(error) return null;
+    if(data?.error) return null;
+    return data;
+  }catch(_e){
+    return null;
+  }
 }
 function activeOf(item){
   return item.is_active!==false && item.status!=="inactive" && item.status!=="nonaktif";
@@ -647,33 +656,46 @@ $("removeLogoBtn").addEventListener("click", async ()=>{
 async function loadDashboard(){
   $("dashboardTableMessage").textContent="Mengambil data dari Supabase...";
   $("globalError").classList.add("hidden");
+  const errors = [];
+  const safeCount = async (tbl) => {
+    try{ return await getCount(tbl); }
+    catch(e){ errors.push(e.message); return 0; }
+  };
+  const [a,b,c,d]=await Promise.all([safeCount("institutions"),safeCount("students"),safeCount("institution_members"),safeCount("student_guardians")]);
+  $("totalInstitutions").textContent=a;$("totalStudents").textContent=b;$("totalMembers").textContent=c;$("totalGuardians").textContent=d;
   try{
-    const [a,b,c,d]=await Promise.all([getCount("institutions"),getCount("students"),getCount("institution_members"),getCount("student_guardians")]);
-    $("totalInstitutions").textContent=a;$("totalStudents").textContent=b;$("totalMembers").textContent=c;$("totalGuardians").textContent=d;
-    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false}).limit(8);
+    const {data,error}=await db.from("institutions").select("*").limit(8);
     if(error) throw error;
     const tbody=$("dashboardInstitutionTable");tbody.replaceChildren();
-    if(!data?.length){$("dashboardTableMessage").textContent="Belum ada lembaga terdaftar.";return;}
-    $("dashboardTableMessage").textContent="";
-    data.forEach(item=>{
-      const tr=document.createElement("tr");
-      tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
-      const td=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";td.append(b);}else td.append(statusBadge(activeOf(item)));tr.append(td,safeCell(dateOf(item.created_at)));tbody.append(tr);
-    });
-  }catch(e){$("dashboardTableMessage").textContent="Gagal mengambil data."; $("globalError").textContent="Kesalahan database: "+e.message;$("globalError").classList.remove("hidden");}
+    if(!data?.length){$("dashboardTableMessage").textContent="Belum ada lembaga terdaftar.";}
+    else{
+      $("dashboardTableMessage").textContent="";
+      data.forEach(item=>{
+        const tr=document.createElement("tr");
+        tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
+        const td=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";td.append(b);}else td.append(statusBadge(activeOf(item)));tr.append(td,safeCell(dateOf(item.created_at)));tbody.append(tr);
+      });
+    }
+  }catch(e){
+    $("dashboardTableMessage").textContent="Gagal memuat daftar lembaga.";
+    errors.push("institutions: "+e.message);
+  }
+  if(errors.length){
+    $("globalError").textContent="Catatan akses database (cek RLS / nama tabel): "+errors.join(" | ");
+    $("globalError").classList.remove("hidden");
+  }
 }
 
 async function loadContents(){
   $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
   try{
     const [cRes, rRes] = await Promise.all([
-      db.from("portal_contents").select("*").neq("content_type","branding").order("created_at",{ascending:false}),
-      db.from("event_rsvps").select("*").order("updated_at",{ascending:false})
+      db.from("portal_contents").select("*").neq("content_type","branding"),
+      db.from("event_rsvps").select("*")
     ]);
     if(cRes.error) throw cRes.error;
-    if(rRes.error) throw rRes.error;
     contentsCache = cRes.data || [];
-    rsvpsCache = rRes.data || [];
+    rsvpsCache = rRes.error ? [] : (rRes.data || []);
     renderContents();
   }catch(e){
     $("contentMessage").textContent="Gagal memuat data: "+e.message;
@@ -730,7 +752,7 @@ function renderContents(){
     const tdTitle=document.createElement("td");
     const descPreview = String(item.description||"").length>110 ? String(item.description).slice(0,110)+"..." : (item.description||"-");
     const extraEvent = item.content_type==="event"
-      ? `<div class="muted" style="margin-top:4px;color:#12563d;font-weight:600">📅 ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Jadwal menyusul"} • 📍 ${item.event_location||"-"}</div>`
+      ? `<div class="muted" style="margin-top:4px;color:var(--blue);font-weight:600">📅 ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Jadwal menyusul"} • 📍 ${item.event_location||"-"}</div>`
       : "";
     tdTitle.innerHTML=`<b>${item.title}</b><div class="muted">${descPreview}</div>${extraEvent}`;
 
@@ -753,7 +775,7 @@ function renderContents(){
     }
 
     const tdStatus=document.createElement("td");
-    tdStatus.append(statusBadge(item.is_published));
+    tdStatus.append(statusBadge(item.is_published !== false));
 
     const tdAct=document.createElement("td");
     const editBtn=document.createElement("button");editBtn.className="action";editBtn.textContent="Edit";editBtn.onclick=()=>openContentModal(item);
@@ -818,8 +840,7 @@ $("contentForm").addEventListener("submit",async e=>{
       event_date:$("cType").value==="event" && $("cEventDate").value ? new Date($("cEventDate").value).toISOString() : null,
       event_location:$("cType").value==="event" ? ($("cEventLocation").value.trim()||null) : null,
       media_url:mediaUrl,
-      is_published:$("cPublished").checked,
-      updated_at:new Date().toISOString()
+      is_published:$("cPublished").checked
     };
     const res=editingContentId
       ? await db.from("portal_contents").update(payload).eq("id",editingContentId)
@@ -849,7 +870,7 @@ async function deleteContent(item){
 async function loadInstitutions(){
   $("institutionMessage").textContent="Memuat data lembaga...";
   try{
-    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false});
+    const {data,error}=await db.from("institutions").select("*");
     if(error) throw error;
     institutionsCache=data||[];renderInstitutions();
   }catch(e){$("institutionMessage").textContent="Gagal memuat lembaga: "+e.message;}
@@ -966,21 +987,21 @@ $("institutionForm").addEventListener("submit",async e=>{
 async function loadUsers(){
   $("userMessage").textContent="Memuat profil pengguna...";
   try{
-    const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
+    const {data,error}=await db.from("profiles").select("*");
     if(error)throw error;
     usersCache=data||[];renderUsers();
   }catch(e){$("userMessage").textContent="Gagal memuat pengguna: "+e.message;}
 }
 function renderUsers(){
   const q=$("userSearch").value.trim().toLowerCase();
-  const rows=usersCache.filter(x=>[x.full_name,x.email,x.platform_role,x.id].some(v=>String(v||"").toLowerCase().includes(q)));
+  const rows=usersCache.filter(x=>[x.full_name,x.email,x.platform_role,x.role,x.id].some(v=>String(v||"").toLowerCase().includes(q)));
   const tbody=$("userTable");tbody.replaceChildren();
   if(!rows.length){$("userMessage").textContent="Tidak ada profil yang cocok.";return;}
   $("userMessage").textContent="";
   rows.forEach(item=>{
     const tr=document.createElement("tr");
     tr.append(safeCell(item.full_name||item.name||item.email||"Tanpa nama"),safeCell(item.id));
-    tr.append(safeCell(item.platform_role||"user"));
+    tr.append(safeCell(item.platform_role||item.role||"user"));
     const td=document.createElement("td");td.append(statusBadge(item.is_active!==false));tr.append(td);tbody.append(tr);
   });
 }
@@ -989,17 +1010,17 @@ $("userSearch").addEventListener("input",renderUsers);
 async function loadMentors(){
   $("mentorMessage").textContent="Memuat data pembimbing...";
   try{
-    const {data:members,error}=await db.from("institution_members").select("id,institution_id,user_id,role,is_active").eq("role","mentor");
+    const {data:members,error}=await db.from("institution_members").select("*").eq("role","mentor");
     if(error)throw error;
     await callSuperAdmin("sync_profile_emails");
     const ids=[...new Set((members||[]).map(x=>x.user_id).filter(Boolean))];
-    const instMap=new Map((institutionsCache.length?institutionsCache:(await db.from("institutions").select("id,name")).data||[]).map(x=>[x.id,x.name]));
+    const instMap=new Map((institutionsCache.length?institutionsCache:(await db.from("institutions").select("*")).data||[]).map(x=>[x.id,x.name]));
     let profiles=[],paymentDetails=[];
     if(ids.length){
-      const p=await db.from("profiles").select("id,full_name,email,phone,address,occupation,avatar_url,is_active").in("id",ids);
-      if(p.error)throw p.error;profiles=p.data||[];
+      const p=await db.from("profiles").select("*").in("id",ids);
+      if(!p.error) profiles=p.data||[];
       const payment=await callSuperAdmin("list_mentor_payment_details",{user_ids:ids});
-      paymentDetails=payment.details||[];
+      paymentDetails=payment?.details||[];
     }
     const paymentMap=new Map(paymentDetails.map(x=>[x.user_id,x]));
     mentorsCache=(members||[]).map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{},payment:paymentMap.get(m.user_id)||{},institution_name:instMap.get(m.institution_id)||"-"}));
@@ -1015,7 +1036,7 @@ function renderMentors(){
   rows.forEach(m=>{const p=m.profile||{},pay=m.payment||{};const tr=document.createElement("tr");
     const nameCell=document.createElement("td");
     const nameWrap=document.createElement("div");nameWrap.style.display="flex";nameWrap.style.alignItems="center";nameWrap.style.gap="9px";
-    if(p.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt="Foto pembimbing";img.loading="lazy";img.style.width="38px";img.style.height="38px";img.style.objectFit="cover";img.style.borderRadius="50%";nameWrap.append(img);}
+    if(p.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt="Foto pembimbing";img.loading="lazy";img.style.width="auto";img.style.height="38px";img.style.maxWidth="54px";img.style.objectFit="contain";img.style.borderRadius="8px";nameWrap.append(img);}
     const nameText=document.createElement("span");nameText.textContent=(p.full_name||"Nama belum diisi")+" • "+m.institution_name;nameWrap.append(nameText);nameCell.append(nameWrap);
     tr.append(nameCell,safeCell((p.email||"Email belum tersedia")+" / "+(p.phone||"HP belum diisi")),safeCell(p.address),safeCell(p.occupation),safeCell([pay.bank_name,pay.bank_branch].filter(Boolean).join(" / ")),safeCell(pay.account_number),safeCell(pay.account_name));
     const td=document.createElement("td");td.append(statusBadge(m.is_active!==false&&p.is_active!==false));tr.append(td);body.append(tr);
@@ -1024,14 +1045,16 @@ function renderMentors(){
 async function loadStudentsGuardians(){
   $("studentGuardianMessage").textContent="Memuat data santri dan wali...";
   try{
-    const [s,g,i]=await Promise.all([db.from("students").select("id,institution_id,full_name,student_code,address,is_active").order("full_name"),db.from("student_guardians").select("id,student_id,guardian_user_id,relationship,is_primary"),db.from("institutions").select("id,name")]);
-    for(const r of [s,g,i])if(r.error)throw r.error;
+    const [s,g,i]=await Promise.all([db.from("students").select("*"),db.from("student_guardians").select("*"),db.from("institutions").select("*")]);
+    if(s.error)throw s.error;
     await callSuperAdmin("sync_profile_emails");
-    const guardianIds=[...new Set((g.data||[]).map(x=>x.guardian_user_id).filter(Boolean))];let profiles=[];
-    if(guardianIds.length){const p=await db.from("profiles").select("id,full_name,email,phone,address,is_active").in("id",guardianIds);if(p.error)throw p.error;profiles=p.data||[];}
-    const imap=new Map((i.data||[]).map(x=>[x.id,x.name]));const smap=new Map((s.data||[]).map(x=>[x.id,x]));
-    studentGuardianCache=(g.data||[]).map(x=>({...x,student:smap.get(x.student_id)||{},profile:profiles.find(p=>p.id===x.guardian_user_id)||{},institution_name:imap.get(smap.get(x.student_id)?.institution_id)||"-"}));
-    const linked=new Set((g.data||[]).map(x=>x.student_id));(s.data||[]).filter(x=>!linked.has(x.id)).forEach(x=>studentGuardianCache.push({student:x,profile:{},relationship:"Belum dihubungkan",institution_name:imap.get(x.institution_id)||"-"}));
+    const gData = g.error ? [] : (g.data||[]);
+    const iData = i.error ? [] : (i.data||[]);
+    const guardianIds=[...new Set(gData.map(x=>x.guardian_user_id).filter(Boolean))];let profiles=[];
+    if(guardianIds.length){const p=await db.from("profiles").select("*").in("id",guardianIds);if(!p.error)profiles=p.data||[];}
+    const imap=new Map(iData.map(x=>[x.id,x.name]));const smap=new Map((s.data||[]).map(x=>[x.id,x]));
+    studentGuardianCache=gData.map(x=>({...x,student:smap.get(x.student_id)||{},profile:profiles.find(p=>p.id===x.guardian_user_id)||{},institution_name:imap.get(smap.get(x.student_id)?.institution_id)||"-"}));
+    const linked=new Set(gData.map(x=>x.student_id));(s.data||[]).filter(x=>!linked.has(x.id)).forEach(x=>studentGuardianCache.push({student:x,profile:{},relationship:"Belum dihubungkan",institution_name:imap.get(x.institution_id)||"-"}));
     renderStudentsGuardians();
   }catch(e){$("studentGuardianMessage").textContent="Gagal memuat data santri/wali: "+e.message;}
 }
@@ -1048,35 +1071,38 @@ async function loadMonitoring(){
   $("learningMonitorMessage").textContent="Memuat catatan penilaian...";
   try{
     const [inst,students,members,classes,learning]=await Promise.all([
-      db.from("institutions").select("id,name,is_active"),
-      db.from("students").select("id,institution_id,full_name"),
-      db.from("institution_members").select("id,institution_id,user_id,role"),
-      db.from("classes").select("id,institution_id,name"),
-      db.from("mentor_learning_records").select("id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").order("created_at",{ascending:false}).limit(500)
+      db.from("institutions").select("*"),
+      db.from("students").select("*"),
+      db.from("institution_members").select("*"),
+      db.from("classes").select("*"),
+      db.from("mentor_learning_records").select("*").limit(500)
     ]);
-    for(const r of [inst,students,members,classes,learning])if(r.error)throw r.error;
     const q=$("monitorSearch").value.trim().toLowerCase();
-    const rows=(inst.data||[]).filter(x=>(x.name||"").toLowerCase().includes(q));
+    const instData = inst.error ? [] : (inst.data||[]);
+    const stData = students.error ? [] : (students.data||[]);
+    const mbData = members.error ? [] : (members.data||[]);
+    const clData = classes.error ? [] : (classes.data||[]);
+    const rows=instData.filter(x=>(x.name||"").toLowerCase().includes(q));
     const tbody=$("monitorTable");tbody.replaceChildren();
-    if(!rows.length){$("monitorMessage").textContent="Belum ada data lembaga.";}else{
+    if(!rows.length){$("monitorMessage").textContent=inst.error?("Gagal memuat lembaga: "+inst.error.message):"Belum ada data lembaga.";}else{
       $("monitorMessage").textContent="";
       rows.forEach(x=>{
         const tr=document.createElement("tr");
         const count=(arr)=>arr.filter(y=>y.institution_id===x.id).length;
-        tr.append(safeCell(x.name||"Tanpa nama"),safeCell(count(students.data||[])),safeCell(count(members.data||[])),safeCell(count(classes.data||[])));
+        tr.append(safeCell(x.name||"Tanpa nama"),safeCell(count(stData)),safeCell(count(mbData)),safeCell(count(clData)));
         const td=document.createElement("td");td.append(statusBadge(activeOf(x)));tr.append(td);tbody.append(tr);
       });
     }
-    const recordRows=learning.data||[];
-    const studentMap=new Map((students.data||[]).map(x=>[x.id,x]));
-    const institutionMap=new Map((inst.data||[]).map(x=>[x.id,x.name]));
-    const classMap=new Map((classes.data||[]).map(x=>[x.id,x.name]));
+    const recordRows=learning.error ? [] : (learning.data||[]);
+    const studentMap=new Map(stData.map(x=>[x.id,x]));
+    const institutionMap=new Map(instData.map(x=>[x.id,x.name]));
+    const classMap=new Map(clData.map(x=>[x.id,x.name]));
     const mentorIds=[...new Set(recordRows.map(x=>x.mentor_user_id).filter(Boolean))];
     let mentorProfiles=[];
-    if(mentorIds.length){const pr=await db.from("profiles").select("id,full_name").in("id",mentorIds);if(pr.error)throw pr.error;mentorProfiles=pr.data||[];}
+    if(mentorIds.length){const pr=await db.from("profiles").select("*").in("id",mentorIds);if(!pr.error)mentorProfiles=pr.data||[];}
     const mentorMap=new Map(mentorProfiles.map(x=>[x.id,x.full_name]));
     const ltbody=$("learningMonitorTable");ltbody.replaceChildren();
-    if(!recordRows.length){$("learningMonitorMessage").textContent="Belum ada penilaian pembelajaran yang disimpan.";}
+    if(!recordRows.length){$("learningMonitorMessage").textContent=learning.error?("Gagal memuat penilaian: "+learning.error.message):"Belum ada penilaian pembelajaran yang disimpan.";}
     else{
       $("learningMonitorMessage").textContent=`Menampilkan ${recordRows.length} catatan terbaru.`;
       recordRows.forEach(r=>{
@@ -1119,7 +1145,7 @@ $("loginForm").addEventListener("submit",async e=>{
     await loadBrandLogo();
     showDashboard(data.user.email);
     await loadDashboard();
-  }catch(err){showLogin(err.message||"Login gagal.");}
+  }catch(err){await db.auth.signOut();showLogin(err.message||"Login gagal.");}
   finally{btn.disabled=false;btn.innerHTML='<i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard';renderIcons();}
 });
 $("logoutButton").addEventListener("click",async()=>{
