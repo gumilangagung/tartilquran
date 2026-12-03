@@ -161,7 +161,6 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
         <div class="panel"><div class="panel-head"><h3>Seluruh Lembaga</h3><div class="toolbar"><input class="search" id="institutionSearch" placeholder="Cari nama lembaga..."><button class="small-btn" id="refreshInstitutions"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div></div><div id="institutionMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="institutionTable"></tbody></table></div></div>
       </section>
 
-      <!-- HALAMAN ARTIKEL, FOTO, EVENT & VIDEO + LAPORAN KEHADIRAN -->
       <section id="page-contents" class="page hidden">
         <div class="page-head">
           <div>
@@ -232,7 +231,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
         <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi, logo lembaga YPI AT-TARTIL, dan konfigurasi aplikasi.</p></div></div>
         <div class="panel">
           <div class="panel-head"><h3>Logo Lembaga YPI AT-TARTIL</h3></div>
-          <p class="muted">Upload atau ganti logo resmi yang tampil di samping nama <b>YPI AT-TARTIL</b> pada form login maupun seluruh dashboard.</p>
+          <p class="muted">Upload atau ganti foto logo resmi yang diunggah oleh Super Admin untuk tampil di form login maupun seluruh dashboard.</p>
           <form id="logoUploadForm" style="margin-top:12px">
             <div class="field" style="margin-top:0">
               <label for="institutionLogoFile">Pilih File Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
@@ -240,7 +239,7 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
             </div>
             <div class="logo-preview-box">
               <img id="settingsLogoPreview" class="hidden" alt="Preview Logo YPI AT-TARTIL">
-              <div id="settingsLogoPlaceholder" class="muted">Belum ada logo terpasang (menampilkan ikon bawaan).</div>
+              <div id="settingsLogoPlaceholder" class="muted">Belum ada foto logo yang diunggah Super Admin (menampilkan ikon bawaan).</div>
             </div>
             <div class="toolbar" style="margin-top:14px">
               <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Upload / Ganti Logo</button>
@@ -260,7 +259,6 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
   </main>
 </section>
 
-<!-- MODAL LEMBAGA -->
 <div id="institutionModal" class="modal-backdrop hidden">
   <div class="modal">
     <h3 id="modalTitle">Tambah Lembaga</h3><p class="muted" id="modalDesc">Masukkan nama lembaga.</p>
@@ -276,7 +274,6 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
   </div>
 </div>
 
-<!-- MODAL BUAT / EDIT ARTIKEL, FOTO, EVENT & VIDEO -->
 <div id="contentModal" class="modal-backdrop hidden">
   <div class="modal">
     <h3 id="contentModalTitle">Buat Konten Baru</h3>
@@ -329,7 +326,6 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
   </div>
 </div>
 
-<!-- MODAL DAFTAR NAMA KEHADIRAN EVENT -->
 <div id="rsvpModal" class="modal-backdrop hidden">
   <div class="modal">
     <h3 id="rsvpModalTitle">Daftar Kehadiran Event</h3>
@@ -363,6 +359,7 @@ let editingInstitutionId = null;
 let editingContentId = null;
 
 function renderIcons(){ if(window.lucide) lucide.createIcons(); }
+
 function applyBrandLogo(url){
   brandLogoUrl = (url || "").trim();
   if(brandLogoUrl){
@@ -371,23 +368,52 @@ function applyBrandLogo(url){
     localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
   }
   const hasLogo = Boolean(brandLogoUrl);
-  [$("loginBrandLogo"), $("sidebarBrandLogo"), $("settingsLogoPreview")].forEach(img=>{
+
+  [$("loginBrandLogo"), $("sidebarBrandLogo")].forEach(img=>{
     if(!img) return;
     if(hasLogo){
+      img.onerror = ()=>{
+        img.classList.add("hidden");
+        const badgeId = img.id === "loginBrandLogo" ? "loginBrandBadge" : "sidebarBrandBadge";
+        if($(badgeId)) $(badgeId).classList.remove("hidden");
+      };
       img.src = brandLogoUrl;
       img.classList.remove("hidden");
     }else{
+      img.onerror = null;
       img.removeAttribute("src");
       img.classList.add("hidden");
     }
   });
+
   [$("loginBrandBadge"), $("sidebarBrandBadge")].forEach(badge=>{
     if(badge) badge.classList.toggle("hidden", hasLogo);
   });
-  if($("settingsLogoPlaceholder")){
-    $("settingsLogoPlaceholder").classList.toggle("hidden", hasLogo);
+
+  syncSettingsLogoPreview(brandLogoUrl);
+}
+
+function syncSettingsLogoPreview(previewUrl){
+  const img = $("settingsLogoPreview");
+  const placeholder = $("settingsLogoPlaceholder");
+  if(!img || !placeholder) return;
+  const clean = (previewUrl || "").trim();
+  if(clean){
+    img.onerror = ()=>{
+      img.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+    };
+    img.src = clean;
+    img.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+  }else{
+    img.onerror = null;
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    placeholder.classList.remove("hidden");
   }
 }
+
 async function loadBrandLogo(){
   applyBrandLogo(brandLogoUrl);
   try{
@@ -397,33 +423,43 @@ async function loadBrandLogo(){
       .eq("content_type", "branding")
       .eq("title", BRAND_LOGO_TITLE)
       .maybeSingle();
-    if(!error && data?.media_url){
-      applyBrandLogo(data.media_url);
+    if(!error){
+      const remoteUrl = (data?.media_url || "").trim();
+      if(remoteUrl){
+        applyBrandLogo(remoteUrl);
+      }else if(data){
+        applyBrandLogo("");
+      }
     }
   }catch(_e){}
 }
+
 async function saveBrandLogoRecord(url){
+  const cleanUrl = (url || "").trim();
   const existing = await db
     .from("portal_contents")
     .select("id")
     .eq("content_type", "branding")
     .eq("title", BRAND_LOGO_TITLE)
     .maybeSingle();
-  if(existing.error) return;
+  if(existing.error) throw new Error(existing.error.message);
   const payload = {
     content_type: "branding",
     title: BRAND_LOGO_TITLE,
-    description: "Logo resmi lembaga YPI AT-TARTIL",
-    media_url: url || null,
+    description: "Logo resmi lembaga YPI AT-TARTIL yang diunggah Super Admin",
+    media_url: cleanUrl || null,
     is_published: true,
     updated_at: new Date().toISOString()
   };
   if(existing.data?.id){
-    await db.from("portal_contents").update(payload).eq("id", existing.data.id);
-  }else if(url && currentUser?.id){
-    await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+    const {error} = await db.from("portal_contents").update(payload).eq("id", existing.data.id);
+    if(error) throw new Error(error.message);
+  }else if(cleanUrl && currentUser?.id){
+    const {error} = await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+    if(error) throw new Error(error.message);
   }
 }
+
 function toast(message){
   $("toast").textContent = message;
   $("toast").classList.remove("hidden");
@@ -507,7 +543,10 @@ function setPage(page){
   if(page==="mentors") loadMentors();
   if(page==="students-guardians") loadStudentsGuardians();
   if(page==="monitoring") loadMonitoring();
-  if(page==="settings") applyBrandLogo(brandLogoUrl);
+  if(page==="settings"){
+    if($("institutionLogoFile")) $("institutionLogoFile").value = "";
+    applyBrandLogo(brandLogoUrl);
+  }
   renderIcons();
 }
 document.querySelectorAll(".menu").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
@@ -515,13 +554,14 @@ document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",(
 
 $("institutionLogoFile").addEventListener("change", e=>{
   const file = e.target.files?.[0];
-  if(!file) return;
+  if(!file){
+    syncSettingsLogoPreview(brandLogoUrl);
+    return;
+  }
   const reader = new FileReader();
   reader.onload = ev=>{
     if(typeof ev.target?.result === "string"){
-      $("settingsLogoPreview").src = ev.target.result;
-      $("settingsLogoPreview").classList.remove("hidden");
-      $("settingsLogoPlaceholder").classList.add("hidden");
+      syncSettingsLogoPreview(ev.target.result);
     }
   };
   reader.readAsDataURL(file);
@@ -545,8 +585,8 @@ $("logoUploadForm").addEventListener("submit", async e=>{
   btn.disabled = true;
   btn.textContent = "Mengupload...";
   try{
-    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-    const filePath = `branding/logo-ypi-attartil-${Date.now()}.${ext}`;
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
+    const filePath = `branding/logo-super-admin-${Date.now()}.${ext}`;
     const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
     if(upErr) throw new Error("Upload logo gagal: " + upErr.message);
     const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
@@ -554,9 +594,9 @@ $("logoUploadForm").addEventListener("submit", async e=>{
     await saveBrandLogoRecord(publicUrl);
     applyBrandLogo(publicUrl);
     $("institutionLogoFile").value = "";
-    $("logoMessage").textContent = "Logo YPI AT-TARTIL berhasil diperbarui.";
+    $("logoMessage").textContent = "Logo yang diunggah Super Admin berhasil diterapkan.";
     $("logoMessage").className = "message success";
-    toast("Logo YPI AT-TARTIL berhasil disimpan.");
+    toast("Logo Super Admin berhasil disimpan.");
   }catch(err){
     $("logoMessage").textContent = err.message;
     $("logoMessage").className = "message error";
@@ -568,14 +608,14 @@ $("logoUploadForm").addEventListener("submit", async e=>{
 });
 
 $("removeLogoBtn").addEventListener("click", async ()=>{
-  if(!confirm("Hapus logo YPI AT-TARTIL dan kembalikan ke ikon bawaan?")) return;
+  if(!confirm("Hapus logo yang diunggah Super Admin dan kembalikan ke ikon bawaan?")) return;
   try{
     await saveBrandLogoRecord(null);
     $("institutionLogoFile").value = "";
     applyBrandLogo("");
     $("logoMessage").textContent = "Logo berhasil dihapus.";
     $("logoMessage").className = "message success";
-    toast("Logo YPI AT-TARTIL dihapus.");
+    toast("Logo Super Admin dihapus.");
   }catch(err){
     $("logoMessage").textContent = "Gagal menghapus logo: " + err.message;
     $("logoMessage").className = "message error";
@@ -601,7 +641,6 @@ async function loadDashboard(){
   }catch(e){$("dashboardTableMessage").textContent="Gagal mengambil data."; $("globalError").textContent="Kesalahan database: "+e.message;$("globalError").classList.remove("hidden");}
 }
 
-/* ================= ARTIKEL, FOTO, EVENT & VIDEO + LAPORAN RSVP ================= */
 async function loadContents(){
   $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
   try{
@@ -785,7 +824,6 @@ async function deleteContent(item){
   }catch(e){alert("Gagal menghapus: "+e.message);}
 }
 
-/* ================= INSTITUTIONS & EXISTING FUNCTIONS ================= */
 async function loadInstitutions(){
   $("institutionMessage").textContent="Memuat data lembaga...";
   try{
