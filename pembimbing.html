@@ -30,7 +30,7 @@
 .bottom-nav{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid #e5ece7;display:grid;grid-template-columns:repeat(6,1fr);box-shadow:0 -6px 22px #123b2a0a}.bottom-nav button{border:0;background:transparent;color:#849189;font-size:9px;font-weight:850;display:grid;justify-items:center;gap:3px;padding:5px 1px}.bottom-nav button span{width:30px;height:26px;display:grid;place-items:center;border-radius:10px}.bottom-nav button.active{color:var(--green)}.bottom-nav button.active span{background:#e6f5ed;color:var(--green-dark)}
 .modal-backdrop{position:fixed;inset:0;background:#0a2119a8;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:30}.modal{background:#fff;width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;border-radius:23px;padding:18px 17px calc(18px + env(safe-area-inset-bottom));box-shadow:0 22px 60px #001b12a0}.modal-grabber{width:40px;height:4px;border-radius:8px;background:#dce5df;margin:0 auto 15px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}.modal-head h3{font-size:16px;color:var(--green-dark);margin:0}.modal-sub{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 13px}.result-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.result-option{border:1px solid #dce6df;border-radius:13px;background:#fff;padding:11px 5px;font-size:11px;font-weight:850;color:#4b6054}.result-option.selected[data-value="lanjut"]{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.result-option.selected[data-value="perbaiki"]{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.result-option.selected[data-value="ulang"]{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions .btn{flex:1}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(93px + env(safe-area-inset-bottom));width:calc(min(520px,100%) - 28px);z-index:40;padding:12px 14px;border-radius:13px;background:#173f32;color:white;font-size:11px;box-shadow:var(--shadow)}
 
-/* Rapor Juknis & Absensi Pembimbing */
+/* Tambahan Rapor & Absensi */
 .rapor-kop{display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:3px solid #111;position:relative}
 .rapor-kop:after{content:"";display:block;position:absolute;left:0;right:0;bottom:-6px;height:1px;background:#111}
 .rapor-kop-logo{width:70px;height:78px;object-fit:contain;flex-shrink:0}
@@ -232,7 +232,7 @@ function hasAttendedToday(){
 async function submitMentorAttendance(e){
  e.preventDefault();
  if(hasAttendedToday()){
-  notify('Anda sudah melakukan absensi hari ini. Tidak bisa absen lagi pada tanggal yang sama.');
+  notify('Anda sudah absen hari ini. Tidak bisa absen lagi pada tanggal yang sama.');
   renderAttendancePage();
   return;
  }
@@ -299,7 +299,7 @@ function renderAttendancePage(){
  shellPage('Absensi Pembimbing','Absensi harian pembimbing. Setiap hari hanya dapat absen satu kali.',`
   <button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
   ${lockedToday
-   ? `<div class="notice"><b>Absensi Hari Ini Sudah Tercatat (${esc(today())}).</b> Anda sudah absen hari ini sehingga tidak dapat melakukan absensi lagi hari ini.</div>`
+   ? `<div class="notice"><b>Absensi Hari Ini Sudah Tercatat (${esc(today())}).</b> Anda sudah absen hari ini sehingga tidak dapat absen lagi hari ini.</div>`
    : `<form class="form-card" id="attendanceForm">
       <div class="field"><label for="attDate">Tanggal Absensi (Terkunci)</label><input id="attDate" type="date" value="${esc(today())}" readonly></div>
       <div class="field"><label for="attGenderLabel">Gender Pembimbing (Dari Data Pembimbing)</label><input id="attGenderLabel" type="text" value="${esc(genderDisplayLabel(g))}" readonly><input type="hidden" id="attGender" value="${esc(g)}"></div>
@@ -371,7 +371,7 @@ body{font-family:"Times New Roman",Times,Georgia,serif;color:#111;padding:24px;m
  </div>
  <div class="judul-rapor">Laporan Perkembangan Belajar Santri</div>
  <table class="meta">
-  <tr><td style="width:140px">Nama Santri</td><td>: <b>${esc(student.full_name)}</b></td><td style="width:120px">Tanggal Cetak</td><td>: ${esc(today())}</td></tr>
+  <tr><td style="width:140px">Nama Santri</td><td>: <b>${esc(student.full_name)}</b></td><td style="width:120px">Tanggal Unduh</td><td>: ${esc(today())}</td></tr>
   <tr><td>Kelas</td><td>: ${esc(clsNames)}</td><td>Lembaga</td><td>: ${esc(institution?.name||'AT-TARTIL')}</td></tr>
  </table>
  <table class="data-tbl">
@@ -502,7 +502,7 @@ function renderHome(){
   <div class="service-grid">
    <button class="service-card" onclick="render('tahfidz')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></div><h3>Input Tahfidz</h3><p>Nilai hafalan berdasarkan juz, surat, halaman mushaf, dan blok.</p></button>
    <button class="service-card" onclick="render('tahsin')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Input Tahsin</h3><p>Penilaian Iqro atau bacaan Al-Qur’an per halaman.</p></button>
-   <button class="service-card wide" onclick="render('progress')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div><h3>Progres Santri</h3><p>Pantau hasil penilaian santri yang diamanahkan &amp; unduh rapor.</p></div></button>
+   <button class="service-card wide" onclick="render('progress')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div><h3>Progres Santri &amp; Rapor</h3><p>Pantau hasil penilaian santri yang diamanahkan &amp; unduh rapor.</p></div></button>
    <button class="service-card wide" onclick="render('attendance')" ${attendedToday?'disabled':''}><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></div><div><h3>${attendedToday?'Absensi Hari Ini Sudah Tercatat':'Absensi Pembimbing'}</h3><p>${attendedToday?'Anda sudah absen hari ini. Tidak bisa absen lagi hari ini.':'Catat kehadiran atau badal/pengganti hari ini.'}</p></div></button>
   </div>
   <div class="quick-panel"><div class="panel-head"><h3>Video Kegiatan Terbaru</h3><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="render('media')">Semua</button></div>${previewShorts?`<div class="shorts-grid">${previewShorts}</div>`:'<div class="empty">Belum ada tautan video kegiatan.</div>'}</div>
@@ -634,7 +634,7 @@ function renderPageUnit(unit,units,index,type,studentId,classId,juz){
  return `<button type="button" class="page-btn ${statusClass(status)} ${locked?'locked':''}" data-unit-index="${index}" ${locked?'disabled':''}><span><b>Halaman ${unit.page}</b><small>${esc(IQRO_BOOKS.find(b=>b.code===unit.bookCode)?.name||unit.bookCode)}</small></span><em>${esc(status?statusLabel(status):(locked?'Terkunci':'Belum dinilai'))}</em></button>`;
 }
 function renderBlockUnit(unit,units,index,type,studentId,classId,juz){
- const r=getLatestRecord(unit,type,studentId,classId,juz),status=r?.status||'',unlocked=isUnitUnlocked(units,index,type,studentId,classId,juz),locked=!unlocked;
+ const r=getLatestRecord(unit,type,studentId,classId,juz),status=r?.status||'',locked=!isUnitUnlocked(units,index,type,studentId,classId,juz);
  return `<button type="button" class="block-btn ${statusClass(status)} ${locked?'locked':''}" data-unit-index="${index}" ${locked?'disabled':''}>Blok ${unit.block}<small>${esc(status?statusLabel(status):(locked?'Terkunci':'Belum dinilai'))}</small></button>`;
 }
 function bindUnitButtons(wrap,units,type,studentId,classId,juz){
