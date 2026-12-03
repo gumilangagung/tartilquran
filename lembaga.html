@@ -40,6 +40,8 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .uuid-chip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;user-select:all}
 .modal-backdrop{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal{background:#fff;width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0;font-size:18px;color:var(--navy)}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .notice{padding:12px 14px;border-radius:10px;background:#fff7e6;color:#79520e;font-size:13px;margin-bottom:16px;line-height:1.55}.hint{font-size:12px;color:#64748b;margin:6px 0 12px;line-height:1.5}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-btn.active{background:var(--navy);color:#fff}
 
 /* Banner, Video, Artikel & Event Showcase */
 .promo-banner{background:linear-gradient(125deg,#102942,#1e4d78 60%,#2c6b9e);border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px}
@@ -88,13 +90,13 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
   .toolbar input{max-width:100%;width:100%}
   .mobile-bottom-nav{
     display:grid;
-    grid-template-columns:repeat(7,1fr);
+    grid-template-columns:repeat(8,1fr);
     position:fixed;
     left:0;right:0;bottom:0;
     background:#fffffffa;
     backdrop-filter:blur(14px);
     border-top:1px solid #dce5ee;
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    padding:6px 2px calc(6px + env(safe-area-inset-bottom));
     z-index:30;
     box-shadow:0 -6px 24px #10294214;
   }
@@ -107,10 +109,10 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
     align-items:center;
     justify-content:center;
     gap:3px;
-    padding:5px 2px;
+    padding:5px 1px;
     border-radius:10px;
   }
-  .mobile-bottom-nav button small{font-size:9.5px;font-weight:700;line-height:1.1;white-space:nowrap}
+  .mobile-bottom-nav button small{font-size:8.5px;font-weight:700;line-height:1.1;white-space:nowrap}
   .mobile-bottom-nav button.active{color:var(--navy);background:#eaf1f8}
 }
 </style>
@@ -139,6 +141,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
       <button data-page="classes"><i data-lucide="layers" class="ico"></i> Kelas</button>
       <button data-page="programs"><i data-lucide="book-open" class="ico"></i> Program</button>
       <button data-page="mentors"><i data-lucide="user-check" class="ico"></i> Pembimbing</button>
+      <button data-page="attendance"><i data-lucide="calendar-check" class="ico"></i> Absensi Pembimbing</button>
       <button data-page="guardians"><i data-lucide="users" class="ico"></i> Orang Tua</button>
     </nav>
     <div class="side-bottom"><button class="btn light" id="logoutBtn"><i data-lucide="log-out" class="ico"></i> Keluar</button></div>
@@ -162,6 +165,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
     <button data-page="classes"><i data-lucide="layers" class="ico"></i><small>Kelas</small></button>
     <button data-page="programs"><i data-lucide="book-open" class="ico"></i><small>Program</small></button>
     <button data-page="mentors"><i data-lucide="user-check" class="ico"></i><small>Guru</small></button>
+    <button data-page="attendance"><i data-lucide="calendar-check" class="ico"></i><small>Absen</small></button>
     <button data-page="guardians"><i data-lucide="users" class="ico"></i><small>Wali</small></button>
   </nav>
 </div>
@@ -185,6 +189,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 let currentUser=null, institution=null, institutionMember=null;
 let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[]};
 let activePage="dashboard", modalSaveHandler=null;
+let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":'&#39;'}[c]));
@@ -234,7 +239,7 @@ async function loadMentorAttendancesForInstitution(){
   }
   let dbList=[];
   try{
-    const {data,error}=await db.from("mentor_attendances").select("*").eq("institution_id",institution.id).order("attendance_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+    const {data,error}=await db.from("mentor_attendances").select("*").eq("institution_id",institution.id).order("attendance_date",{ascending:false}).order("created_at",{ascending:false}).limit(1500);
     if(!error && Array.isArray(data)) dbList=data;
   }catch(_){}
   const merged=[];
@@ -245,25 +250,155 @@ async function loadMentorAttendancesForInstitution(){
   });
   cache.mentorAttendances=merged.sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
 }
-function renderAttendanceReportPanel(){
-  const rows = cache.mentorAttendances.map(att=>{
-    const isHadir = att.status === "hadir";
-    const waUrl = !isHadir ? getReplacementWaUrl(att) : "";
+
+function getMentorAttendanceRecords(mentorUserId){
+  return cache.mentorAttendances.filter(a=>a.mentor_user_id===mentorUserId);
+}
+
+function filterAttendanceByMode(records, mode){
+  const now=new Date();
+  const ymNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const yearNow=String(now.getFullYear());
+  if(mode==="year"){
+    return records.filter(r=>String(r.attendance_date||"").startsWith(yearNow));
+  }
+  // Default: 1 bulan berjalan (bulan berjalan saat ini)
+  return records.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
+}
+
+function setAttendanceFilter(mode){
+  attendanceFilterMode=mode;
+  renderMentorAttendanceHistory(selectedAttendanceMentorId);
+}
+
+function renderAttendanceMentorsList(){
+  const list=cache.mentors;
+  const rows=list.map(m=>{
+    const p=m.profile||{};
+    const recs=getMentorAttendanceRecords(m.user_id);
+    const now=new Date();
+    const ymNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+    const monthRecs=recs.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
+    const hadirCount=monthRecs.filter(r=>r.status==="hadir").length;
+    const badalCount=monthRecs.filter(r=>r.status!=="hadir" || r.replacement_name).length;
     return `<tr>
-      <td><b>${esc(formatHariTanggalIndo(att.attendance_date))}</b><div class="muted">${esc(att.class_name||"-")}</div></td>
-      <td><b>${esc(att.mentor_name||"Pembimbing")}</b></td>
-      <td>${isHadir?'<span class="badge">Hadir</span>':'<span class="badge warn">Tidak Hadir</span>'}</td>
-      <td>${!isHadir?`<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_gender==="female"?"Ustadzah":"Ustadz")} ${esc(att.replacement_name||"-")}</a>`:'<span class="muted">-</span>'}</td>
-      <td>${!isHadir?`<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_phone||"-")}</a>`:'<span class="muted">-</span>'}</td>
+      <td><button class="link-name" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">${esc(p.full_name||"Pembimbing")}</button><div class="muted">${esc(p.phone||"-")}</div></td>
+      <td>${m.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td>
+      <td><span class="badge">${hadirCount} Hadir</span></td>
+      <td>${badalCount?`<span class="badge warn">${badalCount} Badal</span>`:'<span class="muted">0 Badal</span>'}</td>
+      <td><button class="btn gold small" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">Lihat History Absensi</button></td>
     </tr>`;
   }).join("");
-  return `<div class="panel">
-    <div class="panel-head"><div><h2>Laporan Kehadiran Pembimbing (Asatidz)</h2><p class="muted" style="margin:4px 0 0">Klik nama atau nomor kontak pengganti untuk langsung mengirim konfirmasi WhatsApp.</p></div></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Pembimbing</th><th>Kehadiran</th><th>Pengganti (Klik WA)</th><th>Kontak Pengganti</th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada catatan kehadiran pembimbing.</td></tr>'}</tbody>
-    </table></div>
-  </div>`;
+
+  $("pageContent").innerHTML=`
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Daftar Pembimbing (Klik untuk Riwayat Absensi)</h2>
+          <p class="muted" style="margin:4px 0 0">Pilih salah satu pembimbing untuk melihat riwayat absensi bulan berjalan, setahun, tiap bulan, per hari, serta data badal.</p>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nama Pembimbing</th><th>Status</th><th>Hadir (Bulan Ini)</th><th>Badal / Pengganti</th><th>Aksi</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada data pembimbing.</td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+  renderIcons();
+}
+
+function openMentorAttendanceHistory(mentorUserId){
+  selectedAttendanceMentorId=mentorUserId;
+  attendanceFilterMode="current_month";
+  renderMentorAttendanceHistory(mentorUserId);
+}
+
+function renderMentorAttendanceHistory(mentorUserId){
+  const m=cache.mentors.find(x=>x.user_id===mentorUserId);
+  const mentorName=m?.profile?.full_name || "Pembimbing";
+  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  const filtered=(attendanceFilterMode==="year" || attendanceFilterMode==="day")
+    ? filterAttendanceByMode(allRecs, attendanceFilterMode==="year" ? "year" : "current_month")
+    : allRecs;
+
+  const currentMonthRecs=filterAttendanceByMode(allRecs, "current_month");
+  const hadirBln=currentMonthRecs.filter(r=>r.status==="hadir").length;
+  const badalBln=currentMonthRecs.filter(r=>r.status!=="hadir" || r.replacement_name).length;
+
+  let bodyHtml="";
+  if(attendanceFilterMode==="monthly"){
+    const grouped={};
+    allRecs.forEach(r=>{
+      const ym=String(r.attendance_date||"").slice(0,7) || "Tanpa Tanggal";
+      if(!grouped[ym]) grouped[ym]={ym,total:0,hadir:0,tidakHadir:0,badalList:[]};
+      grouped[ym].total++;
+      if(r.status==="hadir") grouped[ym].hadir++;
+      else grouped[ym].tidakHadir++;
+      if(r.replacement_name){
+        grouped[ym].badalList.push(`${r.replacement_gender==="female"?"Ustadzah":"Ustadz"} ${r.replacement_name} (${formatHariTanggalIndo(r.attendance_date)})`);
+      }
+    });
+    const monthRows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map(g=>{
+      const labelMonth = /^\d{4}-\d{2}$/.test(g.ym)
+        ? new Date(g.ym+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})
+        : g.ym;
+      return `<tr>
+        <td><b>${esc(labelMonth)}</b></td>
+        <td><span class="badge">${g.hadir} Hadir</span></td>
+        <td>${g.tidakHadir?`<span class="badge warn">${g.tidakHadir} Tidak Hadir</span>`:'<span class="muted">0</span>'}</td>
+        <td>${g.badalList.length ? g.badalList.map(b=>`<div>${esc(b)}</div>`).join("") : '<span class="muted">Tidak ada badal</span>'}</td>
+      </tr>`;
+    }).join("");
+    bodyHtml=`<div class="table-wrap"><table>
+      <thead><tr><th>Bulan</th><th>Hadir</th><th>Tidak Hadir</th><th>Data Badal / Pengganti</th></tr></thead>
+      <tbody>${monthRows||'<tr><td colspan="4" class="empty">Belum ada data absensi bulanan.</td></tr>'}</tbody>
+    </table></div>`;
+  } else {
+    const listToShow = attendanceFilterMode==="day" ? currentMonthRecs : filtered;
+    const rowsHtml=listToShow.map(att=>{
+      const isHadir = att.status === "hadir";
+      const hasBadal = Boolean(att.replacement_name) || !isHadir;
+      const waUrl = hasBadal ? getReplacementWaUrl(att) : "";
+      const badalText = att.replacement_name
+        ? `<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_gender==="female"?"Ustadzah":"Ustadz")} ${esc(att.replacement_name)}</a>${att.replacement_phone?`<div class="muted">WA: <a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener">${esc(att.replacement_phone)}</a></div>`:""}`
+        : (!isHadir ? '<span class="badge warn">Badal belum diisi</span>' : '<span class="muted">-</span>');
+      return `<tr>
+        <td><b>${esc(formatHariTanggalIndo(att.attendance_date))}</b><div class="muted">${esc(att.class_name||"-")}</div></td>
+        <td>${isHadir?'<span class="badge">Hadir</span>':'<span class="badge warn">Tidak Hadir</span>'}</td>
+        <td>${badalText}</td>
+        <td>${esc(att.notes||"-")}</td>
+      </tr>`;
+    }).join("");
+    bodyHtml=`<div class="table-wrap"><table>
+      <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Status Kehadiran</th><th>Badal / Pengganti (Klik WA)</th><th>Keterangan</th></tr></thead>
+      <tbody>${rowsHtml||'<tr><td colspan="4" class="empty">Belum ada riwayat absensi pada periode ini.</td></tr>'}</tbody>
+    </table></div>`;
+  }
+
+  const filterLabels={
+    current_month:"1 Bulan Berjalan",
+    year:"Tampilkan Setahun",
+    monthly:"Tampilkan Tiap Bulan",
+    day:"Tampilkan Per Hari"
+  };
+
+  $("pageContent").innerHTML=`
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Riwayat Absensi: ${esc(mentorName)}</h2>
+          <div class="muted">Filter aktif: <b>${esc(filterLabels[attendanceFilterMode]||"1 Bulan Berjalan")}</b> · Bulan ini: <b>${hadirBln} Hadir</b>, <b>${badalBln} Badal</b></div>
+        </div>
+        <button class="btn light small" type="button" onclick="renderAttendanceMentorsList()"><i data-lucide="arrow-left" class="ico"></i> Semua Pembimbing</button>
+      </div>
+      <div class="filter-bar">
+        <button class="btn light small filter-btn ${attendanceFilterMode==='current_month'?'active':''}" type="button" onclick="setAttendanceFilter('current_month')">1 Bulan Berjalan</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='year'?'active':''}" type="button" onclick="setAttendanceFilter('year')">Tampilkan Setahun</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='monthly'?'active':''}" type="button" onclick="setAttendanceFilter('monthly')">Tampilkan Tiap Bulan</button>
+        <button class="btn light small filter-btn ${attendanceFilterMode==='day'?'active':''}" type="button" onclick="setAttendanceFilter('day')">Tampilkan Per Hari</button>
+      </div>
+      ${bodyHtml}
+    </div>`;
+  renderIcons();
 }
 
 function normalizeLookupName(raw){
@@ -472,7 +607,7 @@ function renderPage(page){
   activePage=page;
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
   document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  const titles={dashboard:"Ringkasan",students:"Data Siswa",progress:"Progres Siswa",classes:"Manajemen Kelas",programs:"Program Pembelajaran",mentors:"Data Pembimbing",guardians:"Orang Tua / Wali"};
+  const titles={dashboard:"Ringkasan",students:"Data Siswa",progress:"Progres Siswa",classes:"Manajemen Kelas",programs:"Program Pembelajaran",mentors:"Data Pembimbing",attendance:"Absensi Pembimbing",guardians:"Orang Tua / Wali"};
   $("pageTitle").textContent=titles[page]||"Dashboard";
   if(page==="dashboard") renderDashboard();
   if(page==="students") renderStudents();
@@ -480,6 +615,7 @@ function renderPage(page){
   if(page==="classes") renderClasses();
   if(page==="programs") renderPrograms();
   if(page==="mentors") renderMentors();
+  if(page==="attendance") renderAttendanceMentorsList();
   if(page==="guardians") renderGuardians();
   renderIcons();
 }
@@ -619,7 +755,6 @@ async function renderDashboard(){
       </div>
     </div>
     <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
-    ${renderAttendanceReportPanel()}
     ${showcaseHtml}
     <div class="panel"><div class="panel-head"><h2>Informasi Lembaga</h2></div>
       <p><b>${esc(institution.name)}</b></p><p class="muted">Kode: ${esc(institution.code)}</p>
@@ -1125,4 +1260,3 @@ $("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop")
 </script>
 </body>
 </html>
-```[cite: 6]
