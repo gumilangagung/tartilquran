@@ -10,7 +10,16 @@
 <style>
 :root{--green:#1d63b8;--green-dark:#154b8e;--green-soft:#e8f2fc;--mint:#c7def7;--gold:#f3c76b;--bg:#f3f6fa;--ink:#162838;--muted:#6c7d8c;--line:#dfe8f0;--red:#c34d48;--amber:#a76b13;--shadow:0 9px 25px rgba(21,75,142,.085)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}.hidden{display:none!important}
-#loginView{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 5%,#3b8de6 0,#1d63b8 42%,#103b73 100%)}.login-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:29px;box-shadow:0 24px 70px #0923474d}.login-brand-row{display:flex;align-items:center;gap:12px}.login-logo-box{width:54px;height:54px;border-radius:16px;background:var(--green-soft);border:1px solid #c6dcf5;display:grid;place-items:center;overflow:hidden;flex-shrink:0;color:var(--green-dark);font-weight:900;font-size:16px}.login-logo-box img{width:100%;height:100%;object-fit:cover}.brand{font-weight:950;letter-spacing:.7px;font-size:20px;color:var(--green-dark)}.brand em{font-style:normal;color:#e3ae43}.login-sub{font-size:13px;line-height:1.6;color:var(--muted);margin:12px 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#384d61}.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid #d4e0eb;border-radius:13px;background:#fff;outline:0;color:var(--ink)}.field input[readonly],.field select:disabled{background:#f1f5f9;color:#475569}.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b8de6;box-shadow:0 0 0 3px #3b8de624}.field textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:white;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.gold{background:var(--gold);color:#473510}.btn.soft{background:var(--green-soft);color:var(--green-dark)}.btn.red{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 11px;font-size:11px}.btn.full{width:100%}.error{color:var(--red);font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:11px}.hint{font-size:11px;color:var(--muted);line-height:1.55}.notice{font-size:11px;line-height:1.55;padding:11px 12px;border-radius:12px;background:#fff7e6;color:#79520e;margin:10px 0}
+#loginView{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 5%,#3b8de6 0,#1d63b8 42%,#103b73 100%)}
+.login-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:26px 28px 28px;box-shadow:0 24px 70px #0923474d}
+.login-hero-top{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px}
+.login-center-logo{width:84px;height:96px;border-radius:18px;background:#f4f8fd;border:1px solid #d5e4f5;padding:6px;display:grid;place-items:center;box-shadow:0 8px 20px rgba(21,75,142,.12);overflow:hidden}
+.login-center-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.login-basmalah{margin-top:11px;font-family:"Traditional Arabic","Scheherazade New","Amiri","Noto Naskh Arabic",serif;font-size:25px;line-height:1.5;color:#103b73;font-weight:700;direction:rtl}
+.login-brand-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.brand{font-weight:950;letter-spacing:.7px;font-size:18px;color:var(--green-dark);text-align:center}.brand em{font-style:normal;color:#e3ae43}
+.login-sub{font-size:13px;line-height:1.6;color:var(--muted);margin:10px 0 20px;text-align:center}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#384d61}.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid #d4e0eb;border-radius:13px;background:#fff;outline:0;color:var(--ink)}.field input[readonly],.field select:disabled{background:#f1f5f9;color:#475569}.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b8de6;box-shadow:0 0 0 3px #3b8de624}.field textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:white;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.gold{background:var(--gold);color:#473510}.btn.soft{background:var(--green-soft);color:var(--green-dark)}.btn.red{background:#fff0ef;color:var(--red);border:1px solid #f3c6c3}.btn.small{padding:7px 11px;font-size:11px}.btn.full{width:100%}.error{color:var(--red);font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:11px}.hint{font-size:11px;color:var(--muted);line-height:1.55}.notice{font-size:11px;line-height:1.55;padding:11px 12px;border-radius:12px;background:#fff7e6;color:#79520e;margin:10px 0}
 #app{display:none;min-height:100dvh}.phone{width:min(100%,560px);min-height:100dvh;margin:0 auto;position:relative;background:var(--bg);padding-bottom:calc(88px + env(safe-area-inset-bottom));box-shadow:0 0 60px #14365e0d}.app-head{background:linear-gradient(130deg,#154b8e 0%,#1d63b8 55%,#297ce0 100%);color:#fff;padding:17px 18px 22px;border-radius:0 0 27px 27px;box-shadow:0 8px 24px #1d63b82b}.head-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.app-logo{font-size:15px;font-weight:950;letter-spacing:1.1px}.app-logo span{color:#f5d68b}.head-actions{display:flex;gap:7px}.icon-btn{border:1px solid #ffffff38;background:#ffffff1c;color:#fff;border-radius:13px;width:40px;height:40px;display:grid;place-items:center}.mentor-strip{display:flex;align-items:center;gap:12px;margin-top:20px}.avatar{width:56px;height:56px;border-radius:50%;border:3px solid #ffffffd9;background:#e6f0fc;display:grid;place-items:center;overflow:hidden;flex-shrink:0;color:var(--green-dark);font-weight:900;font-size:18px}.avatar img{width:100%;height:100%;object-fit:cover}.mentor-meta{min-width:0}.mentor-meta small{font-size:11px;color:#d6e7fa}.mentor-meta h1{font-size:18px;line-height:1.25;color:#fff;margin:4px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mentor-meta p{font-size:11px;color:#d6e7fa;margin:0}.head-date{font-size:11px;color:#e6f1fc;margin:14px 0 0}
 .page{padding:17px 15px 15px}.greeting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.greeting h2{font-size:17px;margin:0;color:#143359}.greeting p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}.section-title{font-size:15px;font-weight:950;color:#143359;margin:20px 0 11px}.section-sub{font-size:11px;color:var(--muted);line-height:1.55;margin:-5px 0 14px}.hero-card{position:relative;overflow:hidden;background:linear-gradient(120deg,#10386b,#1d63b8 72%,#2b7fe3);border-radius:20px;color:#fff;padding:17px;margin:8px 0 17px;box-shadow:0 9px 20px #154b8e24}.hero-card:after{content:'۞';position:absolute;right:8px;top:-28px;font-size:120px;color:#ffffff10}.hero-card strong{font-size:15px;display:block;position:relative;z-index:1}.hero-card p{font-size:11px;color:#d6e7fa;line-height:1.6;margin:7px 0 0;max-width:80%;position:relative;z-index:1}.hero-mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}.hero-mini span{font-size:10px;padding:6px 9px;border-radius:20px;background:#ffffff1c;border:1px solid #ffffff22}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}.stat-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 4px 14px #154b8e09}.stat-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--green-soft);color:var(--green-dark);flex-shrink:0}.stat-card small{display:block;color:var(--muted);font-size:10px}.stat-card strong{display:block;font-size:21px;color:var(--green-dark);margin-top:2px}
@@ -20,7 +29,7 @@
 .unit-grid{display:grid;gap:9px;margin-top:12px}.unit-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px}.unit-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.unit-head b{font-size:12px;color:#183e69}.unit-head small{font-size:10px;color:var(--muted)}.block-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px}.block-btn,.page-btn{border:1px solid #d8e3ed;border-radius:12px;background:#fafcff;color:#4a5d6e;padding:10px 7px;font-size:11px;font-weight:850;min-height:58px;text-align:left}.block-btn b{display:block;font-size:11px}.block-btn .surah-tag{display:block;font-size:9px;font-weight:700;color:#1d63b8;margin-top:2px;line-height:1.3}.block-btn small,.page-btn small{display:block;font-size:9px;font-weight:700;margin-top:4px}.block-btn.continue,.page-btn.continue{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.block-btn.repeat,.page-btn.repeat{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.block-btn.retry,.page-btn.retry{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.block-btn.locked,.page-btn.locked{background:#f0f3f6;border-color:#dfe6ed;color:#9aa8b5}
 .page-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;min-height:0}.page-list{display:grid;gap:8px}.page-btn em{font-style:normal;font-size:10px;color:inherit}.legend{display:flex;gap:11px;flex-wrap:wrap;margin:10px 0}.legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.note-box{padding:11px;border-radius:12px;background:#edf4fc;color:#4f6478;font-size:10px;line-height:1.55;margin:10px 0}
 .student-list{display:grid;gap:8px}.history{display:grid;gap:8px}.history-item{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}.history-item b{font-size:12px;color:#163a66}.history-item p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.55}.empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #cddae6;border-radius:14px;background:#fafcff}
-.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0}.brand-lockup img{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#ffffffed;padding:3px}.brand-lockup .app-logo{line-height:1.15}.institution-line{display:flex;align-items:center;gap:6px}.institution-line img{width:17px;height:17px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
+.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0}.brand-lockup img{width:34px;height:38px;object-fit:contain;border-radius:8px;background:#ffffffed;padding:2px}.brand-lockup .app-logo{line-height:1.15}.institution-line{display:flex;align-items:center;gap:6px}.institution-line img{width:17px;height:19px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
 .profile-menu-card{display:flex;align-items:center;gap:13px;padding:16px;border-radius:18px;background:linear-gradient(130deg,#10386b,#1d63b8);color:#fff;margin:8px 0 14px}.profile-menu-card .avatar{width:64px;height:64px}.profile-menu-card h3{font-size:15px;margin:0 0 4px}.profile-menu-card p{font-size:10px;color:#d6e7fa;margin:0}.profile-setting-link{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);background:#fff;border-radius:15px;padding:14px;margin:8px 0;color:var(--ink);box-shadow:0 4px 14px #154b8e09}.profile-setting-link b{font-size:12px;color:#163a66}.profile-setting-link small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.profile-setting-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#e8f2fc;color:var(--green-dark);margin-right:11px;flex-shrink:0}
 .profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.profile-info-item{min-width:0;padding:12px;border:1px solid var(--line);background:#fafcff;border-radius:13px}.profile-info-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.profile-info-item b{display:block;color:var(--ink);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .progress-hero{background:linear-gradient(125deg,#0d2a4f,#154b8e 58%,#2376d6);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;box-shadow:0 12px 28px #154b8e29;margin:7px 0 15px}.progress-hero:after{content:'۞';position:absolute;right:7px;top:-28px;font-size:130px;color:#ffffff0d}.progress-hero small{font-size:10px;color:#cce0f7;position:relative;z-index:1}.progress-hero h2{font-size:20px;margin:7px 0 5px;color:#fff;position:relative;z-index:1}.progress-hero p{font-size:10px;line-height:1.55;color:#d6e7fa;margin:0;max-width:85%;position:relative;z-index:1}.progress-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 0;position:relative;z-index:1}.progress-kpis div{background:#ffffff1a;border:1px solid #ffffff24;border-radius:13px;padding:9px}.progress-kpis strong{display:block;font-size:18px;color:#fff}.progress-kpis span{font-size:9px;color:#d6e7fa}.progress-search{position:relative;margin:12px 0}.progress-search input{width:100%;border:1px solid #d6e2ed;border-radius:14px;padding:13px 14px 13px 40px;background:#fff;outline:0;font-size:12px}.progress-search:before{content:'⌕';position:absolute;left:14px;top:8px;font-size:22px;color:#748696}.progress-student-card{display:block;width:100%;text-align:left;border:1px solid #dfe8f0;background:#fff;border-radius:17px;padding:13px;margin:9px 0;box-shadow:0 5px 16px #154b8e09;color:var(--ink)}.progress-student-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.progress-student-top b{font-size:13px;color:#163a66}.progress-student-top small{font-size:9px;color:var(--muted)}.progress-class{font-size:10px;color:#6f808f;margin:4px 0 11px}.progress-bars{display:grid;gap:7px}.progress-bar-row{display:grid;grid-template-columns:62px 1fr 25px;align-items:center;gap:7px;font-size:9px;color:#586b7a}.progress-bar{height:7px;border-radius:10px;background:#e8eef4;overflow:hidden}.progress-bar i{height:100%;display:block;border-radius:10px;background:linear-gradient(90deg,#1d63b8,#4b99f0)}.progress-bar-row strong{text-align:right;font-size:9px;color:#1d5496}.progress-latest{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ebf0f5;margin-top:11px;padding-top:9px;font-size:9px;color:#748594}.progress-latest b{color:#1d63b8}
@@ -36,10 +45,9 @@
 
 /* Raport Preview Styling sesuai Juknis & Gambar Kop */
 .raport-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px;color:#111;margin-top:10px}
-.raport-kop{display:flex;align-items:center;gap:14px;padding-bottom:10px;padding-left:14px;border-bottom:3px solid #111;position:relative;margin-bottom:12px}
+.raport-kop{display:flex;align-items:center;gap:14px;padding-bottom:10px;padding-left:10px;border-bottom:3px solid #111;position:relative;margin-bottom:12px}
 .raport-kop:after{content:"";display:block;position:absolute;left:0;right:0;bottom:-6px;height:1px;background:#111}
-.raport-kop-logo{width:56px;height:62px;object-fit:cover;border-radius:10px;flex-shrink:0}
-.raport-kop-badge{width:56px;height:62px;border-radius:10px;background:#e8f2fc;border:1px solid #1d63b8;color:#154b8e;display:grid;place-items:center;font-weight:900;font-size:13px;flex-shrink:0}
+.raport-kop-logo{width:58px;height:66px;object-fit:contain;border-radius:8px;flex-shrink:0}
 .raport-kop-center{flex:1;text-align:center;font-family:"Times New Roman",Times,Georgia,serif;color:#111;line-height:1.25}
 .raport-kop-center .yayasan{font-size:13px;font-weight:700;letter-spacing:.3px}
 .raport-kop-center .lembaga{font-size:16px;font-weight:700;margin-top:2px;letter-spacing:.4px}
@@ -62,8 +70,11 @@
 <body>
 <section id="loginView">
  <div class="login-card">
+  <div class="login-hero-top">
+   <div id="loginCenterLogo" class="login-center-logo"></div>
+   <div class="login-basmalah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  </div>
   <div class="login-brand-row">
-   <div id="loginSuperAdminLogo" class="login-logo-box">AT</div>
    <div class="brand">YPI AT-TARTIL <em>•</em> PEMBIMBING</div>
   </div>
   <p class="login-sub">Ruang kerja pembimbing Al-Qur’an. Masuk dengan akun yang dibuat oleh Admin Lembaga.</p>
@@ -260,95 +271,45 @@ const dateLabel = () => new Date().toLocaleDateString('id-ID',{weekday:'long',da
 const IQRO_BOOKS = [{code:'iqro_1',name:'Iqro 1',pages:32},{code:'iqro_2',name:'Iqro 2',pages:30},{code:'iqro_3',name:'Iqro 3',pages:30},{code:'iqro_4',name:'Iqro 4',pages:30},{code:'iqro_5',name:'Iqro 5',pages:30},{code:'iqro_6',name:'Iqro 6',pages:30},{code:'iqro_dewasa',name:'Iqro Dewasa',pages:58}];
 const KETUA_PROTASIS_TETAP = "Gita Wulandini, S.Pd";
 
-const SUPER_ADMIN_PHOTO_STORAGE_KEY = "ypi_attartil_super_admin_avatar_url";
-const SUPER_ADMIN_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
-let SUPER_ADMIN_PHOTO_URL = (localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || localStorage.getItem("ypi_attartil_brand_logo_url") || "").trim();
+/* =========================================================================
+   LOGO TETAP & TERKUNCI: AT-TARTIL SUKABUMI
+   Ganti ATTARTIL_FIXED_LOGO_SRC dengan data URL base64 (mis. data:image/jpeg;base64,...)
+   atau path aset lokal tetap agar tidak berubah otomatis saat login/buat raport.
+   ========================================================================= */
+const ATTARTIL_FIXED_LOGO_SRC = (() => {
+ // SVG vektor emblem AT-TARTIL SUKABUMI sebagai fallback bawaan jika file lokal belum di-embed base64
+ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280">
+  <rect width="240" height="280" rx="22" fill="#0d1326"/>
+  <g fill="#2b3d9e" stroke="#4f66e6" stroke-width="2">
+   <path d="M120 18c-38 0-70 18-88 46h176c-18-28-50-46-88-46z"/>
+   <rect x="20" y="70" width="200" height="10" rx="4"/>
+   <rect x="14" y="86" width="212" height="10" rx="4"/>
+   <rect x="10" y="102" width="220" height="10" rx="4"/>
+   <path d="M120 56c-25 0-46 18-52 44h104c-6-26-27-44-52-44z"/>
+   <path d="M98 62c-16 10-26 26-28 46h12c2-16 9-30 20-40z"/>
+   <rect x="44" y="116" width="20" height="66" rx="8"/>
+   <rect x="84" y="116" width="20" height="66" rx="8"/>
+   <rect x="124" y="116" width="20" height="66" rx="8"/>
+   <rect x="164" y="116" width="20" height="66" rx="8"/>
+   <path d="M36 182h168l-22 36H58z"/>
+   <rect x="116" y="122" width="8" height="96"/>
+  </g>
+  <rect x="18" y="214" width="204" height="30" rx="4" fill="#101830" stroke="#4f66e6" stroke-width="2.5"/>
+  <text x="120" y="235" text-anchor="middle" fill="#3a52c8" font-family="Arial,sans-serif" font-weight="900" font-size="20" letter-spacing="2">AT - TARTIL</text>
+  <text x="120" y="268" text-anchor="middle" fill="#3a52c8" font-family="Arial,sans-serif" font-weight="900" font-size="21" letter-spacing="3">SUKABUMI</text>
+ </svg>`;
+ return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+})();
 
-function renderSuperAdminPhoto(){
- const box=$('loginSuperAdminLogo');
- if(!box)return;
- if(SUPER_ADMIN_PHOTO_URL){
-  box.innerHTML=`<img src="${esc(SUPER_ADMIN_PHOTO_URL)}" alt="Foto Profil Super Admin" onerror="this.remove();this.parentElement.textContent='AT'">`;
- }else{
-  box.textContent='AT';
- }
+function renderFixedLoginLogo(){
+ const box = $('loginCenterLogo');
+ if(!box) return;
+ box.innerHTML = `<img src="${esc(ATTARTIL_FIXED_LOGO_SRC)}" alt="Logo AT-TARTIL Sukabumi">`;
 }
-renderSuperAdminPhoto();
+renderFixedLoginLogo();
 
-function pickAvatarUrlFromRow(row){
- if(!row) return '';
- return String(row.avatar_url || row.photo_url || row.profile_photo_url || row.media_url || row.logo_url || row.image_url || row.url || '').trim();
-}
-
-async function loadSuperAdminPhoto(){
- renderSuperAdminPhoto();
- try{
-  const {data:saMembers,error:saErr}=await db
-   .from('institution_members')
-   .select('user_id,role,is_active')
-   .in('role',['super_admin','superadmin','owner'])
-   .eq('is_active',true)
-   .limit(5);
-  if(!saErr && Array.isArray(saMembers) && saMembers.length){
-   const saIds=saMembers.map(x=>x.user_id).filter(Boolean);
-   if(saIds.length){
-    const {data:saProfiles,error:pErr}=await db
-     .from('profiles')
-     .select('id,avatar_url')
-     .in('id',saIds)
-     .limit(5);
-    if(!pErr && Array.isArray(saProfiles)){
-     const foundAvatar=saProfiles.map(x=>String(x.avatar_url||'').trim()).find(Boolean);
-     if(foundAvatar){
-      SUPER_ADMIN_PHOTO_URL=foundAvatar;
-      localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY,foundAvatar);
-      renderSuperAdminPhoto();
-      return;
-     }
-    }
-   }
-  }
- }catch(_){}
-
- try{
-  const {data,error}=await db
-   .from('portal_contents')
-   .select('*')
-   .eq('content_type','branding')
-   .order('updated_at',{ascending:false})
-   .limit(5);
-  if(!error && Array.isArray(data) && data.length){
-   const exact=data.find(r=>r.title===SUPER_ADMIN_LOGO_TITLE) || data[0];
-   const remoteUrl=pickAvatarUrlFromRow(exact);
-   if(remoteUrl){
-    SUPER_ADMIN_PHOTO_URL=remoteUrl;
-    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY,remoteUrl);
-    renderSuperAdminPhoto();
-    return;
-   }
-  }
-  const fb=await db
-   .from('portal_contents')
-   .select('*')
-   .ilike('title','%logo%')
-   .limit(5);
-  if(!fb.error && Array.isArray(fb.data) && fb.data.length){
-   const foundUrl=fb.data.map(pickAvatarUrlFromRow).find(Boolean);
-   if(foundUrl){
-    SUPER_ADMIN_PHOTO_URL=foundUrl;
-    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY,foundUrl);
-    renderSuperAdminPhoto();
-   }
-  }
- }catch(_){}
-}
-loadSuperAdminPhoto();
-
-function getRaportKopLogoHtml(imgClass='raport-kop-logo', styleAttr=''){
- if(SUPER_ADMIN_PHOTO_URL){
-  return `<img src="${esc(SUPER_ADMIN_PHOTO_URL)}" class="${esc(imgClass)}" ${styleAttr?`style="${esc(styleAttr)}"`:''} alt="Foto Profil Super Admin" onerror="this.outerHTML='<div class=\\'raport-kop-badge\\'>AT</div>'">`;
- }
- return `<div class="raport-kop-badge" ${styleAttr?`style="${esc(styleAttr)}"`:''}>AT</div>`;
+function getFixedLogoHtml(className='raport-kop-logo', styleAttr=''){
+ return `<img src="${esc(ATTARTIL_FIXED_LOGO_SRC)}" class="${esc(className)}" ${styleAttr?`style="${esc(styleAttr)}"`:''} alt="Logo AT-TARTIL Sukabumi">`;
 }
 
 let user=null, profile=null, membership=null, institution=null, assignedClasses=[], classMembers=[], assignedStudents=[], programLookupReady=false, programMap=new Map(), records=[], recordTableReady=false, videoShorts=[], mediaEvents=[], activePage='home';
@@ -419,15 +380,19 @@ function getStudentSchoolClass(studentId, stObj=null){
 }
 
 function initials(name){return String(name||'M').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'M';}
-function showLogin(message=''){ renderSuperAdminPhoto();$('loginView').style.display='grid';$('app').style.display='none';$('loginError').textContent=message; }
+function showLogin(message=''){ renderFixedLoginLogo();$('loginView').style.display='grid';$('app').style.display='none';$('loginError').textContent=message; }
 function showApp(){ $('loginView').style.display='none';$('app').style.display='block'; }
 function notify(message){const t=$('toast');t.textContent=message;t.classList.remove('hidden');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.add('hidden'),3200);}
 function err(e){return e?.message||e?.details||String(e);}
 function showAvatar(){const wrap=$('avatarWrap');if(profile?.avatar_url){wrap.innerHTML=`<img src="${esc(profile.avatar_url)}" alt="Foto pembimbing" onerror="this.remove();this.parentElement.textContent='${esc(initials(profile.full_name))}'">`;}else{wrap.textContent=initials(profile?.full_name);}}
+
 function applyInstitutionBranding(){
- const name=institution?.name||'Lembaga Pembimbing';$('mentorInstitution').innerHTML=`<span class="institution-line">${institution?.logo_url?`<img src="${esc(institution.logo_url)}" alt="Logo lembaga">`:''}<span>${esc(name)}</span></span>`;
- const brand=$('brandLockup');if(brand)brand.innerHTML=`${institution?.logo_url?`<img src="${esc(institution.logo_url)}" alt="Logo ${esc(name)}">`:''}<div class="app-logo">${esc(name)}</div>`;
+ const name = institution?.name || 'YPI AT-TARTIL';
+ $('mentorInstitution').innerHTML = `<span class="institution-line">${getFixedLogoHtml('')}<span>${esc(name)}</span></span>`;
+ const brand = $('brandLockup');
+ if(brand) brand.innerHTML = `${getFixedLogoHtml('')}<div class="app-logo">${esc(name)}</div>`;
 }
+
 function normalizeProgramType(value){const v=String(value||'').trim().toLowerCase();if(v==='iqra')return 'iqro';if(v.includes('tahf'))return 'tahfidz';if(v.includes('tahsin'))return 'tahsin';if(v.includes('iqro')||v.includes('iqra'))return 'iqro';return v;}
 function extractYouTubeId(url){const m=String(url||'').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:String(url||'').trim();}
 
@@ -604,7 +569,7 @@ function renderAbsenPage(){
 
 async function establish(){
  loadLocalExtras();
- await loadSuperAdminPhoto();
+ renderFixedLoginLogo();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
  loadLocalExtras();
@@ -641,12 +606,12 @@ async function loadAssignedData(){
  ]);
  if(c.error)throw c.error;if(cm.error)throw cm.error;assignedClasses=c.data||[];classMembers=cm.data||[];
  const studentIds=[...new Set(classMembers.map(x=>x.student_id))];
- if(studentIds.length){const s=await db.from('students').select('id,full_name,is_active,institution_id').in('id',studentIds).eq('is_active',true).eq('institution_id',membership.institution_id).order('full_name');if(s.error)throw s.error;assignedStudents=s.data||[];}else assignedStudents=[];
+ if(studentIds.length){const s=await db.from('students').select('id,full_name,is_active,institution_id').in('id',studentIds).eq('is_active',true).eq('institution_id',membership.institution_id).order('full_name');if(s.error)throw s.error;assignedStudents=s.data||[]}else assignedStudents=[];
  const pids=[...new Set(assignedClasses.map(x=>x.program_id).filter(Boolean))];programMap=new Map();
  if(pids.length){const p=await db.from('programs').select('id,name,program_type,is_active').in('id',pids).eq('is_active',true);if(p.error)throw p.error;(p.data||[]).forEach(x=>programMap.set(x.id,x));}
  programLookupReady=true;
  const r=await db.from('mentor_learning_records').select('id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,page_end_number,block_number,status,notes,assessment_date,created_at').eq('mentor_user_id',user.id).order('assessment_date',{ascending:false}).order('created_at',{ascending:false}).limit(3000);
- if(r.error){recordTableReady=false;records=[];}else{recordTableReady=true;records=r.data||[];}
+ if(r.error){recordTableReady=false;records=[];}else{recordTableReady=true;records=r.data||[]}
 }
 async function loadMediaAndEvents(){
  try{
@@ -986,6 +951,22 @@ function openStudentProgress(id){
 }
 
 /* ================= BUAT RAPORT SESUAI JUKNIS & KOP YAYASAN AT-TARTIL ================= */
+async function deleteRaportById(id){
+ const target = studentRaports.find(x=>x.id===id);
+ if(!target) return;
+ const ok = window.confirm(`Hapus raport milik "${target.nama_kapital}" (${target.periode||'-'})?`);
+ if(!ok) return;
+ studentRaports = studentRaports.filter(x=>x.id!==id);
+ saveLocalExtras();
+ try{ await db.from('student_raports').delete().eq('id', id); }catch(_){}
+ if(activePreviewRaport?.id===id){
+  $('raportPreviewBackdrop').classList.remove('open');
+  activePreviewRaport=null;
+ }
+ renderRaportPage();
+ notify(`Raport ${target.nama_kapital} telah dihapus.`);
+}
+
 function renderRaportPage(){
  const listHtml = studentRaports.length ? studentRaports.map(rp=>`
   <div class="history-item">
@@ -995,8 +976,9 @@ function renderRaportPage(){
    </div>
    <p>Kelas: <b>${esc(rp.kelas_sekolah||'Umum')}</b> • ${esc(rp.lembaga_protasis)} • ${esc(rp.kelas_jenjang)} • Periode: ${esc(rp.periode)}</p>
    <p>Capaian Iqro/Tilawah: <b>${esc(rp.capaian_iqro)}</b> • Hafalan: <b>${esc(rp.capaian_hafalan)}</b></p>
-   <div style="display:flex;gap:8px;margin-top:9px">
+   <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
     <button type="button" class="btn small soft" onclick="previewRaportById('${esc(rp.id)}')">📄 Lihat &amp; Unduh PDF</button>
+    <button type="button" class="btn small red" onclick="deleteRaportById('${esc(rp.id)}')">🗑 Hapus</button>
    </div>
   </div>
  `).join('') : '<div class="empty">Belum ada raport santri yang dibuat. Klik <b>+ Buat Raport</b> di pojok kanan atas.</div>';
@@ -1113,8 +1095,7 @@ $('raportForm').addEventListener('submit', async e=>{
  notify('Raport berhasil disimpan.');
 });
 
-async function previewRaportById(id){
- await loadSuperAdminPhoto();
+function previewRaportById(id){
  const rp = studentRaports.find(x=>x.id===id);
  if(!rp) return;
  activePreviewRaport = rp;
@@ -1123,7 +1104,7 @@ async function previewRaportById(id){
  $('raportPreviewBody').innerHTML = `
   <div class="raport-sheet">
    <div class="raport-kop">
-    ${getRaportKopLogoHtml('raport-kop-logo')}
+    ${getFixedLogoHtml('raport-kop-logo')}
     <div class="raport-kop-center">
      <div class="yayasan">YAYASAN PENDIDIKAN ISLAM</div>
      <div class="lembaga">AT-TARTIL</div>
@@ -1176,19 +1157,21 @@ async function previewRaportById(id){
  $('raportPreviewBackdrop').classList.add('open');
 }
 
-async function fetchPhotoDataUrl(url){
- if(!url) return null;
+async function rasterizeFixedLogoToPng(){
  try{
-  const resp = await fetch(url, {mode:'cors'});
-  if(!resp.ok) return null;
-  const blob = await resp.blob();
-  const fmt = blob.type.includes('png') ? 'PNG' : (blob.type.includes('webp') ? 'WEBP' : 'JPEG');
-  return await new Promise((resolve)=>{
-   const reader = new FileReader();
-   reader.onloadend = () => resolve({dataUrl: reader.result, format: fmt});
-   reader.onerror = () => resolve(null);
-   reader.readAsDataURL(blob);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  await new Promise((resolve, reject)=>{
+   img.onload = resolve;
+   img.onerror = reject;
+   img.src = ATTARTIL_FIXED_LOGO_SRC;
   });
+  const canvas = document.createElement('canvas');
+  canvas.width = 240;
+  canvas.height = 280;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, 240, 280);
+  return {dataUrl: canvas.toDataURL('image/png'), format: 'PNG'};
  }catch(_){ return null; }
 }
 
@@ -1201,10 +1184,10 @@ async function generateRaportPdfBlob(rp){
  const contentW = pageW - marginX * 2;
  let y = 16;
 
- const photoObj = await fetchPhotoDataUrl(SUPER_ADMIN_PHOTO_URL);
- if(photoObj?.dataUrl){
+ const logoObj = await rasterizeFixedLogoToPng();
+ if(logoObj?.dataUrl){
   try{
-   doc.addImage(photoObj.dataUrl, photoObj.format, marginX + 4, y, 16, 18);
+   doc.addImage(logoObj.dataUrl, logoObj.format, marginX + 2, y, 16, 18.6);
   }catch(_){}
  }
 
@@ -1320,7 +1303,6 @@ $('downloadRaportDirectBtn').addEventListener('click',async ()=>{
  const origText=btn.textContent;
  btn.textContent='Menyiapkan PDF...';
  try{
-  await loadSuperAdminPhoto();
   const pdfBlob=await generateRaportPdfBlob(activePreviewRaport);
   const url=URL.createObjectURL(pdfBlob);
   const safeName=String(activePreviewRaport.nama_kapital||'Santri').replace(/[^a-zA-Z0-9_-]+/g,'_');
@@ -1432,7 +1414,7 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminPhoto();await syncRaportsFromSupabase();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('refreshBtn').addEventListener('click',async()=>{try{renderFixedLoginLogo();await syncRaportsFromSupabase();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
