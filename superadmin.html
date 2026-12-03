@@ -1,1118 +1,1207 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YPI AT-TARTIL | Super Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<style>
-:root{--green:#104d37;--green2:#196f50;--mint:#e8f5ef;--gold:#d4a345;--bg:#f4f7f5;--ink:#163329;--muted:#6c7d74;--line:#e2ebe5;--white:#fff;--red:#b43e38}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.ico{width:18px;height:18px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
-.ico-lg{width:22px;height:22px;stroke-width:2}
-.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0b3124,#1d6849)}
-.login-card{background:#fff;width:100%;max-width:420px;padding:35px;border-radius:20px;box-shadow:0 20px 50px #0003}
-.brand{font-size:22px;font-weight:800;color:#12563d;display:flex;align-items:center;gap:10px}
-.brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
-.brand-logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #d5e1da;padding:2px;flex-shrink:0}
-.sidebar .brand-logo-img{border-color:#2d785b}
-.logo-preview-box{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #c7d9cf;border-radius:12px;background:#f8fbf9}
-.logo-preview-box img{width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px}
-.subtitle{font-size:13px;color:#78887f;margin-top:8px;line-height:1.6}
-.login-card h2{margin-top:26px;font-size:20px}
-.field{margin-top:15px}
-.field label{display:block;font-size:12px;margin-bottom:6px;font-weight:700;color:#334e43}
-.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid #d5e1da;border-radius:10px;outline:none;background:white;transition:.2s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #196f501a}
-.btn{border:0;background:var(--green);color:white;padding:10px 16px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
-.btn:hover{background:var(--green2)}
-.btn:disabled{opacity:.6;cursor:wait}
-.login-btn{width:100%;margin-top:22px;padding:13px}
-.message{font-size:13px;line-height:1.6;margin-top:14px}
-.error{color:#c0392b}.success{color:#16834d}
-.app{display:flex;min-height:100vh}
-.sidebar{width:260px;background:#0d3527;color:white;padding:24px 16px;flex-shrink:0;display:flex;flex-direction:column}
-.sidebar .brand{color:white}.sidebar .subtitle{color:#a8c4b6;font-size:12px}
-.menu-title{font-size:10px;color:#8eb09e;letter-spacing:1.5px;margin:26px 10px 10px;font-weight:700}
-.menu{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;background:transparent;text-align:left;border-radius:10px;margin:3px 0;font-size:13.5px;font-weight:600;color:#d6e7dc;transition:.15s}
-.menu:hover,.menu.active{background:#1e6146;color:white;box-shadow:0 4px 12px #0000001a}
-.main{flex:1;min-width:0}
-.topbar{background:white;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.topbar h2{font-size:18px;font-weight:800}.user{font-size:12px;color:var(--muted);margin-right:12px;font-weight:600}
-.logout{background:#feeceb;color:#a73e36;padding:8px 13px;font-size:12px;border:1px solid #f7d2cf}
-.logout:hover{background:#fbd9d6}
-.content{padding:26px 28px;max-width:1460px;margin:auto}
-.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
-.page-head h1{font-size:23px;margin-bottom:6px;font-weight:800}.muted{font-size:13px;color:var(--muted);line-height:1.6}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #104d3706}
-.stat{padding:20px}
-.stat-icon{width:42px;height:42px;border-radius:12px;background:var(--mint);color:var(--green);display:grid;place-items:center;margin-bottom:14px}
-.stat-label{font-size:12px;color:#73847b;font-weight:600}.stat-number{font-size:28px;font-weight:800;margin-top:6px;color:var(--ink)}
-.panel{padding:21px;margin-bottom:18px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.panel-head h3{font-size:16px;font-weight:800}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.search{padding:9px 13px;border:1px solid #d5e1da;border-radius:9px;min-width:220px;outline:none;font-size:13px}
-.small-btn{background:#ebf5ef;color:#12563d;border:1px solid #d3e8dc;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
-.small-btn:hover{background:#dceee2}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:620px}
-th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #edf1ee;font-size:13px;vertical-align:middle}
-th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#e5f5ec;color:#137342;font-size:11px;font-weight:700}
-.status.off{background:#fcebea;color:#b43e38}
-.badge-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:#eef3f8;color:#274c77;font-size:11px;font-weight:700;text-transform:uppercase}
-.rsvp-pill{border:0;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;margin:2px}
-.rsvp-pill.yes{background:#e3f6eb;color:#126e3f;border:1px solid #b5e4c9}
-.rsvp-pill.yes:hover{background:#d0f0de}
-.rsvp-pill.no{background:#fceceb;color:#a83832;border:1px solid #f4c6c2}
-.rsvp-pill.no:hover{background:#f8d9d6}
-.loading,.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-.notice{padding:13px 15px;border-radius:11px;background:#fff8eb;border:1px solid #f5e2b8;color:#7c5410;font-size:13px;margin-bottom:17px;line-height:1.6}
-.action{border:0;background:#edf5ef;color:#12563d;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:700;margin:2px;display:inline-flex;align-items:center;gap:5px}
-.action:hover{background:#dceee2}
-.action.danger{background:#fcebea;color:#b43e38}
-.action.danger:hover{background:#f8d7d5}
-.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.info-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.info-card h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
-.info-card p{font-size:13px;color:var(--muted);line-height:1.6}
-.modal-backdrop{position:fixed;inset:0;background:#0d231bcc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
-.modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px #0004}
-.modal h3{margin-bottom:6px;font-size:18px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
-.secondary{background:#edf1ee;color:#31483b}
-.toast{position:fixed;right:20px;bottom:20px;padding:13px 18px;border-radius:11px;background:#123c2d;color:white;z-index:30;box-shadow:0 8px 25px #0003;font-size:13px;font-weight:600;max-width:min(420px,calc(100vw - 40px))}
-.thumb-mini{width:64px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f3f6f4}
-.attendee-list{display:grid;gap:8px;margin-top:14px}
-.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fafcfb;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.attendee-item b{font-size:13px;color:var(--ink)}
-.attendee-item small{display:block;font-size:11px;color:var(--muted)}
-.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mint);color:var(--green)}
-@media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:220px}}
-@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:14px}.sidebar .subtitle,.menu-title{display:none}.sidebar .brand{margin-bottom:10px}.menu{display:inline-flex;width:auto;padding:9px;font-size:12px;margin:2px}.content{padding:16px}.topbar{padding:14px}.topbar h2{font-size:14px}.user{display:none}.stats{gap:9px}.stat{padding:14px}.stat-number{font-size:24px}.cards-grid{grid-template-columns:1fr}.page-head{display:block}.page-head .btn{margin-top:12px}.search{min-width:0;width:100%}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Lembaga • YPI AT-TARTIL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --blue-900: #0b2952;
+      --blue-800: #0f3b73;
+      --blue-700: #154e96;
+      --blue-600: #1d63b8;
+      --blue-500: #2b79d6;
+      --blue-100: #e8f1fc;
+      --blue-50: #f4f8fe;
+      --bg-page: #eef4fb;
+      --surface: #ffffff;
+      --text-main: #0f2544;
+      --text-muted: #52698a;
+      --border: #d3e2f4;
+      --success-bg: #e6f6ee;
+      --success-fg: #136f43;
+      --warn-bg: #fff4e5;
+      --warn-fg: #9a5200;
+      --danger-bg: #fdecec;
+      --danger-fg: #b42318;
+      --shadow: 0 10px 30px rgba(15, 59, 115, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--blue-50) 0%, var(--bg-page) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .bismillah-box {
+      font-size: 1.35rem;
+      color: var(--blue-800);
+      background: var(--blue-50);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .login-logo-box {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: var(--blue-100);
+      border: 2px solid var(--blue-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .login-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .login-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--blue-900);
+    }
+
+    .login-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(90deg, var(--blue-900) 0%, var(--blue-700) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(11, 41, 82, 0.22);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand-mini-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-mini-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-text h1 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: #c5dcf9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .body-container {
+      display: flex;
+      flex: 1;
+      position: relative;
+    }
+
+    .sidebar {
+      width: 264px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      margin-bottom: 5px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--blue-50);
+      color: var(--blue-700);
+    }
+
+    .nav-item.active {
+      background: var(--blue-100);
+      color: var(--blue-800);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 41, 82, 0.45);
+      z-index: 35;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        bottom: 0;
+        left: 0;
+        z-index: 38;
+        transform: translateX(-100%);
+        overflow-y: auto;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 18px 16px 40px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .page-header h2 {
+      font-size: 1.22rem;
+      color: var(--blue-900);
+    }
+
+    .page-header p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--blue-800);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue-900);
+      margin-bottom: 6px;
+    }
+
+    .form-control, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #c3d7ef;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .form-control:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(29, 99, 184, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--blue-600); color: #fff; }
+    .btn-primary:hover { background: var(--blue-700); }
+    .btn-secondary { background: var(--blue-100); color: var(--blue-800); }
+    .btn-success { background: var(--success-bg); color: var(--success-fg); }
+    .btn-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--blue-50);
+      color: var(--blue-900);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ratio-4x5-box {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--blue-50);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ratio-4x5-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ratio-landscape-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--blue-50);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ratio-landscape-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .event-card {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .event-card { grid-template-columns: 1fr; }
+      .ratio-4x5-box { max-width: 100%; }
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 41, 82, 0.55);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(11, 41, 82, 0.25);
+    }
+
+    .kop-raport {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 3px solid var(--blue-800);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kop-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--blue-900);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media print {
+      .topbar, .sidebar, .no-print { display: none !important; }
+      .modal-backdrop { position: static; background: #fff; padding: 0; }
+      .modal-box { box-shadow: none; max-height: none; }
+    }
+  </style>
 </head>
 <body>
-<section id="loginPage" class="login-page">
-  <div class="login-card">
-    <div class="brand">
-      <div class="brand-badge" id="loginBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
-      <img id="loginBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
-      <span>YPI AT-TARTIL</span>
-    </div>
-    <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
-    <h2>Login Super Admin</h2>
-    <p class="subtitle">Silakan masuk menggunakan akun administrator utama.</p>
-    <form id="loginForm">
-      <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="Email admin" required></div>
-      <div class="field"><label for="password">Password</label><input id="password" type="password" placeholder="Password admin" required></div>
-      <button class="btn login-btn" id="loginButton" type="submit"><i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard</button>
-    </form>
-    <div id="loginMessage" class="message"></div>
-  </div>
-</section>
 
-<section id="dashboardPage" class="app hidden">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-badge" id="sidebarBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
-      <img id="sidebarBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
-      <span>YPI AT-TARTIL</span>
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div id="loginBismillah" class="bismillah-box">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="login-logo-box">
+        <img id="loginBrandLogo" src="" alt="Logo Utama" style="display:none;" />
+        <span id="loginLogoFallback" style="font-weight:800;color:var(--blue-700);font-size:1.2rem;">AT</span>
+      </div>
+      <h2 id="loginOrgName" class="login-title">YPI AT-TARTIL</h2>
+      <p class="login-sub">Portal Login Admin Lembaga</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Admin Lembaga</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin.lembaga@domain.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Masuk Dashboard Lembaga</button>
+      </form>
     </div>
-    <p class="subtitle">Super Admin Panel</p>
-    <div class="menu-title">MENU UTAMA</div>
-    <button class="menu active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i>Dashboard</button>
-    <button class="menu" data-page="institutions"><i data-lucide="building-2" class="ico"></i>Data Lembaga</button>
-    <button class="menu" data-page="contents"><i data-lucide="sparkles" class="ico"></i>Artikel, Foto, Event &amp; Video</button>
-    <button class="menu" data-page="users"><i data-lucide="users" class="ico"></i>Pengguna</button>
-    <button class="menu" data-page="mentors"><i data-lucide="user-check" class="ico"></i>Data Pembimbing</button>
-    <button class="menu" data-page="students-guardians"><i data-lucide="heart-handshake" class="ico"></i>Santri &amp; Wali</button>
-    <button class="menu" data-page="monitoring"><i data-lucide="activity" class="ico"></i>Monitoring Pembelajaran</button>
-    <div class="menu-title">PENGATURAN</div>
-    <button class="menu" data-page="settings"><i data-lucide="settings" class="ico"></i>Pengaturan Sistem</button>
-  </aside>
-  <main class="main">
+  </section>
+
+  <div id="appShell" class="app-shell">
     <header class="topbar">
-      <h2 id="topTitle">Dashboard Super Admin</h2>
-      <div><span id="adminEmail" class="user"></span><button class="btn logout" id="logoutButton"><i data-lucide="log-out" class="ico"></i> Keluar</button></div>
+      <div class="topbar-left">
+        <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="Buka Menu">☰</button>
+        <div class="brand-mini-logo">
+          <img id="topbarBrandLogo" src="" alt="Logo Utama" style="display:none;" />
+          <span id="topbarLogoFallback" style="font-weight:800;color:var(--blue-800);font-size:0.85rem;">AT</span>
+        </div>
+        <div class="brand-text">
+          <h1 id="topbarInstitutionName">Dashboard Lembaga</h1>
+          <span id="topbarOrgSubtitle">YPI AT-TARTIL • Admin Lembaga</span>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn-logout" type="button">Keluar</button>
     </header>
-    <div class="content">
-      <div id="globalError" class="notice hidden"></div>
 
-      <section id="page-dashboard" class="page">
-        <div class="page-head"><div><h1>Selamat Datang, Super Admin</h1><p class="muted">Ringkasan seluruh lembaga dan aktivitas pembelajaran Al-Qur'an.</p></div><button class="small-btn" id="refreshDashboard"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
-        <div class="stats">
-          <div class="stat"><div class="stat-icon"><i data-lucide="building-2" class="ico-lg"></i></div><div class="stat-label">Total Lembaga</div><div class="stat-number" id="totalInstitutions">-</div></div>
-          <div class="stat"><div class="stat-icon"><i data-lucide="graduation-cap" class="ico-lg"></i></div><div class="stat-label">Total Santri</div><div class="stat-number" id="totalStudents">-</div></div>
-          <div class="stat"><div class="stat-icon"><i data-lucide="user-check" class="ico-lg"></i></div><div class="stat-label">Anggota Lembaga</div><div class="stat-number" id="totalMembers">-</div></div>
-          <div class="stat"><div class="stat-icon"><i data-lucide="users" class="ico-lg"></i></div><div class="stat-label">Relasi Wali Santri</div><div class="stat-number" id="totalGuardians">-</div></div>
-        </div>
-        <div class="panel"><div class="panel-head"><h3>Daftar Lembaga Terbaru</h3><button class="small-btn" data-goto="institutions">Lihat Semua <i data-lucide="arrow-right" class="ico"></i></button></div><div id="dashboardTableMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Status</th><th>Tanggal Dibuat</th></tr></thead><tbody id="dashboardInstitutionTable"></tbody></table></div></div>
-      </section>
+    <div class="body-container">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-      <section id="page-institutions" class="page hidden">
-        <div class="page-head"><div><h1>Data Lembaga</h1><p class="muted">Kelola akses lembaga, buat akun Admin Lembaga, beri peringatan, bekukan, atau arsipkan lembaga.</p></div><button class="btn" id="addInstitution"><i data-lucide="plus" class="ico"></i> Tambah Lembaga</button></div>
-        <div class="panel"><div class="panel-head"><h3>Seluruh Lembaga</h3><div class="toolbar"><input class="search" id="institutionSearch" placeholder="Cari nama lembaga..."><button class="small-btn" id="refreshInstitutions"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div></div><div id="institutionMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="institutionTable"></tbody></table></div></div>
-      </section>
+      <aside id="sidebar" class="sidebar">
+        <button class="nav-item active" data-panel="panelBeranda" type="button">
+          <span>📊</span><span>Beranda Lembaga</span>
+        </button>
+        <button class="nav-item" data-panel="panelSantri" type="button">
+          <span>🎓</span><span>Data Santri</span>
+        </button>
+        <button class="nav-item" data-panel="panelPembimbing" type="button">
+          <span>👩‍🏫</span><span>Pembimbing</span>
+        </button>
+        <button class="nav-item" data-panel="panelRaport" type="button">
+          <span>📄</span><span>Raport & Kop</span>
+        </button>
+        <button class="nav-item" data-panel="panelEvent" type="button">
+          <span>📅</span><span>Event Berjalan</span>
+        </button>
+        <button class="nav-item" data-panel="panelArtikel" type="button">
+          <span>📰</span><span>Artikel</span>
+        </button>
+        <button class="nav-item" data-panel="panelShort" type="button">
+          <span>🎬</span><span>Video Short</span>
+        </button>
+      </aside>
 
-      <section id="page-contents" class="page hidden">
-        <div class="page-head">
-          <div>
-            <h1>Artikel, Foto, Event &amp; Video</h1>
-            <p class="muted">Buat dan kelola Artikel, Foto, Event, dan Video (masing-masing dengan judul, foto, dan deskripsi) serta pantau konfirmasi kehadiran event.</p>
-          </div>
-          <button class="btn" id="addContentBtn"><i data-lucide="plus" class="ico"></i> Buat Konten / Event</button>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>Daftar Artikel, Foto, Event &amp; Video</h3>
-            <div class="toolbar">
-              <select id="contentTypeFilter" class="search" style="min-width:165px">
-                <option value="">Semua Jenis</option>
-                <option value="article">Artikel</option>
-                <option value="photo">Foto</option>
-                <option value="event">Event</option>
-                <option value="video">Video</option>
-              </select>
-              <input class="search" id="contentSearch" placeholder="Cari judul atau deskripsi...">
-              <button class="small-btn" id="refreshContents"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button>
+      <main class="main-content">
+        <section id="panelBeranda" class="section-panel active">
+          <div class="page-header">
+            <div>
+              <h2 id="welcomeInstitutionTitle">Beranda Lembaga</h2>
+              <p id="institutionInfoDesc">Pantau santri, pembimbing, raport, event berjalan, artikel, dan video Short.</p>
             </div>
           </div>
-          <div id="contentMessage" class="loading">Memuat konten...</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Foto / Media</th>
-                  <th>Jenis</th>
-                  <th>Judul &amp; Deskripsi</th>
-                  <th>Kehadiran Event (Klik Angka)</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="contentTable"></tbody>
-            </table>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Total Santri</div>
+              <div id="statSantriCount" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Pembimbing Aktif</div>
+              <div id="statPembimbingCount" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Raport Terbit</div>
+              <div id="statRaportCount" class="stat-value">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Event Berjalan</div>
+              <div id="statEventActiveCount" class="stat-value">0</div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section id="page-users" class="page hidden">
-        <div class="page-head"><div><h1>Pengguna</h1><p class="muted">Lihat profil dan peran pengguna yang terdaftar di sistem.</p></div><button class="small-btn" id="refreshUsers"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
-        <div class="notice">Daftar ini membaca tabel <b>profiles</b>. Pembuatan akun Auth, reset password, dan penghapusan akun memerlukan fungsi server yang aman.</div>
-        <div class="panel"><div class="panel-head"><h3>Daftar Profil Pengguna</h3><input class="search" id="userSearch" placeholder="Cari nama atau peran..."></div><div id="userMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID Pengguna</th><th>Peran</th><th>Status</th></tr></thead><tbody id="userTable"></tbody></table></div></div>
-      </section>
+          <div class="card">
+            <h3 style="color:var(--blue-800);margin-bottom:8px;">Profil Lembaga</h3>
+            <p id="detailInstitutionMeta" style="font-size:0.9rem;color:var(--text-muted);">Memuat informasi lembaga...</p>
+          </div>
+        </section>
 
-      <section id="page-mentors" class="page hidden">
-        <div class="page-head"><div><h1>Data Pembimbing</h1><p class="muted">Informasi pembimbing lintas lembaga, termasuk data rekening untuk persiapan payroll.</p></div><button class="small-btn" id="refreshMentors"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
-        <div class="notice">Data rekening bersifat rahasia dan hanya ditampilkan kepada Super Admin yang berwenang.</div>
-        <div class="panel"><div class="panel-head"><h3>Seluruh Pembimbing</h3><input class="search" id="mentorSearch" placeholder="Cari nama, lembaga, email, atau HP..."></div><div id="mentorMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama &amp; Lembaga</th><th>Kontak</th><th>Alamat</th><th>Pekerjaan</th><th>Bank</th><th>Nomor Rekening</th><th>Atas Nama</th><th>Status</th></tr></thead><tbody id="mentorTable"></tbody></table></div></div>
-      </section>
-
-      <section id="page-students-guardians" class="page hidden">
-        <div class="page-head"><div><h1>Data Santri &amp; Orang Tua/Wali</h1><p class="muted">Data santri beserta akun orang tua atau wali yang terhubung.</p></div><button class="small-btn" id="refreshStudentsGuardians"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
-        <div class="panel"><div class="panel-head"><h3>Data Santri dan Wali</h3><input class="search" id="studentGuardianSearch" placeholder="Cari nama santri, wali, atau lembaga..."></div><div id="studentGuardianMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Santri</th><th>Lembaga</th><th>Alamat Santri</th><th>Nama Orang Tua/Wali</th><th>Hubungan</th><th>Email Akun</th><th>Nomor HP</th><th>Alamat Wali</th></tr></thead><tbody id="studentGuardianTable"></tbody></table></div></div>
-      </section>
-
-      <section id="page-monitoring" class="page hidden">
-        <div class="page-head"><div><h1>Monitoring Pembelajaran</h1><p class="muted">Ringkasan jumlah santri, anggota, dan kelas pada setiap lembaga.</p></div><button class="small-btn" id="refreshMonitoring"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang</button></div>
-        <div class="panel"><div class="panel-head"><h3>Ringkasan per Lembaga</h3><input class="search" id="monitorSearch" placeholder="Cari lembaga..."></div><div id="monitorMessage" class="loading">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>Nama Lembaga</th><th>Santri</th><th>Anggota</th><th>Kelas</th><th>Status</th></tr></thead><tbody id="monitorTable"></tbody></table></div></div>
-        <div class="panel"><div class="panel-head"><h3>Hasil Penilaian Santri Terbaru</h3><span class="muted">Semua lembaga</span></div><div id="learningMonitorMessage" class="loading">Memuat catatan penilaian...</div><div class="table-wrap"><table><thead><tr><th>Santri</th><th>Lembaga / Kelas</th><th>Pembimbing</th><th>Materi</th><th>Hasil</th><th>Tanggal &amp; Catatan</th></tr></thead><tbody id="learningMonitorTable"></tbody></table></div></div>
-      </section>
-
-      <section id="page-settings" class="page hidden">
-        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi, logo lembaga YPI AT-TARTIL, dan konfigurasi aplikasi.</p></div></div>
-        <div class="panel">
-          <div class="panel-head"><h3>Logo Lembaga YPI AT-TARTIL</h3></div>
-          <p class="muted">Upload atau ganti foto logo resmi yang diunggah oleh Super Admin untuk tampil di form login maupun seluruh dashboard.</p>
-          <form id="logoUploadForm" style="margin-top:12px">
-            <div class="field" style="margin-top:0">
-              <label for="institutionLogoFile">Pilih File Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
-              <input id="institutionLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <section id="panelSantri" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Data Santri Lembaga</h2>
+              <p>Kelola daftar santri yang terdaftar di lembaga Anda.</p>
             </div>
-            <div class="logo-preview-box">
-              <img id="settingsLogoPreview" class="hidden" alt="Preview Logo YPI AT-TARTIL">
-              <div id="settingsLogoPlaceholder" class="muted">Belum ada foto logo yang diunggah Super Admin (menampilkan ikon bawaan).</div>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--blue-800);margin-bottom:12px;">Tambah Santri</h3>
+            <form id="addStudentForm">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="studentName">Nama Lengkap Santri</label>
+                  <input type="text" id="studentName" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="studentLevel">Kelas / Jenjang</label>
+                  <input type="text" id="studentLevel" class="form-control" placeholder="Contoh: Jilid 3 / Kelas 4" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Santri</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Santri</th>
+                    <th>Kelas / Jenjang</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr><td colspan="4" class="empty-state">Memuat data santri...</td></tr>
+                </tbody>
+              </table>
             </div>
-            <div class="toolbar" style="margin-top:14px">
-              <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Upload / Ganti Logo</button>
-              <button type="button" class="small-btn" id="removeLogoBtn"><i data-lucide="trash-2" class="ico"></i> Hapus Logo</button>
+          </div>
+        </section>
+
+        <section id="panelPembimbing" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Pembimbing Lembaga</h2>
+              <p>Daftar pembimbing yang terhubung dengan lembaga Anda.</p>
             </div>
-            <div id="logoMessage" class="message"></div>
-          </form>
-        </div>
-        <div class="cards-grid">
-          <div class="info-card"><h3><i data-lucide="shield-check" class="ico"></i> Akun Super Admin</h3><p id="settingsEmail">-</p><p id="settingsUid" style="word-break:break-all;margin-top:8px"></p></div>
-          <div class="info-card"><h3><i data-lucide="lock" class="ico"></i> Keamanan</h3><p>Aplikasi menggunakan Supabase Auth dan Row Level Security (RLS).</p></div>
-          <div class="info-card"><h3><i data-lucide="database" class="ico"></i> Koneksi Database</h3><p id="connectionStatus">Belum diperiksa.</p><button class="small-btn" id="testConnection" style="margin-top:12px"><i data-lucide="activity" class="ico"></i> Periksa Koneksi</button></div>
-          <div class="info-card"><h3><i data-lucide="book-open" class="ico"></i> Tentang Aplikasi</h3><p>Madeena Quran — Sistem Manajemen Pembelajaran Al-Qur'an.</p></div>
-        </div>
-      </section>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Pembimbing</th>
+                    <th>Peran di Lembaga</th>
+                    <th>Email / Kontak</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="mentorsTableBody">
+                  <tr><td colspan="4" class="empty-state">Memuat data pembimbing...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelRaport" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Raport Santri & Kop Resmi</h2>
+              <p>Lihat dan cetak raport santri dengan <strong>Kop Raport</strong> yang menggunakan logo utama Super Admin.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Santri</th>
+                    <th>Periode</th>
+                    <th>Capaian / Rata-rata</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="raportsTableBody">
+                  <tr><td colspan="4" class="empty-state">Memuat data raport...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelEvent" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Event Berjalan</h2>
+              <p>Event resmi dengan foto rasio <strong>4:5</strong>. Silakan konfirmasi status kehadiran Anda.</p>
+            </div>
+          </div>
+          <div id="eventsContainer"></div>
+        </section>
+
+        <section id="panelArtikel" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Artikel Terpublikasi</h2>
+              <p>Artikel informasi & edukasi dengan gambar landscape.</p>
+            </div>
+          </div>
+          <div id="articlesContainer" class="grid-2"></div>
+        </section>
+
+        <section id="panelShort" class="section-panel">
+          <div class="page-header">
+            <div>
+              <h2>Video Short Terpublish</h2>
+              <p>Koleksi video YouTube Shorts yang dipublikasikan oleh Super Admin.</p>
+            </div>
+          </div>
+          <div id="shortsContainer" class="grid-2"></div>
+        </section>
+      </main>
     </div>
-  </main>
-</section>
-
-<div id="institutionModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <h3 id="modalTitle">Tambah Lembaga</h3><p class="muted" id="modalDesc">Masukkan nama lembaga.</p>
-    <form id="institutionForm">
-      <div class="field"><label for="institutionName">Nama Lembaga</label><input id="institutionName" maxlength="150" required placeholder="Contoh: Lembaga Quran Madeena"></div>
-      <div class="field"><label for="institutionCode">Kode Lembaga</label><input id="institutionCode" maxlength="50" required placeholder="Contoh: MADEENA-001"></div>
-      <div class="field"><label for="institutionAddress">Alamat</label><input id="institutionAddress" maxlength="250" placeholder="Alamat lembaga"></div>
-      <div class="field"><label for="institutionPhone">Nomor Telepon</label><input id="institutionPhone" maxlength="40" placeholder="Nomor telepon lembaga"></div>
-      <div class="field"><label for="institutionEmail">Email Lembaga</label><input id="institutionEmail" type="email" maxlength="150" placeholder="Email lembaga"></div>
-      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Batal</button><button type="submit" class="btn" id="saveInstitution">Simpan</button></div>
-      <div id="modalMessage" class="message"></div>
-    </form>
   </div>
-</div>
 
-<div id="contentModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <h3 id="contentModalTitle">Buat Konten Baru</h3>
-    <p class="muted">Setiap konten memiliki Judul, Foto/Media, dan Deskripsi.</p>
-    <form id="contentForm">
-      <div class="field">
-        <label for="cType">Jenis Konten *</label>
-        <select id="cType" required>
-          <option value="article">Artikel</option>
-          <option value="photo">Foto</option>
-          <option value="event">Event</option>
-          <option value="video">Video</option>
-        </select>
+  <div id="raportModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-box">
+      <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+        <button id="printRaportBtn" class="btn btn-primary btn-sm" type="button">Cetak / Simpan PDF</button>
+        <button id="closeRaportModal" class="btn btn-secondary btn-sm" type="button">Tutup</button>
       </div>
-      <div class="field">
-        <label for="cTitle">Judul *</label>
-        <input id="cTitle" required placeholder="Masukkan judul artikel, foto, event, atau video">
-      </div>
-      <div class="field" id="cEventDateWrap">
-        <label for="cEventDate">Tanggal &amp; Waktu Event</label>
-        <input id="cEventDate" type="datetime-local">
-      </div>
-      <div class="field" id="cEventLocWrap">
-        <label for="cEventLocation">Lokasi Event</label>
-        <input id="cEventLocation" placeholder="Contoh: Aula Utama / Masjid">
-      </div>
-      <div class="field">
-        <label for="cPhotoFile">Upload Foto (Maks 10 MB)</label>
-        <input id="cPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-      </div>
-      <div class="field">
-        <label for="cMediaUrl">URL Foto atau Link Video (Opsional jika upload foto)</label>
-        <input id="cMediaUrl" type="url" placeholder="https://...">
-      </div>
-      <div class="field">
-        <label for="cDescription">Deskripsi *</label>
-        <textarea id="cDescription" rows="4" required placeholder="Tulis deskripsi lengkap artikel, foto, event, atau video..."></textarea>
-      </div>
-      <div class="field">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-          <input id="cPublished" type="checkbox" checked style="width:17px;height:17px"> Publikasikan ke Dashboard Lembaga, Pembimbing &amp; Orang Tua
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn secondary" id="cancelContentModal">Batal</button>
-        <button type="submit" class="btn" id="saveContentBtn">Simpan</button>
-      </div>
-      <div id="contentModalMessage" class="message"></div>
-    </form>
-  </div>
-</div>
-
-<div id="rsvpModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <h3 id="rsvpModalTitle">Daftar Kehadiran Event</h3>
-    <p class="muted" id="rsvpModalSub">-</p>
-    <div id="rsvpAttendeeList" class="attendee-list"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn secondary" id="closeRsvpModal">Tutup</button>
+      <div id="raportPrintArea"></div>
     </div>
   </div>
-</div>
 
-<div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast"></div>
 
-<script>
-const SUPABASE_URL = "https://ydiuaazfozbsrxwefzje.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script>
+    const RAW_SUPABASE_URL = "https://ydiuaazfozbsrxwefzje.supabase.co/rest/v1/";
+    const SUPABASE_URL = RAW_SUPABASE_URL.replace(/\/rest\/v1\/?$/i, "");
+    const SUPABASE_ANON_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const $ = id => document.getElementById(id);
-const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
-const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
-let currentUser = null;
-let brandLogoUrl = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || "";
-let institutionsCache = [];
-let contentsCache = [];
-let rsvpsCache = [];
-let usersCache = [];
-let mentorsCache = [];
-let studentGuardianCache = [];
-let editingInstitutionId = null;
-let editingContentId = null;
+    let currentUser = null;
+    let currentProfile = null;
+    let brandingData = null;
+    let activeInstitution = null;
+    let studentsList = [];
+    let mentorsList = [];
+    let raportsList = [];
+    let eventsList = [];
+    let rsvpsList = [];
+    let articlesList = [];
+    let shortsList = [];
 
-function renderIcons(){ if(window.lucide) lucide.createIcons(); }
-
-function applyBrandLogo(url){
-  brandLogoUrl = (url || "").trim();
-  if(brandLogoUrl){
-    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, brandLogoUrl);
-  }else{
-    localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
-  }
-  const hasLogo = Boolean(brandLogoUrl);
-
-  [$("loginBrandLogo"), $("sidebarBrandLogo")].forEach(img=>{
-    if(!img) return;
-    if(hasLogo){
-      img.onerror = ()=>{
-        img.classList.add("hidden");
-        const badgeId = img.id === "loginBrandLogo" ? "loginBrandBadge" : "sidebarBrandBadge";
-        if($(badgeId)) $(badgeId).classList.remove("hidden");
-      };
-      img.src = brandLogoUrl;
-      img.classList.remove("hidden");
-    }else{
-      img.onerror = null;
-      img.removeAttribute("src");
-      img.classList.add("hidden");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
     }
-  });
 
-  [$("loginBrandBadge"), $("sidebarBrandBadge")].forEach(badge=>{
-    if(badge) badge.classList.toggle("hidden", hasLogo);
-  });
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-  syncSettingsLogoPreview(brandLogoUrl);
-}
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
 
-function syncSettingsLogoPreview(previewUrl){
-  const img = $("settingsLogoPreview");
-  const placeholder = $("settingsLogoPlaceholder");
-  if(!img || !placeholder) return;
-  const clean = (previewUrl || "").trim();
-  if(clean){
-    img.onerror = ()=>{
-      img.classList.add("hidden");
-      placeholder.classList.remove("hidden");
-    };
-    img.src = clean;
-    img.classList.remove("hidden");
-    placeholder.classList.add("hidden");
-  }else{
-    img.onerror = null;
-    img.removeAttribute("src");
-    img.classList.add("hidden");
-    placeholder.classList.remove("hidden");
-  }
-}
+    async function loadBranding() {
+      const { data } = await sb
+        .from("platform_branding")
+        .select("*")
+        .eq("brand_key", "default")
+        .maybeSingle();
 
-async function loadBrandLogo(){
-  applyBrandLogo(brandLogoUrl);
-  try{
-    const {data, error} = await db
-      .from("portal_contents")
-      .select("media_url")
-      .eq("content_type", "branding")
-      .eq("title", BRAND_LOGO_TITLE)
-      .maybeSingle();
-    if(!error){
-      const remoteUrl = (data?.media_url || "").trim();
-      if(remoteUrl){
-        applyBrandLogo(remoteUrl);
-      }else if(data){
-        applyBrandLogo("");
+      brandingData = data || {
+        organization_name: "YPI AT-TARTIL",
+        bismillah_text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        logo_url: null
+      };
+
+      const orgName = brandingData.organization_name || "YPI AT-TARTIL";
+      const basmalah = brandingData.bismillah_text || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+      const logoUrl = brandingData.logo_url || "";
+
+      document.getElementById("loginOrgName").textContent = orgName;
+      document.getElementById("loginBismillah").textContent = basmalah;
+      document.getElementById("topbarOrgSubtitle").textContent = `${orgName} • Admin Lembaga`;
+
+      const loginImg = document.getElementById("loginBrandLogo");
+      const loginFb = document.getElementById("loginLogoFallback");
+      const topImg = document.getElementById("topbarBrandLogo");
+      const topFb = document.getElementById("topbarLogoFallback");
+
+      if (logoUrl) {
+        loginImg.src = logoUrl; loginImg.style.display = "block"; loginFb.style.display = "none";
+        topImg.src = logoUrl; topImg.style.display = "block"; topFb.style.display = "none";
+      } else {
+        loginImg.style.display = "none"; loginFb.style.display = "inline";
+        topImg.style.display = "none"; topFb.style.display = "inline";
       }
     }
-  }catch(_e){}
-}
 
-async function saveBrandLogoRecord(url){
-  const cleanUrl = (url || "").trim();
-  const existing = await db
-    .from("portal_contents")
-    .select("id")
-    .eq("content_type", "branding")
-    .eq("title", BRAND_LOGO_TITLE)
-    .maybeSingle();
-  if(existing.error) throw new Error(existing.error.message);
-  const payload = {
-    content_type: "branding",
-    title: BRAND_LOGO_TITLE,
-    description: "Logo resmi lembaga YPI AT-TARTIL yang diunggah Super Admin",
-    media_url: cleanUrl || null,
-    is_published: true,
-    updated_at: new Date().toISOString()
-  };
-  if(existing.data?.id){
-    const {error} = await db.from("portal_contents").update(payload).eq("id", existing.data.id);
-    if(error) throw new Error(error.message);
-  }else if(cleanUrl && currentUser?.id){
-    const {error} = await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
-    if(error) throw new Error(error.message);
-  }
-}
+    async function resolveInstitutionForUser(userId) {
+      const { data: prof } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+      currentProfile = prof || null;
 
-function toast(message){
-  $("toast").textContent = message;
-  $("toast").classList.remove("hidden");
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(()=>$("toast").classList.add("hidden"),3500);
-}
-function showLogin(message="",isError=true){
-  $("loginPage").classList.remove("hidden");
-  $("dashboardPage").classList.add("hidden");
-  $("loginMessage").textContent=message;
-  $("loginMessage").className="message "+(isError?"error":"success");
-  applyBrandLogo(brandLogoUrl);
-  renderIcons();
-}
-function showDashboard(email){
-  $("loginPage").classList.add("hidden");
-  $("dashboardPage").classList.remove("hidden");
-  $("adminEmail").textContent=email||"";
-  $("settingsEmail").textContent=email||"-";
-  $("settingsUid").textContent=currentUser?.id ? "User ID: "+currentUser.id : "";
-  applyBrandLogo(brandLogoUrl);
-  renderIcons();
-}
-async function verifyAdmin(user){
-  const {data,error}=await db.from("profiles").select("platform_role,full_name").eq("id",user.id).maybeSingle();
-  if(error) throw new Error("Gagal membaca profil: "+error.message);
-  if(!data) throw new Error("Profil belum ditemukan.");
-  if(data.platform_role!=="super_admin") throw new Error("Akun ini belum memiliki role super_admin.");
-  return data;
-}
-async function getCount(table){
-  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
-  if(error) throw new Error(table+": "+error.message);
-  return count??0;
-}
-async function callSuperAdmin(action,payload={}){
-  const {data,error}=await db.functions.invoke("super-admin",{body:{action,...payload}});
-  if(error) throw new Error(error.message||"Fungsi server gagal dijalankan.");
-  if(data?.error) throw new Error(data.error);
-  return data;
-}
-function activeOf(item){
-  return item.is_active!==false && item.status!=="inactive" && item.status!=="nonaktif";
-}
-function dateOf(value){
-  return value ? new Date(value).toLocaleDateString("id-ID") : "-";
-}
-function safeCell(value){
-  const td=document.createElement("td");
-  td.textContent=value==null || value==="" ? "-" : String(value);
-  return td;
-}
-function statusBadge(active){
-  const span=document.createElement("span");
-  span.className="status"+(active?"":" off");
-  span.textContent=active?"Aktif":"Nonaktif";
-  return span;
-}
-function roleLabel(role){
-  return ({institution_admin:"Admin Lembaga",mentor:"Pembimbing",parent:"Orang Tua"})[role]||role||"Pengguna";
-}
-function setPage(page){
-  const names={
-    dashboard:"Dashboard Super Admin",
-    institutions:"Data Lembaga",
-    contents:"Artikel, Foto, Event & Video",
-    users:"Pengguna",
-    mentors:"Data Pembimbing",
-    "students-guardians":"Data Santri & Wali",
-    monitoring:"Monitoring Pembelajaran",
-    settings:"Pengaturan Sistem"
-  };
-  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-  $("page-"+page).classList.remove("hidden");
-  document.querySelectorAll(".menu").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  $("topTitle").textContent=names[page]||"At-tartil";
-  if(page==="dashboard") loadDashboard();
-  if(page==="institutions") loadInstitutions();
-  if(page==="contents") loadContents();
-  if(page==="users") loadUsers();
-  if(page==="mentors") loadMentors();
-  if(page==="students-guardians") loadStudentsGuardians();
-  if(page==="monitoring") loadMonitoring();
-  if(page==="settings"){
-    if($("institutionLogoFile")) $("institutionLogoFile").value = "";
-    applyBrandLogo(brandLogoUrl);
-  }
-  renderIcons();
-}
-document.querySelectorAll(".menu").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
+      const { data: members } = await sb
+        .from("institution_members")
+        .select("institution_id, role_in_institution, is_active")
+        .eq("user_id", userId)
+        .eq("is_active", true);
 
-$("institutionLogoFile").addEventListener("change", e=>{
-  const file = e.target.files?.[0];
-  if(!file){
-    syncSettingsLogoPreview(brandLogoUrl);
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = ev=>{
-    if(typeof ev.target?.result === "string"){
-      syncSettingsLogoPreview(ev.target.result);
+      let instId = members?.[0]?.institution_id || null;
+
+      if (!instId) {
+        const { data: firstInst } = await sb
+          .from("institutions")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
+        return firstInst || { id: null, name: "Lembaga Terdaftar", address: "-" };
+      }
+
+      const { data: inst } = await sb
+        .from("institutions")
+        .select("*")
+        .eq("id", instId)
+        .maybeSingle();
+
+      return inst || { id: instId, name: "Lembaga Terdaftar", address: "-" };
     }
-  };
-  reader.readAsDataURL(file);
-});
 
-$("logoUploadForm").addEventListener("submit", async e=>{
-  e.preventDefault();
-  const file = $("institutionLogoFile").files?.[0];
-  $("logoMessage").textContent = "";
-  if(!file){
-    $("logoMessage").textContent = "Pilih file logo terlebih dahulu.";
-    $("logoMessage").className = "message error";
-    return;
-  }
-  if(file.size > 5 * 1024 * 1024){
-    $("logoMessage").textContent = "Ukuran file logo maksimal 5 MB.";
-    $("logoMessage").className = "message error";
-    return;
-  }
-  const btn = $("saveLogoBtn");
-  btn.disabled = true;
-  btn.textContent = "Mengupload...";
-  try{
-    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
-    const filePath = `branding/logo-super-admin-${Date.now()}.${ext}`;
-    const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
-    if(upErr) throw new Error("Upload logo gagal: " + upErr.message);
-    const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
-    const publicUrl = pub.publicUrl;
-    await saveBrandLogoRecord(publicUrl);
-    applyBrandLogo(publicUrl);
-    $("institutionLogoFile").value = "";
-    $("logoMessage").textContent = "Logo yang diunggah Super Admin berhasil diterapkan.";
-    $("logoMessage").className = "message success";
-    toast("Logo Super Admin berhasil disimpan.");
-  }catch(err){
-    $("logoMessage").textContent = err.message;
-    $("logoMessage").className = "message error";
-  }finally{
-    btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Upload / Ganti Logo';
-    renderIcons();
-  }
-});
+    async function handleAuthenticatedUser(user) {
+      if (!user) return;
+      currentUser = user;
+      activeInstitution = await resolveInstitutionForUser(user.id);
 
-$("removeLogoBtn").addEventListener("click", async ()=>{
-  if(!confirm("Hapus logo yang diunggah Super Admin dan kembalikan ke ikon bawaan?")) return;
-  try{
-    await saveBrandLogoRecord(null);
-    $("institutionLogoFile").value = "";
-    applyBrandLogo("");
-    $("logoMessage").textContent = "Logo berhasil dihapus.";
-    $("logoMessage").className = "message success";
-    toast("Logo Super Admin dihapus.");
-  }catch(err){
-    $("logoMessage").textContent = "Gagal menghapus logo: " + err.message;
-    $("logoMessage").className = "message error";
-  }
-});
+      const instName = activeInstitution?.name || "Dashboard Lembaga";
+      document.getElementById("topbarInstitutionName").textContent = instName;
+      document.getElementById("welcomeInstitutionTitle").textContent = instName;
+      document.getElementById("detailInstitutionMeta").textContent =
+        `Nama Lembaga: ${instName} • Alamat: ${activeInstitution?.address || "-"} • Akun: ${currentProfile?.full_name || user.email}`;
 
-async function loadDashboard(){
-  $("dashboardTableMessage").textContent="Mengambil data dari Supabase...";
-  $("globalError").classList.add("hidden");
-  try{
-    const [a,b,c,d]=await Promise.all([getCount("institutions"),getCount("students"),getCount("institution_members"),getCount("student_guardians")]);
-    $("totalInstitutions").textContent=a;$("totalStudents").textContent=b;$("totalMembers").textContent=c;$("totalGuardians").textContent=d;
-    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false}).limit(8);
-    if(error) throw error;
-    const tbody=$("dashboardInstitutionTable");tbody.replaceChildren();
-    if(!data?.length){$("dashboardTableMessage").textContent="Belum ada lembaga terdaftar.";return;}
-    $("dashboardTableMessage").textContent="";
-    data.forEach(item=>{
-      const tr=document.createElement("tr");
-      tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
-      const td=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";td.append(b);}else td.append(statusBadge(activeOf(item)));tr.append(td,safeCell(dateOf(item.created_at)));tbody.append(tr);
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+
+      await loadAllLembagaData();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast("Login gagal: " + error.message);
+      await handleAuthenticatedUser(data.user);
     });
-  }catch(e){$("dashboardTableMessage").textContent="Gagal mengambil data."; $("globalError").textContent="Kesalahan database: "+e.message;$("globalError").classList.remove("hidden");}
-}
 
-async function loadContents(){
-  $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
-  try{
-    const [cRes, rRes] = await Promise.all([
-      db.from("portal_contents").select("*").neq("content_type","branding").order("created_at",{ascending:false}),
-      db.from("event_rsvps").select("*").order("updated_at",{ascending:false})
-    ]);
-    if(cRes.error) throw cRes.error;
-    if(rRes.error) throw rRes.error;
-    contentsCache = cRes.data || [];
-    rsvpsCache = rRes.data || [];
-    renderContents();
-  }catch(e){
-    $("contentMessage").textContent="Gagal memuat data: "+e.message;
-  }
-}
-
-function openRsvpModal(eventItem, filterStatus){
-  const list = rsvpsCache.filter(r => r.event_id === eventItem.id && r.attendance_status === filterStatus);
-  const labelStatus = filterStatus === "attending" ? "Insyaallah Hadir" : "Belum Bisa Hadir";
-  $("rsvpModalTitle").textContent = `${labelStatus} (${list.length})`;
-  $("rsvpModalSub").textContent = `Event: ${eventItem.title}`;
-  const wrap = $("rsvpAttendeeList");
-  wrap.replaceChildren();
-  if(!list.length){
-    wrap.innerHTML = `<div class="empty">Belum ada akun yang menyatakan ${labelStatus.toLowerCase()} pada event ini.</div>`;
-  }else{
-    list.forEach(item=>{
-      const div=document.createElement("div");
-      div.className="attendee-item";
-      div.innerHTML=`<div><b>${item.respondent_name}</b><small>${item.respondent_email||"-"} ${item.note?"• "+item.note:""}</small></div><span class="role-tag">${roleLabel(item.respondent_role)}</span>`;
-      wrap.append(div);
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
     });
-  }
-  $("rsvpModal").classList.remove("hidden");
-}
-$("closeRsvpModal").addEventListener("click",()=>$("rsvpModal").classList.add("hidden"));
-$("rsvpModal").addEventListener("click",e=>{if(e.target===$("rsvpModal"))$("rsvpModal").classList.add("hidden");});
 
-function renderContents(){
-  const q=$("contentSearch").value.trim().toLowerCase();
-  const typeF=$("contentTypeFilter").value;
-  const rows=contentsCache.filter(x=>{
-    const matchType=!typeF || x.content_type===typeF;
-    const matchQ=[x.title,x.description,x.event_location].some(v=>String(v||"").toLowerCase().includes(q));
-    return matchType && matchQ;
-  });
-  const tbody=$("contentTable");tbody.replaceChildren();
-  if(!rows.length){$("contentMessage").textContent="Belum ada konten yang sesuai.";return;}
-  $("contentMessage").textContent="";
-  const typeLabels={article:"Artikel",photo:"Foto",event:"Event",video:"Video"};
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
 
-  rows.forEach(item=>{
-    const tr=document.createElement("tr");
-    const tdMedia=document.createElement("td");
-    if(item.media_url && /\.(png|jpg|jpeg|webp|gif)(\?|$)/i.test(item.media_url)){
-      const img=document.createElement("img");img.src=item.media_url;img.className="thumb-mini";img.alt=item.title;tdMedia.append(img);
-    }else{
-      tdMedia.innerHTML=`<span class="badge-type">${item.media_url?"LINK":"NO FOTO"}</span>`;
+    function toggleSidebar(force) {
+      const open = typeof force === "boolean" ? force : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
     }
 
-    const tdType=document.createElement("td");
-    tdType.innerHTML=`<span class="badge-type">${typeLabels[item.content_type]||item.content_type}</span>`;
+    document.getElementById("hamburgerBtn").addEventListener("click", () => toggleSidebar());
+    backdrop.addEventListener("click", () => toggleSidebar(false));
 
-    const tdTitle=document.createElement("td");
-    const descPreview = String(item.description||"").length>110 ? String(item.description).slice(0,110)+"..." : (item.description||"-");
-    const extraEvent = item.content_type==="event"
-      ? `<div class="muted" style="margin-top:4px;color:#12563d;font-weight:600">📅 ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Jadwal menyusul"} • 📍 ${item.event_location||"-"}</div>`
-      : "";
-    tdTitle.innerHTML=`<b>${item.title}</b><div class="muted">${descPreview}</div>${extraEvent}`;
-
-    const tdRsvp=document.createElement("td");
-    if(item.content_type==="event"){
-      const yesCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="attending").length;
-      const noCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="not_attending").length;
-      const btnYes=document.createElement("button");
-      btnYes.type="button";btnYes.className="rsvp-pill yes";
-      btnYes.textContent=`Insyaallah Hadir: ${yesCount}`;
-      btnYes.onclick=()=>openRsvpModal(item,"attending");
-
-      const btnNo=document.createElement("button");
-      btnNo.type="button";btnNo.className="rsvp-pill no";
-      btnNo.textContent=`Belum Bisa Hadir: ${noCount}`;
-      btnNo.onclick=()=>openRsvpModal(item,"not_attending");
-      tdRsvp.append(btnYes,btnNo);
-    }else{
-      tdRsvp.innerHTML=`<span class="muted">-</span>`;
-    }
-
-    const tdStatus=document.createElement("td");
-    tdStatus.append(statusBadge(item.is_published));
-
-    const tdAct=document.createElement("td");
-    const editBtn=document.createElement("button");editBtn.className="action";editBtn.textContent="Edit";editBtn.onclick=()=>openContentModal(item);
-    const delBtn=document.createElement("button");delBtn.className="action danger";delBtn.textContent="Hapus";delBtn.onclick=()=>deleteContent(item);
-    tdAct.append(editBtn,delBtn);
-
-    tr.append(tdMedia,tdType,tdTitle,tdRsvp,tdStatus,tdAct);
-    tbody.append(tr);
-  });
-}
-
-$("contentSearch").addEventListener("input",renderContents);
-$("contentTypeFilter").addEventListener("change",renderContents);
-$("refreshContents").addEventListener("click",loadContents);
-
-function toggleEventFields(){
-  const isEvent=$("cType").value==="event";
-  $("cEventDateWrap").classList.toggle("hidden",!isEvent);
-  $("cEventLocWrap").classList.toggle("hidden",!isEvent);
-}
-$("cType").addEventListener("change",toggleEventFields);
-
-function openContentModal(item=null){
-  editingContentId=item?.id||null;
-  $("contentModalTitle").textContent=item?"Edit Konten":"Buat Konten Baru";
-  $("cType").value=item?.content_type||"article";
-  $("cTitle").value=item?.title||"";
-  $("cEventDate").value=item?.event_date?new Date(item.event_date).toISOString().slice(0,16):"";
-  $("cEventLocation").value=item?.event_location||"";
-  $("cPhotoFile").value="";
-  $("cMediaUrl").value=item?.media_url||"";
-  $("cDescription").value=item?.description||"";
-  $("cPublished").checked=item?item.is_published!==false:true;
-  $("contentModalMessage").textContent="";
-  toggleEventFields();
-  $("contentModal").classList.remove("hidden");
-}
-$("addContentBtn").addEventListener("click",()=>openContentModal());
-$("cancelContentModal").addEventListener("click",()=>$("contentModal").classList.add("hidden"));
-$("contentModal").addEventListener("click",e=>{if(e.target===$("contentModal"))$("contentModal").classList.add("hidden");});
-
-$("contentForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const btn=$("saveContentBtn");btn.disabled=true;btn.textContent="Menyimpan...";
-  $("contentModalMessage").textContent="";
-  try{
-    let mediaUrl=$("cMediaUrl").value.trim()||null;
-    const file=$("cPhotoFile").files?.[0];
-    if(file){
-      if(file.size>10*1024*1024) throw new Error("Ukuran foto maksimal 10 MB.");
-      const ext=file.name.split(".").pop()||"jpg";
-      const filePath=`${$("cType").value}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-      const {error:upErr}=await db.storage.from("portal-media").upload(filePath,file,{upsert:true,contentType:file.type});
-      if(upErr) throw new Error("Upload foto gagal: "+upErr.message);
-      const {data:pub}=db.storage.from("portal-media").getPublicUrl(filePath);
-      mediaUrl=pub.publicUrl;
-    }
-    const payload={
-      content_type:$("cType").value,
-      title:$("cTitle").value.trim(),
-      description:$("cDescription").value.trim(),
-      event_date:$("cType").value==="event" && $("cEventDate").value ? new Date($("cEventDate").value).toISOString() : null,
-      event_location:$("cType").value==="event" ? ($("cEventLocation").value.trim()||null) : null,
-      media_url:mediaUrl,
-      is_published:$("cPublished").checked,
-      updated_at:new Date().toISOString()
-    };
-    const res=editingContentId
-      ? await db.from("portal_contents").update(payload).eq("id",editingContentId)
-      : await db.from("portal_contents").insert({...payload,created_by:currentUser.id});
-    if(res.error) throw res.error;
-    $("contentModal").classList.add("hidden");
-    toast(editingContentId?"Konten berhasil diperbarui.":"Konten baru berhasil disimpan.");
-    await loadContents();
-  }catch(err){
-    $("contentModalMessage").textContent="Gagal menyimpan: "+err.message;
-    $("contentModalMessage").className="message error";
-  }finally{
-    btn.disabled=false;btn.textContent="Simpan";
-  }
-});
-
-async function deleteContent(item){
-  if(!confirm(`Hapus "${item.title}"?`)) return;
-  try{
-    const {error}=await db.from("portal_contents").delete().eq("id",item.id);
-    if(error) throw error;
-    toast("Konten berhasil dihapus.");
-    await loadContents();
-  }catch(e){alert("Gagal menghapus: "+e.message);}
-}
-
-async function loadInstitutions(){
-  $("institutionMessage").textContent="Memuat data lembaga...";
-  try{
-    const {data,error}=await db.from("institutions").select("*").order("created_at",{ascending:false});
-    if(error) throw error;
-    institutionsCache=data||[];renderInstitutions();
-  }catch(e){$("institutionMessage").textContent="Gagal memuat lembaga: "+e.message;}
-}
-function renderInstitutions(){
-  const q=$("institutionSearch").value.trim().toLowerCase();
-  const rows=institutionsCache.filter(x=>(x.name||x.institution_name||"").toLowerCase().includes(q));
-  const tbody=$("institutionTable");tbody.replaceChildren();
-  if(!rows.length){$("institutionMessage").textContent="Tidak ada data yang cocok.";return;}
-  $("institutionMessage").textContent="";
-  rows.forEach(item=>{
-    const tr=document.createElement("tr");
-    tr.append(safeCell(item.name||item.institution_name||"Tanpa nama"));
-    const st=document.createElement("td");if(item.deleted_at){const b=document.createElement("span");b.className="status off";b.textContent="Diarsipkan";st.append(b);}else st.append(statusBadge(activeOf(item)));tr.append(st,safeCell(dateOf(item.created_at)));
-    const actions=document.createElement("td");
-    const edit=document.createElement("button");edit.className="action";edit.textContent="Ubah";edit.addEventListener("click",()=>openInstitutionModal(item));
-    actions.append(edit);
-    if(item.deleted_at){
-      const restore=document.createElement("button");restore.className="action";restore.textContent="Pulihkan";restore.addEventListener("click",()=>restoreInstitution(item));actions.append(restore);
-    }else{
-      const admin=document.createElement("button");admin.className="action";admin.textContent="Buat Admin";admin.addEventListener("click",()=>createInstitutionAdmin(item));
-      const warn=document.createElement("button");warn.className="action";warn.textContent="Peringatkan";warn.addEventListener("click",()=>warnInstitution(item));
-      const toggle=document.createElement("button");toggle.className="action "+(activeOf(item)?"danger":"");toggle.textContent=activeOf(item)?"Bekukan":"Aktifkan";toggle.addEventListener("click",()=>setInstitutionStatus(item,!activeOf(item)));
-      const archive=document.createElement("button");archive.className="action danger";archive.textContent="Hapus/Arsip";archive.addEventListener("click",()=>archiveInstitution(item));
-      actions.append(admin,warn,toggle,archive);
-    }
-    tr.append(actions);tbody.append(tr);
-  });
-}
-$("institutionSearch").addEventListener("input",renderInstitutions);
-
-function openInstitutionModal(item=null){
-  editingInstitutionId=item?.id||null;
-  $("modalTitle").textContent=item?"Ubah Data Lembaga":"Tambah Lembaga";
-  $("modalDesc").textContent=item?"Perbarui informasi lembaga yang dipilih.":"Masukkan nama dan kode lembaga. Kode wajib diisi.";
-  $("institutionName").value=item?.name||item?.institution_name||"";
-  $("institutionCode").value=item?.code||"";
-  $("institutionAddress").value=item?.address||"";
-  $("institutionPhone").value=item?.phone||"";
-  $("institutionEmail").value=item?.email||"";
-  $("modalMessage").textContent="";
-  $("institutionModal").classList.remove("hidden");
-  $("institutionName").focus();
-}
-function closeModal(){$("institutionModal").classList.add("hidden");}
-$("addInstitution").addEventListener("click",()=>openInstitutionModal());
-$("cancelModal").addEventListener("click",closeModal);
-$("institutionModal").addEventListener("click",e=>{if(e.target===$("institutionModal"))closeModal();});
-
-async function createInstitutionAdmin(item){
-  const full_name=prompt("Nama lengkap Admin Lembaga:");if(!full_name)return;
-  const email=prompt("Email untuk login Admin Lembaga:");if(!email)return;
-  const phone=prompt("Nomor HP (boleh dikosongkan):")||"";
-  const password=prompt("Password awal (minimal 8 karakter):");if(!password)return;
-  if(password.length<8){alert("Password minimal 8 karakter.");return;}
-  if(!confirm(`Buat akun Admin Lembaga untuk ${item.name} dengan email ${email}?`))return;
-  try{await callSuperAdmin("create_institution_admin",{institution_id:item.id,full_name,email,phone,password});toast("Akun Admin Lembaga berhasil dibuat.");}
-  catch(e){alert("Gagal membuat akun: "+e.message);}
-}
-async function warnInstitution(item){
-  const title=prompt("Judul peringatan untuk "+item.name+":","Peringatan dari Super Admin");if(!title)return;
-  const message=prompt("Isi peringatan:");if(!message)return;
-  try{await callSuperAdmin("warn_institution",{institution_id:item.id,title,message});toast("Peringatan berhasil dicatat.");}
-  catch(e){alert("Gagal mengirim peringatan: "+e.message);}
-}
-async function setInstitutionStatus(item,active){
-  const action=active?"mengaktifkan kembali":"MEMBEKUKAN";
-  if(!confirm(`${action} akses lembaga ${item.name}?`))return;
-  try{await callSuperAdmin("set_institution_status",{institution_id:item.id,is_active:active});toast(active?"Lembaga diaktifkan kembali.":"Lembaga berhasil dibekukan.");await loadInstitutions();await loadDashboard();}
-  catch(e){alert("Gagal mengubah status: "+e.message);}
-}
-async function restoreInstitution(item){
-  if(!confirm(`Pulihkan lembaga ${item.name}?`))return;
-  try{await callSuperAdmin("restore_institution",{institution_id:item.id});toast("Lembaga berhasil dipulihkan.");await loadInstitutions();await loadDashboard();}
-  catch(e){alert("Gagal memulihkan lembaga: "+e.message);}
-}
-async function archiveInstitution(item){
-  const check=prompt(`Ketik ARSIP untuk mengarsipkan lembaga ${item.name}.`);
-  if(check!=="ARSIP")return;
-  try{await callSuperAdmin("archive_institution",{institution_id:item.id});toast("Lembaga diarsipkan.");await loadInstitutions();await loadDashboard();}
-  catch(e){alert("Gagal mengarsipkan lembaga: "+e.message);}
-}
-
-$("institutionForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const name=$("institutionName").value.trim();
-  const code=$("institutionCode").value.trim().toUpperCase();
-  const address=$("institutionAddress").value.trim()||null;
-  const phone=$("institutionPhone").value.trim()||null;
-  const email=$("institutionEmail").value.trim()||null;
-  if(!name||!code){
-    $("modalMessage").textContent="Nama dan kode lembaga wajib diisi.";
-    $("modalMessage").className="message error";
-    return;
-  }
-  const btn=$("saveInstitution");btn.disabled=true;btn.textContent="Menyimpan...";
-  try{
-    let result;
-    const payload={name,code,address,phone,email};
-    if(editingInstitutionId){
-      result=await db.from("institutions").update(payload).eq("id",editingInstitutionId);
-    }else{
-      result=await db.from("institutions").insert({...payload,is_active:true});
-    }
-    if(result.error)throw result.error;
-    closeModal();toast(editingInstitutionId?"Data lembaga diperbarui.":"Lembaga berhasil ditambahkan.");
-    await loadInstitutions();await loadDashboard();
-  }catch(err){
-    $("modalMessage").textContent="Gagal menyimpan: "+err.message;
-    $("modalMessage").className="message error";
-  }finally{btn.disabled=false;btn.textContent="Simpan";}
-});
-
-async function loadUsers(){
-  $("userMessage").textContent="Memuat profil pengguna...";
-  try{
-    const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});
-    if(error)throw error;
-    usersCache=data||[];renderUsers();
-  }catch(e){$("userMessage").textContent="Gagal memuat pengguna: "+e.message;}
-}
-function renderUsers(){
-  const q=$("userSearch").value.trim().toLowerCase();
-  const rows=usersCache.filter(x=>[x.full_name,x.email,x.platform_role,x.id].some(v=>String(v||"").toLowerCase().includes(q)));
-  const tbody=$("userTable");tbody.replaceChildren();
-  if(!rows.length){$("userMessage").textContent="Tidak ada profil yang cocok.";return;}
-  $("userMessage").textContent="";
-  rows.forEach(item=>{
-    const tr=document.createElement("tr");
-    tr.append(safeCell(item.full_name||item.name||item.email||"Tanpa nama"),safeCell(item.id));
-    tr.append(safeCell(item.platform_role||"user"));
-    const td=document.createElement("td");td.append(statusBadge(item.is_active!==false));tr.append(td);tbody.append(tr);
-  });
-}
-$("userSearch").addEventListener("input",renderUsers);
-
-async function loadMentors(){
-  $("mentorMessage").textContent="Memuat data pembimbing...";
-  try{
-    const {data:members,error}=await db.from("institution_members").select("id,institution_id,user_id,role,is_active").eq("role","mentor");
-    if(error)throw error;
-    await callSuperAdmin("sync_profile_emails");
-    const ids=[...new Set((members||[]).map(x=>x.user_id).filter(Boolean))];
-    const instMap=new Map((institutionsCache.length?institutionsCache:(await db.from("institutions").select("id,name")).data||[]).map(x=>[x.id,x.name]));
-    let profiles=[],paymentDetails=[];
-    if(ids.length){
-      const p=await db.from("profiles").select("id,full_name,email,phone,address,occupation,avatar_url,is_active").in("id",ids);
-      if(p.error)throw p.error;profiles=p.data||[];
-      const payment=await callSuperAdmin("list_mentor_payment_details",{user_ids:ids});
-      paymentDetails=payment.details||[];
-    }
-    const paymentMap=new Map(paymentDetails.map(x=>[x.user_id,x]));
-    mentorsCache=(members||[]).map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{},payment:paymentMap.get(m.user_id)||{},institution_name:instMap.get(m.institution_id)||"-"}));
-    renderMentors();
-  }catch(e){$("mentorMessage").textContent="Gagal memuat data pembimbing: "+e.message;}
-}
-function renderMentors(){
-  const q=$("mentorSearch").value.trim().toLowerCase();
-  const rows=mentorsCache.filter(m=>[m.profile.full_name,m.profile.email,m.profile.phone,m.institution_name,m.profile.address,m.profile.occupation,m.payment.bank_name,m.payment.account_number,m.payment.account_name].some(v=>String(v||"").toLowerCase().includes(q)));
-  const body=$("mentorTable");body.replaceChildren();
-  if(!rows.length){$("mentorMessage").textContent="Belum ada pembimbing yang cocok.";return;}
-  $("mentorMessage").textContent="";
-  rows.forEach(m=>{const p=m.profile||{},pay=m.payment||{};const tr=document.createElement("tr");
-    const nameCell=document.createElement("td");
-    const nameWrap=document.createElement("div");nameWrap.style.display="flex";nameWrap.style.alignItems="center";nameWrap.style.gap="9px";
-    if(p.avatar_url){const img=document.createElement("img");img.src=p.avatar_url;img.alt="Foto pembimbing";img.loading="lazy";img.style.width="38px";img.style.height="38px";img.style.objectFit="cover";img.style.borderRadius="50%";nameWrap.append(img);}
-    const nameText=document.createElement("span");nameText.textContent=(p.full_name||"Nama belum diisi")+" • "+m.institution_name;nameWrap.append(nameText);nameCell.append(nameWrap);
-    tr.append(nameCell,safeCell((p.email||"Email belum tersedia")+" / "+(p.phone||"HP belum diisi")),safeCell(p.address),safeCell(p.occupation),safeCell([pay.bank_name,pay.bank_branch].filter(Boolean).join(" / ")),safeCell(pay.account_number),safeCell(pay.account_name));
-    const td=document.createElement("td");td.append(statusBadge(m.is_active!==false&&p.is_active!==false));tr.append(td);body.append(tr);
-  });
-}
-async function loadStudentsGuardians(){
-  $("studentGuardianMessage").textContent="Memuat data santri dan wali...";
-  try{
-    const [s,g,i]=await Promise.all([db.from("students").select("id,institution_id,full_name,student_code,address,is_active").order("full_name"),db.from("student_guardians").select("id,student_id,guardian_user_id,relationship,is_primary"),db.from("institutions").select("id,name")]);
-    for(const r of [s,g,i])if(r.error)throw r.error;
-    await callSuperAdmin("sync_profile_emails");
-    const guardianIds=[...new Set((g.data||[]).map(x=>x.guardian_user_id).filter(Boolean))];let profiles=[];
-    if(guardianIds.length){const p=await db.from("profiles").select("id,full_name,email,phone,address,is_active").in("id",guardianIds);if(p.error)throw p.error;profiles=p.data||[];}
-    const imap=new Map((i.data||[]).map(x=>[x.id,x.name]));const smap=new Map((s.data||[]).map(x=>[x.id,x]));
-    studentGuardianCache=(g.data||[]).map(x=>({...x,student:smap.get(x.student_id)||{},profile:profiles.find(p=>p.id===x.guardian_user_id)||{},institution_name:imap.get(smap.get(x.student_id)?.institution_id)||"-"}));
-    const linked=new Set((g.data||[]).map(x=>x.student_id));(s.data||[]).filter(x=>!linked.has(x.id)).forEach(x=>studentGuardianCache.push({student:x,profile:{},relationship:"Belum dihubungkan",institution_name:imap.get(x.institution_id)||"-"}));
-    renderStudentsGuardians();
-  }catch(e){$("studentGuardianMessage").textContent="Gagal memuat data santri/wali: "+e.message;}
-}
-function renderStudentsGuardians(){
-  const q=$("studentGuardianSearch").value.trim().toLowerCase();const rows=studentGuardianCache.filter(x=>[x.student.full_name,x.profile.full_name,x.profile.email,x.institution_name].some(v=>String(v||"").toLowerCase().includes(q)));
-  const body=$("studentGuardianTable");body.replaceChildren();if(!rows.length){$("studentGuardianMessage").textContent="Tidak ada data yang cocok.";return;}$("studentGuardianMessage").textContent="";
-  rows.forEach(x=>{const p=x.profile||{},s=x.student||{};const tr=document.createElement("tr");tr.append(safeCell(s.full_name),safeCell(x.institution_name),safeCell(s.address),safeCell(p.full_name),safeCell((x.relationship||"-")+(x.is_primary?" (utama)":"")),safeCell(p.email),safeCell(p.phone),safeCell(p.address));body.append(tr);});
-}
-$("mentorSearch").addEventListener("input",renderMentors);
-$("studentGuardianSearch").addEventListener("input",renderStudentsGuardians);
-
-async function loadMonitoring(){
-  $("monitorMessage").textContent="Mengambil data monitoring...";
-  $("learningMonitorMessage").textContent="Memuat catatan penilaian...";
-  try{
-    const [inst,students,members,classes,learning]=await Promise.all([
-      db.from("institutions").select("id,name,is_active"),
-      db.from("students").select("id,institution_id,full_name"),
-      db.from("institution_members").select("id,institution_id,user_id,role"),
-      db.from("classes").select("id,institution_id,name"),
-      db.from("mentor_learning_records").select("id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").order("created_at",{ascending:false}).limit(500)
-    ]);
-    for(const r of [inst,students,members,classes,learning])if(r.error)throw r.error;
-    const q=$("monitorSearch").value.trim().toLowerCase();
-    const rows=(inst.data||[]).filter(x=>(x.name||"").toLowerCase().includes(q));
-    const tbody=$("monitorTable");tbody.replaceChildren();
-    if(!rows.length){$("monitorMessage").textContent="Belum ada data lembaga.";}else{
-      $("monitorMessage").textContent="";
-      rows.forEach(x=>{
-        const tr=document.createElement("tr");
-        const count=(arr)=>arr.filter(y=>y.institution_id===x.id).length;
-        tr.append(safeCell(x.name||"Tanpa nama"),safeCell(count(students.data||[])),safeCell(count(members.data||[])),safeCell(count(classes.data||[])));
-        const td=document.createElement("td");td.append(statusBadge(activeOf(x)));tr.append(td);tbody.append(tr);
+    document.querySelectorAll(".nav-item[data-panel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".section-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(btn.dataset.panel)?.classList.add("active");
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        toggleSidebar(false);
       });
-    }
-    const recordRows=learning.data||[];
-    const studentMap=new Map((students.data||[]).map(x=>[x.id,x]));
-    const institutionMap=new Map((inst.data||[]).map(x=>[x.id,x.name]));
-    const classMap=new Map((classes.data||[]).map(x=>[x.id,x.name]));
-    const mentorIds=[...new Set(recordRows.map(x=>x.mentor_user_id).filter(Boolean))];
-    let mentorProfiles=[];
-    if(mentorIds.length){const pr=await db.from("profiles").select("id,full_name").in("id",mentorIds);if(pr.error)throw pr.error;mentorProfiles=pr.data||[];}
-    const mentorMap=new Map(mentorProfiles.map(x=>[x.id,x.full_name]));
-    const ltbody=$("learningMonitorTable");ltbody.replaceChildren();
-    if(!recordRows.length){$("learningMonitorMessage").textContent="Belum ada penilaian pembelajaran yang disimpan.";}
-    else{
-      $("learningMonitorMessage").textContent=`Menampilkan ${recordRows.length} catatan terbaru.`;
-      recordRows.forEach(r=>{
-        const tr=document.createElement("tr"),student=studentMap.get(r.student_id)||{};
-        const unit=r.learning_type==="iqro"
-          ? `${String(r.book_code||"").replace("iqro_","Iqro ").replace("_"," ")} • Halaman ${r.page_number}`
-          : `${r.learning_type==="tahfidz"?"Tahfidz":"Tahsin"} • Juz ${r.juz_number} • ${r.surah_name||"Surat"} • Hal. ${r.page_number} • Blok ${r.block_number}`;
-        const status=({lanjut:"Lanjut",perbaiki:"Perbaiki",ulang:"Ulang",lancar:"Lancar",perlu_ulang:"Perlu diulang",hafal:"Hafal",murojaah:"Murojaah",belum_setor:"Belum disetor"})[r.status]||r.status;
-        tr.append(safeCell(student.full_name||"Santri"),safeCell((institutionMap.get(r.institution_id)||"-")+" / "+(classMap.get(r.class_id)||"-")),safeCell(mentorMap.get(r.mentor_user_id)||"Pembimbing"),safeCell(unit),safeCell(status),safeCell((r.assessment_date||"")+(r.notes?" • "+r.notes:"")));
-        ltbody.append(tr);
-      });
-    }
-  }catch(e){
-    $("monitorMessage").textContent="Gagal memuat monitoring: "+e.message;
-    if($("learningMonitorMessage"))$("learningMonitorMessage").textContent="Gagal memuat penilaian: "+e.message;
-  }
-}
-$("monitorSearch").addEventListener("input",loadMonitoring);
+    });
 
-$("refreshDashboard").addEventListener("click",loadDashboard);
-$("refreshInstitutions").addEventListener("click",loadInstitutions);
-$("refreshUsers").addEventListener("click",loadUsers);
-$("refreshMentors").addEventListener("click",loadMentors);
-$("refreshStudentsGuardians").addEventListener("click",loadStudentsGuardians);
-$("refreshMonitoring").addEventListener("click",loadMonitoring);
-$("testConnection").addEventListener("click",async()=>{
-  $("connectionStatus").textContent="Memeriksa...";
-  try{const {error}=await db.from("institutions").select("id",{head:true,count:"exact"});if(error)throw error;$("connectionStatus").textContent="Koneksi database berhasil.";toast("Koneksi berhasil.");}
-  catch(e){$("connectionStatus").textContent="Gagal: "+e.message;}
-});
+    async function loadAllLembagaData() {
+      const instId = activeInstitution?.id;
 
-$("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const btn=$("loginButton");btn.disabled=true;btn.textContent="Memeriksa akun...";
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-    if(error)throw error;
-    currentUser=data.user;
-    await verifyAdmin(data.user);
-    await loadBrandLogo();
-    showDashboard(data.user.email);
-    await loadDashboard();
-  }catch(err){showLogin(err.message||"Login gagal.");}
-  finally{btn.disabled=false;btn.innerHTML='<i data-lucide="log-in" class="ico"></i> Masuk ke Dashboard';renderIcons();}
-});
-$("logoutButton").addEventListener("click",async()=>{
-  await db.auth.signOut();currentUser=null;showLogin("Kamu sudah keluar dari akun.",false);
-});
-async function startApp(){
-  renderIcons();
-  await loadBrandLogo();
-  try{
-    const {data,error}=await db.auth.getSession();if(error)throw error;
-    if(!data.session){showLogin();return;}
-    currentUser=data.session.user;await verifyAdmin(currentUser);await loadBrandLogo();showDashboard(currentUser.email);await loadDashboard();
-  }catch(e){await db.auth.signOut();showLogin(e.message);}
-}
-startApp();
-</script>
+      const [stuRes, memRes, rapRes, evRes, rsvpRes, artRes, shRes] = await Promise.all([
+        instId
+          ? sb.from("students").select("*").eq("institution_id", instId).order("created_at", { ascending: false })
+          : sb.from("students").select("*").limit(50),
+        instId
+          ? sb.from("institution_members").select("*, profiles(full_name, email)").eq("institution_id", instId)
+          : sb.from("institution_members").select("*, profiles(full_name, email)").limit(50),
+        instId
+          ? sb.from("student_raports").select("*").eq("institution_id", instId).order("created_at", { ascending: false })
+          : sb.from("student_raports").select("*").limit(50),
+        sb.from("portal_events").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false }),
+        sb.from("event_attendance_rsvps").select("*"),
+        sb.from("portal_articles").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false }),
+        sb.from("portal_shorts").select("*").eq("status", "published").eq("is_published", true).order("created_at", { ascending: false })
+      ]);
+
+      studentsList = stuRes.data || [];
+      mentorsList = memRes.data || [];
+      raportsList = rapRes.data || [];
+      eventsList = evRes.data || [];
+      rsvpsList = rsvpRes.data || [];
+      articlesList = artRes.data || [];
+      shortsList = shRes.data || [];
+
+      document.getElementById("statSantriCount").textContent = String(studentsList.length);
+      document.getElementById("statPembimbingCount").textContent = String(mentorsList.length);
+      document.getElementById("statRaportCount").textContent = String(raportsList.length);
+      document.getElementById("statEventActiveCount").textContent = String(eventsList.length);
+
+      renderStudentsTable();
+      renderMentorsTable();
+      renderRaportsTable();
+      renderEvents();
+      renderArticles();
+      renderShorts();
+    }
+
+    document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeInstitution?.id) return showToast("Lembaga belum teridentifikasi.");
+      const payload = {
+        institution_id: activeInstitution.id,
+        full_name: document.getElementById("studentName").value.trim(),
+        level_class: document.getElementById("studentLevel").value.trim(),
+        is_active: true
+      };
+      const { error } = await sb.from("students").insert(payload);
+      if (error) return showToast("Gagal menambah santri: " + error.message);
+      e.target.reset();
+      await loadAllLembagaData();
+      showToast("Santri berhasil ditambahkan.");
+    });
+
+    function renderStudentsTable() {
+      const tbody = document.getElementById("studentsTableBody");
+      if (!studentsList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada data santri.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = studentsList.map((s) => {
+        const nama = s.full_name || s.name || "-";
+        const kelas = s.level_class || s.class_name || "-";
+        const aktif = s.is_active !== false;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(nama)}</strong></td>
+            <td>${escapeHtml(kelas)}</td>
+            <td>${aktif ? "Aktif" : "Nonaktif"}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="toggleStudentStatus('${s.id}', ${aktif})">
+                ${aktif ? "Nonaktifkan" : "Aktifkan"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleStudentStatus(id, currentActive) {
+      const { error } = await sb.from("students").update({ is_active: !currentActive }).eq("id", id);
+      if (error) return showToast("Gagal mengubah status santri: " + error.message);
+      await loadAllLembagaData();
+      showToast("Status santri diperbarui.");
+    }
+
+    function renderMentorsTable() {
+      const tbody = document.getElementById("mentorsTableBody");
+      if (!mentorsList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada pembimbing terdaftar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = mentorsList.map((m) => `
+        <tr>
+          <td><strong>${escapeHtml(m.profiles?.full_name || m.full_name || "Pembimbing")}</strong></td>
+          <td>${escapeHtml(m.role_in_institution || "Pembimbing")}</td>
+          <td>${escapeHtml(m.profiles?.email || "-")}</td>
+          <td>${m.is_active !== false ? "Aktif" : "Nonaktif"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderRaportsTable() {
+      const tbody = document.getElementById("raportsTableBody");
+      if (!raportsList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Belum ada data raport.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = raportsList.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.nama_kapital || "-")}</strong></td>
+          <td>${escapeHtml(r.periode || "-")}</td>
+          <td>${escapeHtml(r.capaian_iqro || "-")} • Rata-rata: <strong>${escapeHtml(r.rata_rata ?? 0)}</strong></td>
+          <td>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openRaportModal('${r.id}')">Lihat / Cetak</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openRaportModal(id) {
+      const r = raportsList.find((x) => x.id === id);
+      if (!r) return;
+      const logoSrc = brandingData?.logo_url || r.kop_logo_url || "";
+      const orgTitle = brandingData?.organization_name || "YPI AT-TARTIL";
+
+      document.getElementById("raportPrintArea").innerHTML = `
+        <div class="kop-raport">
+          ${logoSrc ? `<img src="${escapeAttr(logoSrc)}" alt="Kop Logo" class="kop-logo" />` : ""}
+          <div>
+            <div style="font-size:0.78rem;color:var(--blue-700);font-weight:700;">${escapeHtml(orgTitle)}</div>
+            <h3 style="color:var(--blue-900);font-size:1.12rem;">${escapeHtml(r.lembaga_protasis || activeInstitution?.name || "RAPORT SANTRI")}</h3>
+            <small style="color:var(--text-muted);">Periode: ${escapeHtml(r.periode || "-")}</small>
+          </div>
+        </div>
+        <p style="margin-bottom:10px;"><strong>Nama Santri:</strong> ${escapeHtml(r.nama_kapital || "-")}</p>
+        <p style="margin-bottom:10px;"><strong>Capaian Iqro / Tilawah:</strong> ${escapeHtml(r.capaian_iqro || "-")} • <strong>Hafalan:</strong> ${escapeHtml(r.capaian_hafalan || "-")}</p>
+        <p style="margin-bottom:10px;"><strong>Nilai Rata-rata:</strong> ${escapeHtml(r.rata_rata ?? 0)}</p>
+        <p style="margin-bottom:16px;"><strong>Catatan:</strong> ${escapeHtml(r.catatan || "-")}</p>
+        <div style="text-align:right;font-size:0.88rem;">
+          <div>${escapeHtml(r.kota || "Sukabumi")}, ${escapeHtml(r.tanggal_terbit || "")}</div>
+          <div style="margin-top:36px;font-weight:700;">${escapeHtml(r.nama_pembimbing || "Pembimbing")}</div>
+        </div>
+      `;
+      document.getElementById("raportModal").classList.add("open");
+    }
+
+    document.getElementById("closeRaportModal").addEventListener("click", () => {
+      document.getElementById("raportModal").classList.remove("open");
+    });
+    document.getElementById("printRaportBtn").addEventListener("click", () => window.print());
+
+    function renderEvents() {
+      const container = document.getElementById("eventsContainer");
+      if (!eventsList.length) {
+        container.innerHTML = `<div class="card empty-state">Belum ada event berjalan.</div>`;
+        return;
+      }
+
+      container.innerHTML = eventsList.map((ev) => {
+        const myRsvp = rsvpsList.find((x) => x.event_id === ev.id && x.respondent_user_id === currentUser?.id);
+        const hadirCount = rsvpsList.filter((x) => x.event_id === ev.id && x.attendance_status === "attending").length;
+        const absenCount = rsvpsList.filter((x) => x.event_id === ev.id && x.attendance_status === "not_attending").length;
+
+        return `
+          <div class="card event-card">
+            <div class="ratio-4x5-box">
+              ${ev.photo_url ? `<img src="${escapeAttr(ev.photo_url)}" alt="${escapeAttr(ev.title)}" />` : `<span style="color:var(--text-muted);font-size:0.82rem;">Rasio 4:5</span>`}
+            </div>
+            <div>
+              <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(ev.title)}</h3>
+              <p style="font-size:0.9rem;white-space:pre-line;margin-bottom:10px;">${escapeHtml(ev.description)}</p>
+              <small style="color:var(--text-muted);">Hadir: <strong>${hadirCount}</strong> • Belum Bisa Hadir: <strong>${absenCount}</strong></small>
+              ${myRsvp ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--blue-800);">Status Anda saat ini: <strong>${myRsvp.attendance_status === "attending" ? "Hadir" : "Belum Bisa Hadir"}</strong></div>` : ""}
+              <div class="action-row">
+                <button class="btn btn-success btn-sm" type="button" onclick="setRsvp('${ev.id}', 'attending')">Hadir</button>
+                <button class="btn btn-warn btn-sm" type="button" onclick="setRsvp('${ev.id}', 'not_attending')">Belum Bisa Hadir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function setRsvp(eventId, status) {
+      if (!currentUser) return;
+      const respondentName = currentProfile?.full_name || activeInstitution?.name || currentUser.email || "Admin Lembaga";
+      const { error } = await sb.from("event_attendance_rsvps").upsert({
+        event_id: eventId,
+        respondent_user_id: currentUser.id,
+        respondent_name: respondentName,
+        respondent_email: currentUser.email,
+        respondent_role: "institution_admin",
+        institution_id: activeInstitution?.id || null,
+        attendance_status: status
+      }, { onConflict: "event_id,respondent_user_id" });
+
+      if (error) return showToast("Gagal menyimpan kehadiran: " + error.message);
+      await loadAllLembagaData();
+      showToast(status === "attending" ? "Konfirmasi Hadir tersimpan." : "Konfirmasi Belum Bisa Hadir tersimpan.");
+    }
+
+    function renderArticles() {
+      const container = document.getElementById("articlesContainer");
+      if (!articlesList.length) {
+        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada artikel terpublikasi.</div>`;
+        return;
+      }
+      container.innerHTML = articlesList.map((a) => `
+        <div class="card">
+          <div class="ratio-landscape-box">
+            ${a.landscape_image_url ? `<img src="${escapeAttr(a.landscape_image_url)}" alt="${escapeAttr(a.title)}" />` : `<span style="color:var(--text-muted);font-size:0.82rem;">Landscape</span>`}
+          </div>
+          <h3 style="color:var(--blue-900);margin-bottom:6px;">${escapeHtml(a.title)}</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);white-space:pre-line;">${escapeHtml(a.description)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderShorts() {
+      const container = document.getElementById("shortsContainer");
+      if (!shortsList.length) {
+        container.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada video Short terpublish.</div>`;
+        return;
+      }
+      container.innerHTML = shortsList.map((s) => `
+        <div class="card">
+          <div class="ratio-landscape-box" style="background:#0b192c;">
+            <img src="${escapeAttr(s.thumbnail_url || `https://i.ytimg.com/vi/${s.youtube_video_id}/hqdefault.jpg`)}" alt="${escapeAttr(s.title)}" />
+          </div>
+          <h3 style="color:var(--blue-900);margin-bottom:4px;">${escapeHtml(s.title)}</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;white-space:pre-line;">${escapeHtml(s.description)}</p>
+          <a class="btn btn-primary btn-sm" href="${escapeAttr(s.youtube_url)}" target="_blank" rel="noopener">Tonton di YouTube Shorts</a>
+        </div>
+      `).join("");
+    }
+
+    (async function init() {
+      await loadBranding();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        await handleAuthenticatedUser(session.user);
+      }
+    })();
+  </script>
 </body>
 </html>
