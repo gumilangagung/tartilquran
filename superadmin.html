@@ -415,7 +415,38 @@ function syncSettingsLogoPreview(previewUrl){
 }
 
 async function loadBrandLogo(){
-  applyBrandLogo(brandLogoUrl);
+  // 1. Cek jika user sedang login, ambil langsung dari profilnya terlebih dahulu
+  if(currentUser?.id){
+    try{
+      const {data: myProfile, error: myErr} = await db
+        .from("profiles")
+        .select("avatar_url")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+      if(!myErr && myProfile?.avatar_url && String(myProfile.avatar_url).trim()){
+        applyBrandLogo(String(myProfile.avatar_url).trim());
+        return;
+      }
+    }catch(_e){}
+  }
+
+  // 2. Cek dari portal_contents (branding global agar tampil di halaman login sebelum user masuk)
+  try{
+    const {data, error} = await db
+      .from("portal_contents")
+      .select("media_url")
+      .eq("content_type", "branding")
+      .eq("title", BRAND_LOGO_TITLE)
+      .order("created_at", {ascending: false})
+      .limit(1)
+      .maybeSingle();
+    if(!error && data?.media_url && String(data.media_url).trim()){
+      applyBrandLogo(String(data.media_url).trim());
+      return;
+    }
+  }catch(_e){}
+
+  // 3. Fallback cari dari daftar profiles yang memiliki avatar_url (Super Admin)
   try{
     const {data: profilesList, error: saErr} = await db
       .from("profiles")
@@ -433,47 +464,84 @@ async function loadBrandLogo(){
     }
   }catch(_e){}
 
-  try{
-    const {data, error} = await db
-      .from("portal_contents")
-      .select("media_url")
-      .eq("content_type", "branding")
-      .eq("title", BRAND_LOGO_TITLE)
-      .maybeSingle();
-    if(!error && data?.media_url && String(data.media_url).trim()){
-      applyBrandLogo(String(data.media_url).trim());
-    }
-  }catch(_e){}
+  // 4. Terakhir gunakan cache localStorage jika database kosong/offline
+  applyBrandLogo(brandLogoUrl);
 }
 
 async function saveSuperAdminProfileLogo(url){
   const cleanUrl = (url || "").trim() || null;
+  let savedToDb = false;
+  let dbErrors = [];
+
   if(currentUser?.id){
-    const {error} = await db
+    // Gunakan upsert agar jika baris profil belum ada tetap terbuat otomatis
+    const profilePayload = {
+      id: currentUser.id,
+      email: currentUser.email,
+      avatar_url: cleanUrl
+    };
+    const {error: profileErr} = await db
       .from("profiles")
-      .update({avatar_url: cleanUrl})
-      .eq("id", currentUser.id);
-    if(error) throw new Error("Gagal menyimpan foto profil Super Admin: " + error.message);
+      .upsert(profilePayload, {onConflict: "id"});
+
+    if(profileErr){
+      // Fallback ke update biasa jika upsert ditolak RLS insert
+      const {error: updErr} = await db
+        .from("profiles")
+        .update({avatar_url: cleanUrl})
+        .eq("id", currentUser.id);
+      if(updErr){
+        dbErrors.push("Profiles: " + updErr.message);
+      }else{
+        savedToDb = true;
+      }
+    }else{
+      savedToDb = true;
+    }
   }
+
+  // Simpan juga ke tabel portal_contents sebagai branding global (terbaca saat halaman login)
   try{
-    const existing = await db
+    const {data: existing, error: selErr} = await db
       .from("portal_contents")
       .select("id")
       .eq("content_type", "branding")
       .eq("title", BRAND_LOGO_TITLE)
       .maybeSingle();
+
+    if(selErr) throw selErr;
+
     const payload = {
       content_type: "branding",
       title: BRAND_LOGO_TITLE,
       description: "Foto profil logo Super Admin YPI AT-TARTIL",
-      media_url: cleanUrl
+      media_url: cleanUrl,
+      is_published: true
     };
-    if(existing.data?.id){
-      await db.from("portal_contents").update(payload).eq("id", existing.data.id);
-    }else if(cleanUrl && currentUser?.id){
-      await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+
+    if(existing?.id){
+      const {error: updContentErr} = await db
+        .from("portal_contents")
+        .update(payload)
+        .eq("id", existing.id);
+      if(updContentErr) throw updContentErr;
+      savedToDb = true;
+    }else if(cleanUrl){
+      const insertPayload = currentUser?.id ? {...payload, created_by: currentUser.id} : payload;
+      const {error: insContentErr} = await db
+        .from("portal_contents")
+        .insert(insertPayload);
+      if(insContentErr) throw insContentErr;
+      savedToDb = true;
     }
-  }catch(_e){}
+  }catch(err){
+    dbErrors.push("Portal Contents: " + err.message);
+  }
+
+  // Jika keduanya gagal (misal karena RLS/kolom belum dibuat), lempar error agar user tahu
+  if(!savedToDb && dbErrors.length){
+    throw new Error("Database menolak penyimpanan (" + dbErrors.join(" | ") + "). Pastikan SQL Schema & RLS sudah dijalankan.");
+  }
 }
 
 function toast(message){
@@ -576,7 +644,7 @@ function setPage(page){
   if(page==="monitoring") loadMonitoring();
   if(page==="settings"){
     if($("institutionLogoFile")) $("institutionLogoFile").value = "";
-    applyBrandLogo(brandLogoUrl);
+    loadBrandLogo();
   }
   renderIcons();
 }
@@ -619,18 +687,20 @@ $("logoUploadForm").addEventListener("submit", async e=>{
     const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
     const filePath = `super-admin-avatars/logo-${currentUser?.id || "admin"}-${Date.now()}.${ext}`;
     const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
-    if(upErr) throw new Error("Upload foto gagal: " + upErr.message);
+    if(upErr) throw new Error("Upload foto ke Storage gagal: " + upErr.message);
     const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
     const publicUrl = pub.publicUrl;
     await saveSuperAdminProfileLogo(publicUrl);
     applyBrandLogo(publicUrl);
     $("institutionLogoFile").value = "";
-    $("logoMessage").textContent = "Foto profil logo Super Admin berhasil disimpan dan diterapkan.";
+    $("logoMessage").textContent = "Foto profil logo Super Admin berhasil disimpan permanen ke database!";
     $("logoMessage").className = "message success";
     toast("Foto profil logo Super Admin berhasil disimpan.");
   }catch(err){
+    console.error("Error simpan foto:", err);
     $("logoMessage").textContent = err.message;
     $("logoMessage").className = "message error";
+    alert("Gagal menyimpan foto profil: " + err.message);
   }finally{
     btn.disabled = false;
     btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Simpan Foto Profil Logo';
@@ -644,12 +714,14 @@ $("removeLogoBtn").addEventListener("click", async ()=>{
     await saveSuperAdminProfileLogo(null);
     $("institutionLogoFile").value = "";
     applyBrandLogo("");
-    $("logoMessage").textContent = "Foto profil logo berhasil dihapus.";
+    $("logoMessage").textContent = "Foto profil logo berhasil dihapus dari database.";
     $("logoMessage").className = "message success";
     toast("Foto profil logo Super Admin dihapus.");
   }catch(err){
+    console.error("Error hapus foto:", err);
     $("logoMessage").textContent = "Gagal menghapus foto profil logo: " + err.message;
     $("logoMessage").className = "message error";
+    alert("Gagal menghapus foto: " + err.message);
   }
 });
 
