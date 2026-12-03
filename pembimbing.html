@@ -329,8 +329,8 @@ let assessmentTarget=null, paymentProfile=null, paymentProfileError='', iqroCata
 let activeShortId='', shortPaused=false, shortMuted=false;
 let mentorAttendances=[], studentRaports=[], studentSchoolClasses={}, activePreviewRaport=null;
 
-function storageKey(prefix){return `attartil_${institution?.id||'inst'}_${user?.id||'u'}_${prefix}`;}
-function fallbackStorageKey(prefix){return `attartil_global_${prefix}`;}
+function storageKey(prefix){return `attartil_${institution?.id||'inst'}_${user?.id||'anon'}_${prefix}`;}
+function fallbackStorageKey(prefix){return `attartil_user_${user?.id||'anon'}_${prefix}`;}
 
 function mergeRaportsList(primaryList, secondaryList){
  const map=new Map();
@@ -343,21 +343,55 @@ function mergeRaportsList(primaryList, secondaryList){
  return [...map.values()].sort((a,b)=>String(b.created_at||b.tanggal_terbit||'').localeCompare(String(a.created_at||a.tanggal_terbit||'')));
 }
 
+function sanitizeMentorAttendanceList(list){
+ const currentUserId = user?.id ? String(user.id) : '';
+ return (Array.isArray(list) ? list : [])
+  .filter(item=>{
+   if(!item) return false;
+   if(!currentUserId) return false;
+   // Tolak record yang tidak memiliki mentor_user_id atau milik pembimbing lain
+   return String(item.mentor_user_id || '') === currentUserId;
+  })
+  .sort((a,b)=>String(b.attendance_date||'').localeCompare(String(a.attendance_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+}
+
 function loadLocalExtras(){
- try{ mentorAttendances = JSON.parse(localStorage.getItem(storageKey('attendances'))||localStorage.getItem(fallbackStorageKey('attendances'))||'[]'); }catch(_){mentorAttendances=[];}
+ if(!user?.id){
+  mentorAttendances=[];
+  studentRaports=[];
+  studentSchoolClasses={};
+  return;
+ }
+ try{
+  const scopedAtt = JSON.parse(localStorage.getItem(storageKey('attendances'))||'[]');
+  const userAtt = JSON.parse(localStorage.getItem(fallbackStorageKey('attendances'))||'[]');
+  mentorAttendances = sanitizeMentorAttendanceList([...(scopedAtt||[]), ...(userAtt||[])]);
+  // Deduplikasi berdasarkan id
+  const seenAtt = new Set();
+  mentorAttendances = mentorAttendances.filter(x=>{
+   const k = String(x.id || `${x.mentor_user_id}_${x.attendance_date}_${x.created_at}`);
+   if(seenAtt.has(k)) return false;
+   seenAtt.add(k);
+   return true;
+  });
+ }catch(_){mentorAttendances=[];}
+
  try{
   const scopedRp = JSON.parse(localStorage.getItem(storageKey('raports'))||'[]');
-  const globalRp = JSON.parse(localStorage.getItem(fallbackStorageKey('raports'))||'[]');
-  studentRaports = mergeRaportsList(scopedRp, globalRp);
+  const userRp = JSON.parse(localStorage.getItem(fallbackStorageKey('raports'))||'[]');
+  studentRaports = mergeRaportsList(scopedRp, userRp);
  }catch(_){studentRaports=[];}
+
  try{
-  const globalCls = JSON.parse(localStorage.getItem(fallbackStorageKey('student_school_classes'))||'{}');
+  const userCls = JSON.parse(localStorage.getItem(fallbackStorageKey('student_school_classes'))||'{}');
   const scopedCls = JSON.parse(localStorage.getItem(storageKey('student_school_classes'))||'{}');
-  studentSchoolClasses = {...globalCls, ...scopedCls};
+  studentSchoolClasses = {...userCls, ...scopedCls};
  }catch(_){studentSchoolClasses={};}
 }
 
 function saveLocalExtras(){
+ if(!user?.id) return;
+ mentorAttendances = sanitizeMentorAttendanceList(mentorAttendances);
  try{
   localStorage.setItem(storageKey('attendances'), JSON.stringify(mentorAttendances));
   localStorage.setItem(fallbackStorageKey('attendances'), JSON.stringify(mentorAttendances));
@@ -369,6 +403,25 @@ function saveLocalExtras(){
  try{
   localStorage.setItem(storageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
   localStorage.setItem(fallbackStorageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
+ }catch(_){}
+}
+
+async function syncAttendancesFromSupabase(){
+ if(!user?.id) return;
+ try{
+  let q = db.from('mentor_attendances').select('*').eq('mentor_user_id', user.id).order('attendance_date',{ascending:false}).limit(200);
+  if(institution?.id) q = q.eq('institution_id', institution.id);
+  const {data,error} = await q;
+  if(!error && Array.isArray(data)){
+   const remoteMine = sanitizeMentorAttendanceList(data);
+   const map = new Map();
+   [...remoteMine, ...sanitizeMentorAttendanceList(mentorAttendances)].forEach(item=>{
+    const key = String(item.id || `${item.mentor_user_id}_${item.attendance_date}`);
+    if(!map.has(key)) map.set(key, item);
+   });
+   mentorAttendances = [...map.values()].sort((a,b)=>String(b.attendance_date||'').localeCompare(String(a.attendance_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+   saveLocalExtras();
+  }
  }catch(_){}
 }
 
@@ -455,8 +508,9 @@ function resolveMentorGender(){
 }
 function genderDisplayLabel(g){return g==='female'?'Perempuan (Ustadzah)':'Laki-laki (Ustadz)';}
 function hasAttendedToday(){
+ if(!user?.id) return false;
  const t=today();
- return mentorAttendances.some(a=>String(a.attendance_date||'')===t);
+ return mentorAttendances.some(a=>String(a.mentor_user_id||'')===String(user.id) && String(a.attendance_date||'')===t);
 }
 function formatWaNumber(phone){
  let clean=String(phone||'').replace(/\D/g,'');
@@ -487,15 +541,16 @@ function getReplacementWaUrl(att){
 }
 
 function renderAbsenPage(){
+ const myAttendances = sanitizeMentorAttendanceList(mentorAttendances);
  const lockedToday=hasAttendedToday();
  const g=resolveMentorGender();
- const listHtml = mentorAttendances.length ? mentorAttendances.map(att=>{
+ const listHtml = myAttendances.length ? myAttendances.map(att=>{
   const isHadir = att.status === 'hadir';
   const waUrl = !isHadir ? getReplacementWaUrl(att) : '';
   return `<div class="history-item">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <b>${esc(formatHariTanggalIndo(att.attendance_date))} • ${esc(att.class_name||'Semua Kelas')}</b>
-    <span class="pill ${isHadir?'':'warn'}">${isHadir?'Hadir':'Tidak Hadir (Digantikan)'}</span>
+    <span class="pill ${isHadir?'':'warn'}">${isHadir?'Sudah Absen (Hadir)':'Tidak Hadir (Digantikan)'}</span>
    </div>
    <p>Pembimbing: <b>${esc(att.mentor_name)}</b> • Gender: <b>${esc(genderDisplayLabel(att.mentor_gender||g))}</b></p>
    ${!isHadir ? `
@@ -507,14 +562,16 @@ function renderAbsenPage(){
    ` : ''}
    ${att.notes ? `<p>Catatan: ${esc(att.notes)}</p>` : ''}
   </div>`;
- }).join('') : '<div class="empty">Belum ada catatan absen kehadiran.</div>';
+ }).join('') : '<div class="empty">Anda belum melakukan absen hari ini. Silakan klik absen terlebih dahulu.</div>';
 
- shellPage('Absen Kehadiran Asatidz','Catat kehadiran pertemuan. Setiap hari hanya bisa absen satu kali.',`
-  <button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
+ shellPage('Absen Kehadiran Asatidz',`Pembimbing aktif: <b>${esc(profile?.full_name||'Pembimbing')}</b>. Setiap pembimbing wajib absen sendiri (1x per hari).`,
+  `<button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
   ${lockedToday
-   ? `<div class="notice"><b>Absensi Hari Ini Sudah Tercatat (${esc(today())}).</b> Anda sudah absen hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
-   : `<div class="form-card">
+   ? `<div class="notice"><b>Status Hari Ini (${esc(today())}): Sudah Absen.</b> Anda (${esc(profile?.full_name||'Pembimbing')}) sudah menekan absen hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
+   : `<div class="notice"><b>Status Hari Ini (${esc(today())}): Belum Absen.</b> Silakan isi data dan klik <b>Simpan Absen Kehadiran</b> untuk mencatat kehadiran Anda.</div>
+     <div class="form-card">
       <form id="absenForm">
+       <div class="field"><label for="abMentorName">Nama Pembimbing (Terkunci)</label><input id="abMentorName" type="text" value="${esc(profile?.full_name||'Pembimbing')}" readonly></div>
        <div class="field"><label for="abDate">Tanggal Pertemuan (Terkunci)</label><input id="abDate" type="date" value="${today()}" readonly required></div>
        <div class="field"><label for="abMentorGenderLabel">Gender Pembimbing (Dari Data Pembimbing - Terkunci)</label><input id="abMentorGenderLabel" type="text" value="${esc(genderDisplayLabel(g))}" readonly><input id="abMentorGender" type="hidden" value="${esc(g)}"></div>
        <div class="field"><label for="abClass">Kelas / Kelompok</label>
@@ -544,7 +601,7 @@ function renderAbsenPage(){
        <button type="submit" class="btn full" id="saveAbsenBtn">Simpan Absen Kehadiran</button>
       </form>
      </div>`}
-  <h3 class="section-title">Riwayat Kehadiran</h3>
+  <h3 class="section-title">Riwayat Kehadiran Anda (${esc(profile?.full_name||'Pembimbing')})</h3>
   <div class="history">${listHtml}</div>
  `);
 
@@ -556,6 +613,10 @@ function renderAbsenPage(){
 
   $('absenForm').addEventListener('submit', async e=>{
    e.preventDefault();
+   if(!user?.id){
+    notify('Sesi pembimbing tidak valid. Silakan login ulang.');
+    return;
+   }
    if(hasAttendedToday()){
     notify('Anda sudah absen hari ini. Tidak bisa absen lagi pada hari yang sama.');
     renderAbsenPage();
@@ -571,7 +632,7 @@ function renderAbsenPage(){
    const clsId=$('abClass').value;
    const clsName=clsId ? classLabel(clsId) : (assignedClasses.map(c=>c.name).join(', ')||'Kelas');
    const item={
-    id: 'att_'+Date.now(),
+    id: 'att_'+user.id+'_'+Date.now(),
     institution_id: institution.id,
     institution_name: institution.name,
     mentor_user_id: user.id,
@@ -590,14 +651,16 @@ function renderAbsenPage(){
    mentorAttendances.unshift(item);
    saveLocalExtras();
    try{ await db.from('mentor_attendances').insert(item); }catch(_){}
-   notify('Absen kehadiran tersimpan.');
+   notify(`Absen ${item.mentor_name} berhasil disimpan. Status kini Sudah Absen.`);
    renderAbsenPage();
   });
  }
 }
 
 async function establish(){
- loadLocalExtras();
+ mentorAttendances=[];
+ studentRaports=[];
+ studentSchoolClasses={};
  await loadSuperAdminLogo();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
@@ -618,7 +681,7 @@ async function establish(){
  if(!activeResult.data)throw new Error('Keanggotaan Anda pada '+(institution.name||'lembaga pendaftar')+' tidak aktif atau tidak ditemukan.');
  membership=activeResult.data;
  loadLocalExtras();
- await syncRaportsFromSupabase();
+ await Promise.all([syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);
  await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();await loadIqroCatalog();
  $('mentorName').textContent=profile.full_name||'Pembimbing';applyInstitutionBranding();$('todayLabel').textContent=dateLabel();showAvatar();showApp();render('home');
 }
@@ -705,7 +768,7 @@ function renderHome(){
   <div class="service-grid">
    <button class="service-card" onclick="render('tahfidz')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></div><h3>Input Tahfidz</h3><p>Nilai hafalan berdasarkan juz, surat, halaman mushaf, dan blok.</p></button>
    <button class="service-card" onclick="render('tahsin')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Input Tahsin</h3><p>Penilaian Iqro atau bacaan Al-Qur’an per halaman.</p></button>
-   <button class="service-card" onclick="render('absen')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Absen Asatidz</h3><p>Catat kehadiran &amp; delegasi pengganti + WA otomatis.</p></button>
+   <button class="service-card" onclick="render('absen')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Absen Asatidz</h3><p>Status hari ini: <b>${hasAttendedToday()?'Sudah Absen':'Belum Absen'}</b> • WA pengganti.</p></button>
    <button class="service-card" onclick="render('raport')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3>Buat Raport</h3><p>Susun raport sesuai Juknis &amp; unduh PDF langsung.</p></button>
    <button class="service-card wide" onclick="render('progress')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div><h3>Progres Santri</h3><p>Pantau hasil penilaian &amp; edit kelas santri yang diamanahkan.</p></div></button>
   </div>
@@ -1426,8 +1489,8 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await syncRaportsFromSupabase();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
-$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
+$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminLogo();await Promise.all([syncAttendancesFromSupabase(), syncRaportsFromSupabase()]);await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();mentorAttendances=[];studentRaports=[];studentSchoolClasses={};user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
 </body>
