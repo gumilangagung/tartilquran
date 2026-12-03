@@ -18,7 +18,11 @@ button{cursor:pointer}
 .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0b3124,#1d6849)}
 .login-card{background:#fff;width:100%;max-width:420px;padding:35px;border-radius:20px;box-shadow:0 20px 50px #0003}
 .brand{font-size:22px;font-weight:800;color:#12563d;display:flex;align-items:center;gap:10px}
-.brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center}
+.brand-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#12563d,#248560);color:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.brand-logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid #d5e1da;padding:2px;flex-shrink:0}
+.sidebar .brand-logo-img{border-color:#2d785b}
+.logo-preview-box{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #c7d9cf;border-radius:12px;background:#f8fbf9}
+.logo-preview-box img{width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px}
 .subtitle{font-size:13px;color:#78887f;margin-top:8px;line-height:1.6}
 .login-card h2{margin-top:26px;font-size:20px}
 .field{margin-top:15px}
@@ -97,7 +101,11 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
 <body>
 <section id="loginPage" class="login-page">
   <div class="login-card">
-    <div class="brand"><div class="brand-badge"><i data-lucide="book-open" class="ico"></i></div><span>YPI AT-TARTIL</span></div>
+    <div class="brand">
+      <div class="brand-badge" id="loginBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
+      <img id="loginBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <span>YPI AT-TARTIL</span>
+    </div>
     <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
     <h2>Login Super Admin</h2>
     <p class="subtitle">Silakan masuk menggunakan akun administrator utama.</p>
@@ -112,7 +120,11 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
 
 <section id="dashboardPage" class="app hidden">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-badge"><i data-lucide="book-open" class="ico"></i></div><span>YPI AT-TARTIL</span></div>
+    <div class="brand">
+      <div class="brand-badge" id="sidebarBrandBadge"><i data-lucide="book-open" class="ico"></i></div>
+      <img id="sidebarBrandLogo" class="brand-logo-img hidden" alt="Logo YPI AT-TARTIL">
+      <span>YPI AT-TARTIL</span>
+    </div>
     <p class="subtitle">Super Admin Panel</p>
     <div class="menu-title">MENU UTAMA</div>
     <button class="menu active" data-page="dashboard"><i data-lucide="layout-dashboard" class="ico"></i>Dashboard</button>
@@ -217,7 +229,26 @@ th{background:#f8faf9;color:#62756b;font-weight:700;font-size:11px;text-transfor
       </section>
 
       <section id="page-settings" class="page hidden">
-        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi dan konfigurasi aplikasi.</p></div></div>
+        <div class="page-head"><div><h1>Pengaturan Sistem</h1><p class="muted">Informasi sesi, logo lembaga YPI AT-TARTIL, dan konfigurasi aplikasi.</p></div></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Logo Lembaga YPI AT-TARTIL</h3></div>
+          <p class="muted">Upload atau ganti logo resmi yang tampil di samping nama <b>YPI AT-TARTIL</b> pada form login maupun seluruh dashboard.</p>
+          <form id="logoUploadForm" style="margin-top:12px">
+            <div class="field" style="margin-top:0">
+              <label for="institutionLogoFile">Pilih File Logo (PNG, JPG, WEBP, GIF — Maks 5 MB)</label>
+              <input id="institutionLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </div>
+            <div class="logo-preview-box">
+              <img id="settingsLogoPreview" class="hidden" alt="Preview Logo YPI AT-TARTIL">
+              <div id="settingsLogoPlaceholder" class="muted">Belum ada logo terpasang (menampilkan ikon bawaan).</div>
+            </div>
+            <div class="toolbar" style="margin-top:14px">
+              <button type="submit" class="btn" id="saveLogoBtn"><i data-lucide="upload" class="ico"></i> Upload / Ganti Logo</button>
+              <button type="button" class="small-btn" id="removeLogoBtn"><i data-lucide="trash-2" class="ico"></i> Hapus Logo</button>
+            </div>
+            <div id="logoMessage" class="message"></div>
+          </form>
+        </div>
         <div class="cards-grid">
           <div class="info-card"><h3><i data-lucide="shield-check" class="ico"></i> Akun Super Admin</h3><p id="settingsEmail">-</p><p id="settingsUid" style="word-break:break-all;margin-top:8px"></p></div>
           <div class="info-card"><h3><i data-lucide="lock" class="ico"></i> Keamanan</h3><p>Aplikasi menggunakan Supabase Auth dan Row Level Security (RLS).</p></div>
@@ -318,7 +349,10 @@ const SUPABASE_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
+const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
 let currentUser = null;
+let brandLogoUrl = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || "";
 let institutionsCache = [];
 let contentsCache = [];
 let rsvpsCache = [];
@@ -329,6 +363,67 @@ let editingInstitutionId = null;
 let editingContentId = null;
 
 function renderIcons(){ if(window.lucide) lucide.createIcons(); }
+function applyBrandLogo(url){
+  brandLogoUrl = (url || "").trim();
+  if(brandLogoUrl){
+    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, brandLogoUrl);
+  }else{
+    localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
+  }
+  const hasLogo = Boolean(brandLogoUrl);
+  [$("loginBrandLogo"), $("sidebarBrandLogo"), $("settingsLogoPreview")].forEach(img=>{
+    if(!img) return;
+    if(hasLogo){
+      img.src = brandLogoUrl;
+      img.classList.remove("hidden");
+    }else{
+      img.removeAttribute("src");
+      img.classList.add("hidden");
+    }
+  });
+  [$("loginBrandBadge"), $("sidebarBrandBadge")].forEach(badge=>{
+    if(badge) badge.classList.toggle("hidden", hasLogo);
+  });
+  if($("settingsLogoPlaceholder")){
+    $("settingsLogoPlaceholder").classList.toggle("hidden", hasLogo);
+  }
+}
+async function loadBrandLogo(){
+  applyBrandLogo(brandLogoUrl);
+  try{
+    const {data, error} = await db
+      .from("portal_contents")
+      .select("media_url")
+      .eq("content_type", "branding")
+      .eq("title", BRAND_LOGO_TITLE)
+      .maybeSingle();
+    if(!error && data?.media_url){
+      applyBrandLogo(data.media_url);
+    }
+  }catch(_e){}
+}
+async function saveBrandLogoRecord(url){
+  const existing = await db
+    .from("portal_contents")
+    .select("id")
+    .eq("content_type", "branding")
+    .eq("title", BRAND_LOGO_TITLE)
+    .maybeSingle();
+  if(existing.error) return;
+  const payload = {
+    content_type: "branding",
+    title: BRAND_LOGO_TITLE,
+    description: "Logo resmi lembaga YPI AT-TARTIL",
+    media_url: url || null,
+    is_published: true,
+    updated_at: new Date().toISOString()
+  };
+  if(existing.data?.id){
+    await db.from("portal_contents").update(payload).eq("id", existing.data.id);
+  }else if(url && currentUser?.id){
+    await db.from("portal_contents").insert({...payload, created_by: currentUser.id});
+  }
+}
 function toast(message){
   $("toast").textContent = message;
   $("toast").classList.remove("hidden");
@@ -340,6 +435,7 @@ function showLogin(message="",isError=true){
   $("dashboardPage").classList.add("hidden");
   $("loginMessage").textContent=message;
   $("loginMessage").className="message "+(isError?"error":"success");
+  applyBrandLogo(brandLogoUrl);
   renderIcons();
 }
 function showDashboard(email){
@@ -348,6 +444,7 @@ function showDashboard(email){
   $("adminEmail").textContent=email||"";
   $("settingsEmail").textContent=email||"-";
   $("settingsUid").textContent=currentUser?.id ? "User ID: "+currentUser.id : "";
+  applyBrandLogo(brandLogoUrl);
   renderIcons();
 }
 async function verifyAdmin(user){
@@ -410,10 +507,80 @@ function setPage(page){
   if(page==="mentors") loadMentors();
   if(page==="students-guardians") loadStudentsGuardians();
   if(page==="monitoring") loadMonitoring();
+  if(page==="settings") applyBrandLogo(brandLogoUrl);
   renderIcons();
 }
 document.querySelectorAll(".menu").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
+
+$("institutionLogoFile").addEventListener("change", e=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    if(typeof ev.target?.result === "string"){
+      $("settingsLogoPreview").src = ev.target.result;
+      $("settingsLogoPreview").classList.remove("hidden");
+      $("settingsLogoPlaceholder").classList.add("hidden");
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+$("logoUploadForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const file = $("institutionLogoFile").files?.[0];
+  $("logoMessage").textContent = "";
+  if(!file){
+    $("logoMessage").textContent = "Pilih file logo terlebih dahulu.";
+    $("logoMessage").className = "message error";
+    return;
+  }
+  if(file.size > 5 * 1024 * 1024){
+    $("logoMessage").textContent = "Ukuran file logo maksimal 5 MB.";
+    $("logoMessage").className = "message error";
+    return;
+  }
+  const btn = $("saveLogoBtn");
+  btn.disabled = true;
+  btn.textContent = "Mengupload...";
+  try{
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const filePath = `branding/logo-ypi-attartil-${Date.now()}.${ext}`;
+    const {error: upErr} = await db.storage.from("portal-media").upload(filePath, file, {upsert:true, contentType:file.type});
+    if(upErr) throw new Error("Upload logo gagal: " + upErr.message);
+    const {data: pub} = db.storage.from("portal-media").getPublicUrl(filePath);
+    const publicUrl = pub.publicUrl;
+    await saveBrandLogoRecord(publicUrl);
+    applyBrandLogo(publicUrl);
+    $("institutionLogoFile").value = "";
+    $("logoMessage").textContent = "Logo YPI AT-TARTIL berhasil diperbarui.";
+    $("logoMessage").className = "message success";
+    toast("Logo YPI AT-TARTIL berhasil disimpan.");
+  }catch(err){
+    $("logoMessage").textContent = err.message;
+    $("logoMessage").className = "message error";
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="upload" class="ico"></i> Upload / Ganti Logo';
+    renderIcons();
+  }
+});
+
+$("removeLogoBtn").addEventListener("click", async ()=>{
+  if(!confirm("Hapus logo YPI AT-TARTIL dan kembalikan ke ikon bawaan?")) return;
+  try{
+    await saveBrandLogoRecord(null);
+    $("institutionLogoFile").value = "";
+    applyBrandLogo("");
+    $("logoMessage").textContent = "Logo berhasil dihapus.";
+    $("logoMessage").className = "message success";
+    toast("Logo YPI AT-TARTIL dihapus.");
+  }catch(err){
+    $("logoMessage").textContent = "Gagal menghapus logo: " + err.message;
+    $("logoMessage").className = "message error";
+  }
+});
 
 async function loadDashboard(){
   $("dashboardTableMessage").textContent="Mengambil data dari Supabase...";
@@ -439,7 +606,7 @@ async function loadContents(){
   $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
   try{
     const [cRes, rRes] = await Promise.all([
-      db.from("portal_contents").select("*").order("created_at",{ascending:false}),
+      db.from("portal_contents").select("*").neq("content_type","branding").order("created_at",{ascending:false}),
       db.from("event_rsvps").select("*").order("updated_at",{ascending:false})
     ]);
     if(cRes.error) throw cRes.error;
@@ -889,6 +1056,7 @@ $("loginForm").addEventListener("submit",async e=>{
     if(error)throw error;
     currentUser=data.user;
     await verifyAdmin(data.user);
+    await loadBrandLogo();
     showDashboard(data.user.email);
     await loadDashboard();
   }catch(err){showLogin(err.message||"Login gagal.");}
@@ -899,10 +1067,11 @@ $("logoutButton").addEventListener("click",async()=>{
 });
 async function startApp(){
   renderIcons();
+  await loadBrandLogo();
   try{
     const {data,error}=await db.auth.getSession();if(error)throw error;
     if(!data.session){showLogin();return;}
-    currentUser=data.session.user;await verifyAdmin(currentUser);showDashboard(currentUser.email);await loadDashboard();
+    currentUser=data.session.user;await verifyAdmin(currentUser);await loadBrandLogo();showDashboard(currentUser.email);await loadDashboard();
   }catch(e){await db.auth.signOut();showLogin(e.message);}
 }
 startApp();
