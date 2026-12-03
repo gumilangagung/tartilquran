@@ -52,9 +52,9 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
   .mobile-logout-btn{display:inline-flex}
   .main{margin:0;padding:14px 14px 24px}
   .grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .mobile-bottom-nav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;background:#fffffffa;backdrop-filter:blur(14px);border-top:1px solid #dce5ee;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+  .mobile-bottom-nav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:0;right:0;bottom:0;background:#fffffffa;backdrop-filter:blur(14px);border-top:1px solid #dce5ee;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
   .mobile-bottom-nav button{border:0;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px}
-  .mobile-bottom-nav button small{font-size:9.5px;font-weight:700}
+  .mobile-bottom-nav button small{font-size:9px;font-weight:700}
   .mobile-bottom-nav button.active{color:var(--navy);background:#eaf1f8;border-radius:10px}
 }
 </style>
@@ -84,6 +84,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
       <button data-page="programs"><i data-lucide="book-open" class="ico"></i> Program</button>
       <button data-page="mentors"><i data-lucide="user-check" class="ico"></i> Pembimbing</button>
       <button data-page="guardians"><i data-lucide="users" class="ico"></i> Orang Tua</button>
+      <button data-page="profile"><i data-lucide="user-cog" class="ico"></i> Profil &amp; Pengaturan</button>
     </nav>
     <div class="side-bottom"><button class="btn light" id="logoutBtn"><i data-lucide="log-out" class="ico"></i> Keluar</button></div>
   </aside>
@@ -107,6 +108,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
     <button data-page="programs"><i data-lucide="book-open" class="ico"></i><small>Program</small></button>
     <button data-page="mentors"><i data-lucide="user-check" class="ico"></i><small>Guru</small></button>
     <button data-page="guardians"><i data-lucide="users" class="ico"></i><small>Wali</small></button>
+    <button data-page="profile"><i data-lucide="user-cog" class="ico"></i><small>Profil</small></button>
   </nav>
 </div>
 
@@ -166,19 +168,30 @@ function getReplacementWaUrl(att){
   return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
 }
 
-function loadMentorAttendancesForInstitution(){
-  const list=[];
-  // Kumpulkan dari localStorage sesuai prefix lembaga
+async function loadMentorAttendancesForInstitution(){
+  const localList=[];
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i)||"";
     if(k.startsWith(`attartil_${institution?.id||'inst'}_`) && k.endsWith("_attendances")){
       try{
         const arr=JSON.parse(localStorage.getItem(k)||"[]");
-        if(Array.isArray(arr)) list.push(...arr);
+        if(Array.isArray(arr)) localList.push(...arr);
       }catch(_){}
     }
   }
-  cache.mentorAttendances=list.sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  let dbList=[];
+  try{
+    const {data,error}=await db.from("mentor_attendances").select("*").eq("institution_id",institution.id).order("attendance_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+    if(!error && Array.isArray(data)) dbList=data;
+  }catch(_){}
+
+  const merged=[];
+  const seen=new Set();
+  [...dbList, ...localList].forEach(item=>{
+    const key=item.id || `${item.mentor_user_id}_${item.attendance_date}_${item.replacement_name||""}`;
+    if(!seen.has(key)){ seen.add(key); merged.push(item); }
+  });
+  cache.mentorAttendances=merged.sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
 }
 
 function normalizeLookupName(raw){
@@ -208,13 +221,13 @@ function uuidChipHtml(uuid){
   return `<div class="uuid-chip"><code title="${esc(uuid)}">${esc(uuid)}</code><button type="button" class="btn light small" style="padding:3px 7px;font-size:10.5px" onclick="copyUuidText('${esc(uuid)}')">Salin</button></div>`;
 }
 
-async function getProfile(userId){const {data,error}=await db.from("profiles").select("id,full_name,phone,platform_role,is_active").eq("id",userId).single();if(error)throw error;return data;}
+async function getProfile(userId){const {data,error}=await db.from("profiles").select("id,full_name,phone,email,address,occupation,platform_role,is_active").eq("id",userId).single();if(error)throw error;return data;}
 async function resolveInstitution(){
   const {data,error}=await db.from("institution_members").select("id,institution_id,user_id,role,is_active").eq("user_id",currentUser.id).eq("role","institution_admin").eq("is_active",true);
   if(error)throw error;
   if(!data?.length)throw new Error("Akun ini belum terdaftar sebagai Admin Lembaga yang aktif.");
   institutionMember=data[0];
-  const result=await db.from("institutions").select("id,name,code,address,phone,email,is_active,logo_url").eq("id",institutionMember.institution_id).single();
+  const result=await db.from("institutions").select("id,name,code,address,phone,email,city,chairman_name,is_active,logo_url").eq("id",institutionMember.institution_id).single();
   if(result.error)throw result.error;
   institution=result.data;
   if(!institution.is_active)throw new Error("Lembaga sedang nonaktif.");
@@ -242,7 +255,7 @@ function editInstitutionLogo(){
   const {error:uploadError}=await db.storage.from("institution-logos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
   if(uploadError)throw new Error("Logo gagal diunggah: "+uploadError.message);
   const {data:pub}=db.storage.from("institution-logos").getPublicUrl(path);
-  const {data:updatedInst,error:updateError}=await db.from("institutions").update({logo_url:pub.publicUrl}).eq("id",institution.id).select("id,name,code,address,phone,email,is_active,logo_url").maybeSingle();
+  const {data:updatedInst,error:updateError}=await db.from("institutions").update({logo_url:pub.publicUrl}).eq("id",institution.id).select("id,name,code,address,phone,email,city,chairman_name,is_active,logo_url").maybeSingle();
   if(updateError)throw updateError;
   institution=updatedInst;applyInstitutionBranding();
  });
@@ -260,7 +273,7 @@ async function initSession(){
 
 async function loadAll(){
   const inst=institution.id;
-  loadMentorAttendancesForInstitution();
+  await loadMentorAttendancesForInstitution();
   const requests=await Promise.all([
     db.from("students").select("*").eq("institution_id",inst).order("full_name"),
     db.from("classes").select("*").eq("institution_id",inst).order("name"),
@@ -304,7 +317,7 @@ function renderPage(page){
   activePage=page;
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
   document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  const titles={dashboard:"Ringkasan",students:"Data Siswa",progress:"Progres Siswa",classes:"Manajemen Kelas",programs:"Program Pembelajaran",mentors:"Data Pembimbing",guardians:"Orang Tua / Wali"};
+  const titles={dashboard:"Ringkasan",students:"Data Siswa",progress:"Progres Siswa",classes:"Manajemen Kelas",programs:"Program Pembelajaran",mentors:"Data Pembimbing",guardians:"Orang Tua / Wali",profile:"Profil & Pengaturan Lembaga"};
   $("pageTitle").textContent=titles[page]||"Dashboard";
   if(page==="dashboard")renderDashboard();
   if(page==="students")renderStudents();
@@ -313,6 +326,7 @@ function renderPage(page){
   if(page==="programs")renderPrograms();
   if(page==="mentors")renderMentors();
   if(page==="guardians")renderGuardians();
+  if(page==="profile")renderInstitutionProfile();
   renderIcons();
 }
 
@@ -336,20 +350,28 @@ function renderAttendanceReportPanel(){
   }).join("");
 
   return `<div class="panel">
-    <div class="panel-head"><div><h2>Laporan Kehadiran Pembimbing (Asatidz)</h2><p class="muted" style="margin:4px 0 0">Klik nama atau nomor kontak pengganti untuk langsung mengirim konfirmasi WhatsApp.</p></div></div>
+    <div class="panel-head"><div><h2>Laporan Kehadiran Pembimbing (Asatidz)</h2><p class="muted" style="margin:4px 0 0">Klik nama atau nomor kontak pengganti untuk membuka WhatsApp dengan format konfirmasi otomatis.</p></div></div>
     <div class="table-wrap"><table>
       <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Pembimbing</th><th>Kehadiran</th><th>Pengganti (Klik WA)</th><th>Kontak Pengganti</th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada laporan kehadiran pembimbing.</td></tr>'}</tbody>
+      <tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada catatan kehadiran pembimbing.</td></tr>'}</tbody>
     </table></div>
   </div>`;
 }
 
 async function renderDashboard(){
+  const videos=cache.portalContents.filter(c=>c.content_type==="video");
+  const events=cache.portalContents.filter(c=>c.content_type==="event");
+  const announcements=cache.portalContents.filter(c=>c.content_type==="announcement");
   $("pageContent").innerHTML=`
     <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
     ${renderAttendanceReportPanel()}
     <div class="panel"><div class="panel-head"><h2>Penilaian Pembelajaran Terbaru</h2><span class="muted">${cache.learningRecords.length} catatan</span></div>
       ${cache.learningRecords.slice(0,8).map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee"><div><b>${esc(cache.students.find(s=>s.id===r.student_id)?.full_name||"Santri")}</b><div class="muted">${esc(learningUnitLabel(r))}</div><div class="muted">${esc(r.assessment_date||"")}</div></div><div class="badge ${['ulang','perbaiki','perlu_ulang'].includes(r.status)?'off':''}">${esc(learningStatusLabel(r.status))}</div></div>`).join("")||'<p class="muted">Belum ada catatan penilaian dari pembimbing.</p>'}
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="panel"><h2>Pengumuman Aktif</h2>${announcements.map(a=>`<p><b>${esc(a.title)}</b><br><span class="muted">${esc(a.body||"")}</span></p>`).join("")||'<p class="muted">Tidak ada pengumuman.</p>'}</div>
+      <div class="panel"><h2>Kegiatan &amp; Agenda</h2>${events.map(e=>`<p><b>${esc(e.title)}</b><br><span class="muted">${esc(e.event_date||"")}</span></p>`).join("")||'<p class="muted">Belum ada agenda.</p>'}</div>
+      <div class="panel"><h2>Video Kegiatan</h2>${videos.map(v=>`<p><b>${esc(v.title)}</b><br><span class="muted">${esc(v.youtube_url||"")}</span></p>`).join("")||'<p class="muted">Belum ada video.</p>'}</div>
     </div>`;
   renderIcons();
 }
@@ -357,7 +379,10 @@ async function renderDashboard(){
 function tableShell(title,button,content){return `<div class="panel"><div class="panel-head"><h2>${title}</h2><div class="actions">${button||""}</div></div>${content}</div>`}
 function renderStudents(){
  const rows=cache.students.map(s=>studentRow(s)).join("");
- $("pageContent").innerHTML=tableShell("Daftar Siswa",`<button class="btn gold" type="button" onclick="newStudent()"><i data-lucide="plus" class="ico"></i> Tambah Siswa</button>`,
+ $("pageContent").innerHTML=tableShell("Daftar Siswa",`
+  <button class="btn gold" type="button" onclick="newStudent()"><i data-lucide="plus" class="ico"></i> Tambah Siswa</button>
+  <button class="btn light" type="button" onclick="openImportStudentsExcelModal()"><i data-lucide="file-spreadsheet" class="ico"></i> Import Excel</button>
+  <button class="btn light" type="button" onclick="exportStudentsExcel()"><i data-lucide="download" class="ico"></i> Export Excel</button>`,
  `<div class="toolbar"><input id="studentSearch" placeholder="Cari nama atau kode siswa..." oninput="filterStudents()"></div>
  <div class="table-wrap"><table><thead><tr><th>Nama / Kode</th><th>Panggilan</th><th>Jenis kelamin</th><th>Kelas</th><th>Program</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="studentRows">${rows||'<tr><td colspan="7" class="empty">Belum ada data siswa.</td></tr>'}</tbody></table></div>`);
 }
@@ -370,6 +395,57 @@ function studentRow(s){
  return `<tr><td><b>${esc(s.full_name)}</b><div class="muted">${esc(s.student_code||"Tanpa kode")}</div></td><td>${esc(s.nickname||"-")}</td><td>${gender}</td><td>${esc(cls?.name||"-")}</td><td>${esc(prog?.name||"-")}</td><td>${s.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editStudent('${s.id}')">Edit</button><button class="btn danger small" onclick="deleteStudentPermanent('${s.id}')">Hapus</button></div></td></tr>`;
 }
 function filterStudents(){const q=$("studentSearch").value.toLowerCase();$("studentRows").innerHTML=cache.students.filter(s=>(s.full_name+" "+(s.student_code||"")).toLowerCase().includes(q)).map(s=>studentRow(s)).join("")||'<tr><td colspan="7" class="empty">Tidak ditemukan.</td></tr>'}
+
+function exportStudentsExcel(){
+  const rows=cache.students.map((s,idx)=>{
+    const cm=cache.classMembers.find(x=>x.student_id===s.id);
+    const sp=cache.studentPrograms.find(x=>x.student_id===s.id);
+    const cls=cache.classes.find(x=>x.id===cm?.class_id);
+    const prog=cache.programs.find(x=>x.id===sp?.program_id);
+    return {No:idx+1,"Nama Lengkap":s.full_name,"Kode Siswa":s.student_code||"","Nama Panggilan":s.nickname||"","Jenis Kelamin":s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":"","Kelas":cls?.name||"","Program":prog?.name||"","Status":s.is_active?"Aktif":"Nonaktif"};
+  });
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{No:1,"Nama Lengkap":"","Kode Siswa":"","Nama Panggilan":"","Jenis Kelamin":"","Kelas":"","Program":"","Status":"Aktif"}]);
+  XLSX.utils.book_append_sheet(wb,ws,"Data Siswa");
+  XLSX.writeFile(wb,`data-siswa-${institution.code||institution.id}.xlsx`);
+}
+
+function openImportStudentsExcelModal(){
+  openModal("Import Siswa dari Excel",`
+    <div class="notice">Unggah file <b>.xlsx</b> atau <b>.csv</b> dengan kolom seperti: <b>Nama Lengkap</b>, <b>Kode Siswa</b>, <b>Jenis Kelamin</b>, <b>Kelas</b>, <b>Program</b>.</div>
+    <div class="field"><label>File Excel / CSV *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>`,
+    async()=>{
+      const file=$("excel_student_file")?.files?.[0];
+      if(!file)throw new Error("Pilih file Excel/CSV terlebih dahulu.");
+      const buf=await file.arrayBuffer();
+      const wb=XLSX.read(buf,{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:""});
+      if(!rows.length)throw new Error("File kosong.");
+      for(const r of rows){
+        const fullName=String(r["Nama Lengkap"]||r["nama_lengkap"]||r["Nama"]||"").trim();
+        if(!fullName)continue;
+        const gRaw=String(r["Jenis Kelamin"]||r["jenis_kelamin"]||"").trim().toLowerCase();
+        const gender=["p","perempuan","female","f"].includes(gRaw)?"female":"male";
+        const {data:created,error}=await db.from("students").insert({
+          institution_id:institution.id,
+          full_name:fullName,
+          student_code:String(r["Kode Siswa"]||r["kode_siswa"]||"").trim()||null,
+          nickname:String(r["Nama Panggilan"]||r["nama_panggilan"]||"").trim()||null,
+          gender,
+          is_active:true
+        }).select("id").single();
+        if(error)throw error;
+        const clsName=normalizeLookupName(r["Kelas"]||r["kelas"]||"");
+        const matchedCls=cache.classes.find(c=>normalizeLookupName(c.name)===clsName);
+        if(matchedCls) await db.from("class_members").insert({class_id:matchedCls.id,student_id:created.id,is_active:true,joined_at:new Date().toISOString().slice(0,10)});
+        const progName=normalizeLookupName(r["Program"]||r["program"]||"");
+        const matchedProg=cache.programs.find(p=>normalizeLookupName(p.name)===progName);
+        if(matchedProg) await db.from("student_programs").insert({student_id:created.id,program_id:matchedProg.id,started_at:new Date().toISOString().slice(0,10),status:"active"});
+      }
+    }
+  );
+}
 
 function renderProgressStudents(){
  const rows=cache.students.map(s=>{
@@ -400,6 +476,50 @@ function renderMentors(){
 function renderGuardians(){
  const rows=cache.guardians.map(g=>`<tr><td><b>${esc(g.profile.full_name)}</b></td><td>${uuidChipHtml(g.guardian_user_id)}</td><td>${esc(g.student?.full_name||"-")}</td><td>${esc(g.relationship)}</td><td><button class="btn danger small" onclick="deleteGuardianLink('${g.id}')">Hapus</button></td></tr>`).join("");
  $("pageContent").innerHTML=tableShell("Orang Tua / Wali",'<button class="btn gold" onclick="newGuardianLink()"><i data-lucide="plus" class="ico"></i> Hubungkan Wali</button>',`<div class="table-wrap"><table><thead><tr><th>Nama Wali</th><th>UUID Akun Wali</th><th>Siswa</th><th>Hubungan</th><th>Aksi</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Belum ada hubungan wali.</td></tr>'}</tbody></table></div>`);
+}
+
+function renderInstitutionProfile(){
+  $("pageContent").innerHTML=`
+    <div class="panel">
+      <div class="panel-head"><h2>Profil &amp; Pengaturan Lembaga</h2></div>
+      <div class="profile-grid">
+        <div class="profile-item"><small>Nama Lembaga</small><b>${esc(institution?.name||"-")}</b></div>
+        <div class="profile-item"><small>Kode Lembaga</small><b>${esc(institution?.code||"-")}</b></div>
+        <div class="profile-item"><small>Kota Terbit Raport</small><b>${esc(institution?.city||"Sukabumi")}</b></div>
+        <div class="profile-item"><small>Nama Ketua Program Protasis</small><b>${esc(institution?.chairman_name||"Belum diatur")}</b></div>
+        <div class="profile-item"><small>Telepon</small><b>${esc(institution?.phone||"-")}</b></div>
+        <div class="profile-item"><small>Email</small><b>${esc(institution?.email||"-")}</b></div>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-start">
+        <button class="btn gold" type="button" onclick="editInstitutionSettings()"><i data-lucide="edit-3" class="ico"></i> Edit Profil &amp; Ketua Protasis</button>
+      </div>
+    </div>`;
+}
+
+function editInstitutionSettings(){
+  openModal("Edit Profil Lembaga & Ketua Protasis",`
+    ${field("inst_name","Nama lembaga","text",institution?.name||"",true)}
+    ${field("inst_city","Kota terbit raport","text",institution?.city||"Sukabumi",true)}
+    ${field("inst_chairman","Nama ketua program protasis (default tanda tangan rapor)","text",institution?.chairman_name||"")}
+    ${field("inst_phone","Nomor telepon","text",institution?.phone||"")}
+    ${field("inst_email","Email lembaga","email",institution?.email||"")}
+    ${field("inst_address","Alamat lembaga","text",institution?.address||"")}`,
+    async()=>{
+      const payload={
+        name:val("inst_name"),
+        city:val("inst_city")||"Sukabumi",
+        chairman_name:val("inst_chairman"),
+        phone:val("inst_phone"),
+        email:val("inst_email"),
+        address:val("inst_address")
+      };
+      const {data,error}=await db.from("institutions").update(payload).eq("id",institution.id).select("id,name,code,address,phone,email,city,chairman_name,is_active,logo_url").single();
+      if(error)throw error;
+      institution=data;
+      try{ if(payload.chairman_name) localStorage.setItem(`attartil_chairman_${institution.id}`, payload.chairman_name); }catch(_){}
+      applyInstitutionBranding();
+    }
+  );
 }
 
 function openModal(title,fields,handler){$("modalTitle").textContent=title;$("modalFields").innerHTML=fields;showError("modalError","");$("modalBackdrop").style.display="flex";modalSaveHandler=handler;}
