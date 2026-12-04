@@ -73,7 +73,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .short-bottom-meta h4{margin:0 0 4px;font-size:14px;line-height:1.35;color:#fff}
 .short-bottom-meta p{margin:0;font-size:11.5px;color:#e2e8f0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Pure Fullscreen Video Stage (No Buttons, Swipe Only) */
+/* Pure Fullscreen Video Stage (No Buttons, No YouTube Link/Logo/Shorts Chrome, Swipe Only) */
 .fullscreen-video-overlay{
   position:fixed;
   inset:0;
@@ -103,18 +103,32 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 }
 .fullscreen-video-slide video,
 .fullscreen-video-slide iframe{
-  width:100vw;
-  height:100vh;
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:136vw;
+  height:136vh;
+  transform:translate(-50%,-50%) scale(1.18);
   border:0;
   display:block;
   background:#000;
   object-fit:cover;
 }
+.fullscreen-video-slide video{
+  width:100vw;
+  height:100vh;
+  transform:translate(-50%,-50%);
+}
 .fullscreen-swipe-shield{
   position:absolute;
   inset:0;
   z-index:2;
-  background:transparent;
+  background:#000;
+  opacity:0;
+  transition:opacity .12s ease;
+}
+.fullscreen-video-slide.is-paused .fullscreen-swipe-shield{
+  opacity:1;
 }
 
 .media-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;cursor:pointer}
@@ -266,8 +280,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { storageKey: "attartil-admin-lembaga-auth" }
 });
 
-const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
-const SUPER_ADMIN_PHOTO_STORAGE_KEY = "ypi_attartil_super_admin_avatar_url";
+const BRAND_LOGO_ROW_ID = "da368d16-09f8-4f8d-9d64-8f05fa9fb997";
 const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
 const EVENT_RSVP_STORAGE_KEY = "ypi_attartil_event_rsvps_v1";
 
@@ -284,6 +297,7 @@ let swipeDeltaY = 0;
 let isSwiping = false;
 let wheelLock = false;
 let ytAdvanceTimer = null;
+let isVideoPausedState = false;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":'&#39;'}[c]));
@@ -295,25 +309,14 @@ function showApp(){ $("loginView").style.display="none"; $("app").style.display=
 
 function isValidLogoUrl(url){
   const clean = String(url || "").trim();
-  if(!clean || clean === "URL_LOGO_SUPER_ADMIN_ANDA") return false;
+  if(!clean || clean === "URL_LOGO_SUPER_ADMIN_ANDA" || clean === "https://LINK_GAMBAR_ASLI_KAMU.png") return false;
   return /^https?:\/\//i.test(clean) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(clean);
 }
 
-(function initSavedLogo(){
-  const saved = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || "";
-  if(isValidLogoUrl(saved)){
-    superAdminLogoUrl = saved.trim();
-  } else {
-    localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
-    localStorage.removeItem(SUPER_ADMIN_PHOTO_STORAGE_KEY);
-    superAdminLogoUrl = "";
-  }
-})();
-
 function applySuperAdminLoginLogo(url){
-  const cleanUrl = String(url || "").trim();
   const img = $("loginBrandLogo");
   const badge = $("loginBrandBadge");
+  const cleanUrl = String(url || "").trim();
   if(!img || !badge) return;
 
   if(!isValidLogoUrl(cleanUrl)){
@@ -324,9 +327,6 @@ function applySuperAdminLoginLogo(url){
   }
 
   superAdminLogoUrl = cleanUrl;
-  localStorage.setItem(BRAND_LOGO_STORAGE_KEY, cleanUrl);
-  localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, cleanUrl);
-
   img.onload = ()=>{
     img.classList.remove("hidden");
     badge.classList.add("hidden");
@@ -344,66 +344,35 @@ function applySuperAdminLoginLogo(url){
 }
 
 async function loadSuperAdminLogo(){
-  if(isValidLogoUrl(superAdminLogoUrl)){
-    applySuperAdminLoginLogo(superAdminLogoUrl);
-  }
-
   try{
     const {data,error}=await db
       .from("portal_contents")
-      .select("media_url,content_type,title,created_at")
+      .select("media_url")
+      .eq("id", BRAND_LOGO_ROW_ID)
+      .maybeSingle();
+
+    if(!error && isValidLogoUrl(data?.media_url)){
+      applySuperAdminLoginLogo(String(data.media_url).trim());
+      return;
+    }
+
+    const fallback=await db
+      .from("portal_contents")
+      .select("media_url")
       .eq("title", BRAND_LOGO_TITLE)
       .order("created_at",{ascending:false})
-      .limit(5);
-    if(!error && Array.isArray(data)){
-      const found=data.find(x=>isValidLogoUrl(x.media_url));
-      if(found){
-        applySuperAdminLoginLogo(String(found.media_url).trim());
-        return;
-      }
-    }
-  }catch(_){}
+      .limit(1)
+      .maybeSingle();
 
-  try{
-    const {data,error}=await db
-      .from("portal_contents")
-      .select("media_url,content_type,title,created_at")
-      .in("content_type",["branding","logo"])
-      .order("created_at",{ascending:false})
-      .limit(10);
-    if(!error && Array.isArray(data)){
-      const found=data.find(x=>isValidLogoUrl(x.media_url));
-      if(found){
-        applySuperAdminLoginLogo(String(found.media_url).trim());
-        return;
-      }
+    if(!fallback.error && isValidLogoUrl(fallback.data?.media_url)){
+      applySuperAdminLoginLogo(String(fallback.data.media_url).trim());
+      return;
     }
-  }catch(_){}
 
-  try{
-    const {data:saMembers,error:saErr}=await db
-      .from("institution_members")
-      .select("user_id,role")
-      .in("role",["super_admin","superadmin","owner"])
-      .limit(10);
-    if(!saErr && Array.isArray(saMembers) && saMembers.length){
-      const saIds=saMembers.map(x=>x.user_id).filter(Boolean);
-      if(saIds.length){
-        const {data:saProfiles,error:pErr}=await db
-          .from("profiles")
-          .select("id,avatar_url")
-          .in("id",saIds)
-          .limit(10);
-        if(!pErr && Array.isArray(saProfiles)){
-          const found=saProfiles.map(x=>String(x.avatar_url||"").trim()).find(isValidLogoUrl);
-          if(found){
-            applySuperAdminLoginLogo(found);
-            return;
-          }
-        }
-      }
-    }
-  }catch(_){}
+    applySuperAdminLoginLogo("");
+  }catch(_){
+    applySuperAdminLoginLogo("");
+  }
 }
 
 function getYoutubeId(url){
@@ -423,6 +392,41 @@ function clearYtAdvanceTimer(){
     clearTimeout(ytAdvanceTimer);
     ytAdvanceTimer=null;
   }
+}
+
+function setSlidePausedVisual(idx, paused){
+  isVideoPausedState = Boolean(paused);
+  const slide=document.querySelector(`.fullscreen-video-slide[data-index="${idx}"]`);
+  if(!slide) return;
+  slide.classList.toggle("is-paused", isVideoPausedState);
+}
+
+function pauseActiveVideo(){
+  const vid=document.getElementById(`fsVid_${currentVideoIndex}`);
+  const iframe=document.getElementById(`fsYt_${currentVideoIndex}`);
+  if(vid && !vid.paused){
+    vid.pause();
+  }
+  if(iframe && iframe.contentWindow){
+    iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"*");
+  }
+  setSlidePausedVisual(currentVideoIndex, true);
+}
+
+function resumeActiveVideo(){
+  const vid=document.getElementById(`fsVid_${currentVideoIndex}`);
+  const iframe=document.getElementById(`fsYt_${currentVideoIndex}`);
+  if(vid){
+    vid.muted=false;
+    vid.volume=1;
+    vid.play().catch(()=>{});
+  }
+  if(iframe && iframe.contentWindow){
+    iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}),"*");
+    iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[100]}),"*");
+    iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*");
+  }
+  setSlidePausedVisual(currentVideoIndex, false);
 }
 
 function advanceToNextVideo(){
@@ -472,6 +476,7 @@ function buildPureFullscreenSlideHtml(item, idx){
 
 function activateCurrentFullscreenVideo(){
   clearYtAdvanceTimer();
+  setSlidePausedVisual(currentVideoIndex, false);
   const track=$("fullscreenVideoTrack");
   if(!track) return;
   track.style.transform=`translate3d(0, -${currentVideoIndex * 100}vh, 0)`;
@@ -479,14 +484,17 @@ function activateCurrentFullscreenVideo(){
   fullscreenVideos.forEach((item, idx)=>{
     const vid=document.getElementById(`fsVid_${idx}`);
     const iframe=document.getElementById(`fsYt_${idx}`);
+    const slide=document.querySelector(`.fullscreen-video-slide[data-index="${idx}"]`);
     if(vid){
       if(idx===currentVideoIndex){
         vid.currentTime=0;
         vid.muted=false;
         vid.volume=1;
         vid.play().catch(()=>{});
+        if(slide) slide.classList.remove("is-paused");
       } else {
         vid.pause();
+        if(slide) slide.classList.remove("is-paused");
       }
     }
     if(iframe && iframe.contentWindow){
@@ -494,8 +502,10 @@ function activateCurrentFullscreenVideo(){
         iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}),"*");
         iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[100]}),"*");
         iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*");
+        if(slide) slide.classList.remove("is-paused");
       } else {
         iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"*");
+        if(slide) slide.classList.remove("is-paused");
       }
     }
   });
@@ -532,6 +542,7 @@ function openFullscreenVideoFeed(startId){
 
 function closeFullscreenVideoFeed(){
   clearYtAdvanceTimer();
+  isVideoPausedState=false;
   $("fullscreenVideoOverlay").classList.add("hidden");
   $("fullscreenVideoTrack").innerHTML="";
   fullscreenVideos=[];
@@ -541,8 +552,14 @@ function closeFullscreenVideoFeed(){
 window.addEventListener("message", ev=>{
   try{
     const data=typeof ev.data==="string" ? JSON.parse(ev.data) : ev.data;
-    if(data && data.event==="infoDelivery" && data.info && data.info.playerState === 0){
-      advanceToNextVideo();
+    if(data && data.event==="infoDelivery" && data.info){
+      if(data.info.playerState === 0){
+        advanceToNextVideo();
+      } else if(data.info.playerState === 2){
+        setSlidePausedVisual(currentVideoIndex, true);
+      } else if(data.info.playerState === 1){
+        setSlidePausedVisual(currentVideoIndex, false);
+      }
     }
   }catch(_){}
 });
