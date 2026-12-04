@@ -10,12 +10,21 @@
 <style>
 :root{--green:#1d63b8;--green-dark:#154b8e;--green-soft:#e8f2fc;--mint:#c7def7;--gold:#f3c76b;--bg:#f3f6fa;--ink:#162838;--muted:#6c7d8c;--line:#dfe8f0;--red:#c34d48;--amber:#a76b13;--shadow:0 9px 25px rgba(21,75,142,.085)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}.hidden{display:none!important}
-#loginView{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 5%,#3b8de6 0,#1d63b8 42%,#103b73 100%)}.login-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:29px;box-shadow:0 24px 70px #0923474d}.login-brand-row{display:flex;align-items:center;gap:12px}.login-logo-box{width:54px;height:54px;border-radius:16px;background:var(--green-soft);border:1px solid #c6dcf5;display:grid;place-items:center;overflow:hidden;flex-shrink:0;color:var(--green-dark);font-weight:900;font-size:16px}.login-logo-box img{width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}.brand{font-weight:950;letter-spacing:.7px;font-size:20px;color:var(--green-dark)}.brand em{font-style:normal;color:#e3ae43}.login-sub{font-size:13px;line-height:1.6;color:var(--muted);margin:12px 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#384d61}.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid #d4e0eb;border-radius:13px;background:#fff;outline:0;color:var(--ink)}.field input[readonly],.field select:disabled{background:#f1f5f9;color:#475569}.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b8de6;box-shadow:0 0 0 3px #3b8de624}.field textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:white;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.gold{background:var(--gold);color:#473510}.btn.soft{background:var(--green-soft);color:var(--green-dark)}.btn.red{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 11px;font-size:11px}.btn.full{width:100%}.error{color:var(--red);font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:11px}.hint{font-size:11px;color:var(--muted);line-height:1.55}.notice{font-size:11px;line-height:1.55;padding:11px 12px;border-radius:12px;background:#fff7e6;color:#79520e;margin:10px 0}
+
+/* Login disamakan dengan Super Admin: hanya tulisan PEMBIMBING */
+#loginView{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 5%,#3b8de6 0,#1d63b8 42%,#103b73 100%)}
+.login-card{width:min(400px,100%);background:#fff;border-radius:26px;padding:30px 26px;box-shadow:0 24px 70px #0923474d;text-align:center}
+.login-logo-box{width:76px;height:76px;margin:0 auto 14px;border-radius:20px;background:var(--green-soft);border:1px solid #c6dcf5;display:grid;place-items:center;overflow:hidden;color:var(--green-dark);font-weight:900;font-size:22px}
+.login-logo-box img{width:100%;height:100%;object-fit:contain;padding:4px;background:#fff}
+.login-role-title{font-weight:950;letter-spacing:1.4px;font-size:19px;color:var(--green-dark);margin:0 0 20px}
+.login-card .field{text-align:left}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#384d61}.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid #d4e0eb;border-radius:13px;background:#fff;outline:0;color:var(--ink)}.field input[readonly],.field select:disabled{background:#f1f5f9;color:#475569}.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b8de6;box-shadow:0 0 0 3px #3b8de624}.field textarea{min-height:78px;resize:vertical}.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:white;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.gold{background:var(--gold);color:#473510}.btn.soft{background:var(--green-soft);color:var(--green-dark)}.btn.red{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 11px;font-size:11px}.btn.full{width:100%}.error{color:var(--red);font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:11px}.hint{font-size:11px;color:var(--muted);line-height:1.55}.notice{font-size:11px;line-height:1.55;padding:11px 12px;border-radius:12px;background:#fff7e6;color:#79520e;margin:10px 0}
+
 #app{display:none;min-height:100dvh}.phone{width:min(100%,560px);min-height:100dvh;margin:0 auto;position:relative;background:var(--bg);padding-bottom:calc(88px + env(safe-area-inset-bottom));box-shadow:0 0 60px #14365e0d}.app-head{background:linear-gradient(130deg,#154b8e 0%,#1d63b8 55%,#297ce0 100%);color:#fff;padding:17px 18px 22px;border-radius:0 0 27px 27px;box-shadow:0 8px 24px #1d63b82b}.head-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.app-logo{font-size:15px;font-weight:950;letter-spacing:1.1px}.app-logo span{color:#f5d68b}.head-actions{display:flex;gap:7px}.icon-btn{border:1px solid #ffffff38;background:#ffffff1c;color:#fff;border-radius:13px;width:40px;height:40px;display:grid;place-items:center}.mentor-strip{display:flex;align-items:center;gap:12px;margin-top:20px}.avatar{width:56px;height:56px;border-radius:50%;border:3px solid #ffffffd9;background:#e6f0fc;display:grid;place-items:center;overflow:hidden;flex-shrink:0;color:var(--green-dark);font-weight:900;font-size:18px}.avatar img{width:100%;height:100%;object-fit:cover}.mentor-meta{min-width:0}.mentor-meta small{font-size:11px;color:#d6e7fa}.mentor-meta h1{font-size:18px;line-height:1.25;color:#fff;margin:4px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mentor-meta p{font-size:11px;color:#d6e7fa;margin:0}.head-date{font-size:11px;color:#e6f1fc;margin:14px 0 0}
 .page{padding:17px 15px 15px}.greeting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.greeting h2{font-size:17px;margin:0;color:#143359}.greeting p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}.section-title{font-size:15px;font-weight:950;color:#143359;margin:20px 0 11px}.section-sub{font-size:11px;color:var(--muted);line-height:1.55;margin:-5px 0 14px}.hero-card{position:relative;overflow:hidden;background:linear-gradient(120deg,#10386b,#1d63b8 72%,#2b7fe3);border-radius:20px;color:#fff;padding:17px;margin:8px 0 17px;box-shadow:0 9px 20px #154b8e24}.hero-card:after{content:'۞';position:absolute;right:8px;top:-28px;font-size:120px;color:#ffffff10}.hero-card strong{font-size:15px;display:block;position:relative;z-index:1}.hero-card p{font-size:11px;color:#d6e7fa;line-height:1.6;margin:7px 0 0;max-width:80%;position:relative;z-index:1}.hero-mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;position:relative;z-index:1}.hero-mini span{font-size:10px;padding:6px 9px;border-radius:20px;background:#ffffff1c;border:1px solid #ffffff22}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}.stat-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 4px 14px #154b8e09}.stat-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--green-soft);color:var(--green-dark);flex-shrink:0}.stat-card small{display:block;color:var(--muted);font-size:10px}.stat-card strong{display:block;font-size:21px;color:var(--green-dark);margin-top:2px}
 .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.service-card{border:1px solid var(--line);border-radius:17px;background:#fff;padding:14px;text-align:left;min-height:118px;box-shadow:0 4px 14px #154b8e09;color:var(--ink)}.service-card:active{transform:scale(.985)}.service-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e8f2fc;color:var(--green-dark);margin-bottom:11px}.service-card h3{font-size:13px;margin:0 0 5px;color:#143359}.service-card p{font-size:10px;color:var(--muted);line-height:1.45;margin:0}.service-card.wide{grid-column:1/-1;min-height:88px;display:flex;align-items:center;gap:12px}.service-card.wide .service-icon{margin:0;flex-shrink:0}
-.quick-panel,.panel,.form-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0;box-shadow:0 4px 16px #154b8e08}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.panel-head h3{font-size:13px;color:#143359;margin:0}.pill{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#e8f2fc;color:var(--green)}.pill.warn{background:#fff4e4;color:#8a5b12}.assigned-list{display:grid;gap:8px}.assigned-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #e6eef5;background:#fafcff;border-radius:13px}.assigned-item b{font-size:12px;color:#163a66}.assigned-item small{font-size:10px;color:var(--muted)}
+.quick-panel,.panel,.form-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0;box-shadow:0 4px 16px #154b8e08}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.panel-head h3{font-size:13px;color:#143359;margin:0}.pill{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#e8f2fc;color:var(--green)}.pill.warn{background:#fff4e4;color:#8a5b12}.pill.ok{background:#e7f7ed;color:#17603f}.assigned-list{display:grid;gap:8px}.assigned-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #e6eef5;background:#fafcff;border-radius:13px}.assigned-item b{font-size:12px;color:#163a66}.assigned-item small{font-size:10px;color:var(--muted)}
 .tab-row{display:flex;gap:8px;padding:4px;background:#e3ebf2;border-radius:13px;margin:8px 0 14px}.tab-row button{border:0;background:transparent;border-radius:10px;color:#627382;padding:10px 12px;font-size:11px;font-weight:850;flex:1}.tab-row button.active{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px #154b8e14}
 .unit-grid{display:grid;gap:9px;margin-top:12px}.unit-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px}.unit-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.unit-head b{font-size:12px;color:#183e69}.unit-head small{font-size:10px;color:var(--muted)}.block-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px}.block-btn,.page-btn{border:1px solid #d8e3ed;border-radius:12px;background:#fafcff;color:#4a5d6e;padding:10px 7px;font-size:11px;font-weight:850;min-height:58px;text-align:left}.block-btn b{display:block;font-size:11px}.block-btn .surah-tag{display:block;font-size:9px;font-weight:700;color:#1d63b8;margin-top:2px;line-height:1.3}.block-btn small,.page-btn small{display:block;font-size:9px;font-weight:700;margin-top:4px}.block-btn.continue,.page-btn.continue{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.block-btn.repeat,.page-btn.repeat{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.block-btn.retry,.page-btn.retry{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.block-btn.locked,.page-btn.locked{background:#f0f3f6;border-color:#dfe6ed;color:#9aa8b5}
 .page-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;min-height:0}.page-list{display:grid;gap:8px}.page-btn em{font-style:normal;font-size:10px;color:inherit}.legend{display:flex;gap:11px;flex-wrap:wrap;margin:10px 0}.legend span{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.note-box{padding:11px;border-radius:12px;background:#edf4fc;color:#4f6478;font-size:10px;line-height:1.55;margin:10px 0}
@@ -23,21 +32,62 @@
 .brand-lockup{display:flex;align-items:center;gap:9px;min-width:0}.brand-lockup img{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#ffffffed;padding:3px}.brand-lockup .app-logo{line-height:1.15}.institution-line{display:flex;align-items:center;gap:6px}.institution-line img{width:17px;height:17px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
 .profile-menu-card{display:flex;align-items:center;gap:13px;padding:16px;border-radius:18px;background:linear-gradient(130deg,#10386b,#1d63b8);color:#fff;margin:8px 0 14px}.profile-menu-card .avatar{width:64px;height:64px}.profile-menu-card h3{font-size:15px;margin:0 0 4px}.profile-menu-card p{font-size:10px;color:#d6e7fa;margin:0}.profile-setting-link{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--line);background:#fff;border-radius:15px;padding:14px;margin:8px 0;color:var(--ink);box-shadow:0 4px 14px #154b8e09}.profile-setting-link b{font-size:12px;color:#163a66}.profile-setting-link small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.profile-setting-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#e8f2fc;color:var(--green-dark);margin-right:11px;flex-shrink:0}
 .profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.profile-info-item{min-width:0;padding:12px;border:1px solid var(--line);background:#fafcff;border-radius:13px}.profile-info-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.profile-info-item b{display:block;color:var(--ink);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
-.progress-hero{background:linear-gradient(125deg,#0d2a4f,#154b8e 58%,#2376d6);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;box-shadow:0 12px 28px #154b8e29;margin:7px 0 15px}.progress-hero:after{content:'۞';position:absolute;right:7px;top:-28px;font-size:130px;color:#ffffff0d}.progress-hero small{font-size:10px;color:#cce0f7;position:relative;z-index:1}.progress-hero h2{font-size:20px;margin:7px 0 5px;color:#fff;position:relative;z-index:1}.progress-hero p{font-size:10px;line-height:1.55;color:#d6e7fa;margin:0;max-width:85%;position:relative;z-index:1}.progress-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 0;position:relative;z-index:1}.progress-kpis div{background:#ffffff1a;border:1px solid #ffffff24;border-radius:13px;padding:9px}.progress-kpis strong{display:block;font-size:18px;color:#fff}.progress-kpis span{font-size:9px;color:#d6e7fa}.progress-search{position:relative;margin:12px 0}.progress-search input{width:100%;border:1px solid #d6e2ed;border-radius:14px;padding:13px 14px 13px 40px;background:#fff;outline:0;font-size:12px}.progress-search:before{content:'⌕';position:absolute;left:14px;top:8px;font-size:22px;color:#748696}.progress-student-card{display:block;width:100%;text-align:left;border:1px solid #dfe8f0;background:#fff;border-radius:17px;padding:13px;margin:9px 0;box-shadow:0 5px 16px #154b8e09;color:var(--ink)}.progress-student-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.progress-student-top b{font-size:13px;color:#163a66}.progress-student-top small{font-size:9px;color:var(--muted)}.progress-class{font-size:10px;color:#6f808f;margin:4px 0 11px}.progress-bars{display:grid;gap:7px}.progress-bar-row{display:grid;grid-template-columns:62px 1fr 25px;align-items:center;gap:7px;font-size:9px;color:#586b7a}.progress-bar{height:7px;border-radius:10px;background:#e8eef4;overflow:hidden}.progress-bar i{height:100%;display:block;border-radius:10px;background:linear-gradient(90deg,#1d63b8,#4b99f0)}.progress-bar-row strong{text-align:right;font-size:9px;color:#1d5496}.progress-latest{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ebf0f5;margin-top:11px;padding-top:9px;font-size:9px;color:#748594}.progress-latest b{color:#1d63b8}
-.shorts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.short-card{border:1px solid var(--line);background:#fff;border-radius:16px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 14px #154b8e09;color:var(--ink)}.short-thumb{position:relative;aspect-ratio:9/14;background:#10386b;overflow:hidden}.short-thumb img{width:100%;height:100%;object-fit:cover;display:block}.short-play{position:absolute;inset:0;background:linear-gradient(to top,#09234799,transparent 50%);display:flex;align-items:flex-end;padding:10px}.short-play-badge{width:34px;height:34px;border-radius:50%;background:#1d63b8;color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px #00000040}.short-meta{padding:10px}.short-meta b{display:block;font-size:12px;color:#143359;line-height:1.35}.short-meta small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}.event-card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px;margin-bottom:9px;box-shadow:0 4px 14px #154b8e09}.event-badge{display:inline-block;font-size:10px;font-weight:800;padding:4px 9px;border-radius:20px;background:var(--green-soft);color:var(--green-dark);margin-bottom:6px}.event-card h4{margin:0 0 4px;font-size:13px;color:#143359}.event-card p{margin:0;font-size:11px;color:var(--muted);line-height:1.5}
+.progress-hero{background:linear-gradient(125deg,#0d2a4f,#154b8e 58%,#2376d6);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;box-shadow:0 12px 28px #154b8e29;margin:7px 0 15px}.progress-hero:after{content:'۞';position:absolute;right:7px;top:-28px;font-size:130px;color:#ffffff0d}.progress-hero small{font-size:10px;color:#cce0f7;position:relative;z-index:1}.progress-hero h2{font-size:20px;margin:7px 0 5px;color:#fff;position:relative;z-index:1}.progress-hero p{font-size:10px;line-height:1.55;color:#d6e7fa;margin:0;max-width:85%;position:relative;z-index:1}.progress-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 0;position:relative;z-index:1}.progress-kpis div{background:#ffffff1a;border:1px solid #ffffff24;border-radius:13px;padding:9px}.progress-kpis strong{display:block;font-size:18px;color:#fff}.progress-kpis span{font-size:9px;color:#d6e7fa}.progress-search{position:relative;margin:12px 0}.progress-search input{width:100%;border:1px solid #d6e2ed;border-radius:14px;padding:13px 14px 13px 40px;background:#fff;outline:0;font-size:12px}.progress-search:before{content:'⌕';position:absolute;left:14px;top:8px;font-size:22px;color:#748696}.progress-student-card{display:block;width:100%;text-align:left;border:1px solid #dfe8f0;background:#fff;border-radius:17px;padding:13px;margin:9px 0;box-shadow:0 5px 16px #154b8e09;color:var(--ink)}.progress-student-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.progress-student-top b{font-size:13px;color:#163a66}.progress-student-top small{font-size:9px;color:var(--muted)}.progress-class{font-size:10px;color:#6f808f;margin:4px 0 11px}.progress-bars{display:grid;gap:7px}.progress-bar-row{display:grid;grid-template-columns:62px 1fr 25px;align-items:center;gap:7px;font-size:9px;color:#586b7a}.progress-bar{height:7px;border-radius:10px;background:#e8eef4;overflow:hidden}.progress-bar i{height:100%;display:block;border-radius:10px;background:linear-gradient(90deg,#1d63b8,#4b99f0)}.progress-bar-row strong{text-align:right;font-size:9px;color:#1d5496}.progress-latest{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ebf0f5;margin-top:11px;padding-top:9px;font-size:9px;color:#748594}.progress-latest b{color:#1d5496}
 
-/* Pemutar Video Shorts Fullscreen Tanpa Branding / Link / Logo YouTube (Termasuk Saat Dijeda) */
-.shorts-modal{position:fixed;inset:0;z-index:60;background:#050a12f2;display:none;align-items:center;justify-content:center;padding:12px}.shorts-modal.open{display:flex}.shorts-stage{position:relative;width:min(100%,410px);height:min(88dvh,740px);border-radius:24px;overflow:hidden;background:#000;box-shadow:0 24px 70px #00000099}.shorts-crop{position:absolute;inset:0;overflow:hidden;background:#000}.shorts-crop iframe{width:100%;height:100%;border:0;transform:scale(1.42);transform-origin:center center;pointer-events:none;background:#000}.shorts-shield{position:absolute;inset:0;z-index:10;background:#000;opacity:0;cursor:pointer;transition:opacity .12s ease}.shorts-stage.is-paused .shorts-shield{opacity:1}.shorts-top-bar{position:absolute;top:12px;left:12px;right:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}.shorts-chip{pointer-events:auto;background:#092347b8;backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:700;padding:7px 12px;border-radius:999px;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shorts-close{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:#092347cc;color:#fff;font-size:16px;display:grid;place-items:center}.shorts-bottom-bar{position:absolute;bottom:14px;left:14px;right:14px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px}.shorts-ctrl-btn{border:0;border-radius:999px;padding:9px 14px;background:#1d63b8e6;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:6px}.shorts-pause-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;background:#092347cc;color:#fff;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none}
+/* Video & Event di Beranda (gaya kartu seperti dashboard lembaga) */
+.shorts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.short-card{border:1px solid var(--line);background:#fff;border-radius:16px;overflow:hidden;text-align:left;padding:0;box-shadow:0 4px 14px #154b8e09;color:var(--ink)}
+.short-thumb{position:relative;aspect-ratio:9/14;background:#091c33;overflow:hidden}
+.short-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.short-play{position:absolute;inset:0;background:linear-gradient(to top,#09234780,transparent 55%);display:flex;align-items:flex-end;padding:10px}
+.short-play-badge{width:34px;height:34px;border-radius:50%;background:#1d63b8;color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px #00000040}
+.short-meta{padding:10px}
+.short-meta b{display:block;font-size:12px;color:#143359;line-height:1.35}
+.short-meta small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+.event-feed-card{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:16px;padding:11px;margin-bottom:10px;box-shadow:0 4px 14px #154b8e09;text-align:left;width:100%;color:var(--ink)}
+.event-feed-thumb{width:76px;height:76px;border-radius:12px;object-fit:cover;flex-shrink:0;background:#e8f2fc}
+.event-feed-thumb-ph{width:76px;height:76px;border-radius:12px;flex-shrink:0;background:var(--green-soft);color:var(--green-dark);display:grid;place-items:center;font-weight:900;font-size:18px}
+.event-feed-body{min-width:0;flex:1}
+.event-badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--green-soft);color:var(--green-dark);margin-bottom:5px}
+.event-feed-body h4{margin:0 0 4px;font-size:13px;color:#143359}
+.event-feed-body p{margin:0;font-size:11px;color:var(--muted);line-height:1.45}
+
+/* Pemutar Video Fullscreen Murni Tanpa Judul & Logo YouTube + Swipe */
+.shorts-modal{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;touch-action:none;user-select:none}
+.shorts-modal.open{display:flex}
+.shorts-stage{position:relative;flex:1;width:100%;height:100%;overflow:hidden;background:#000}
+.shorts-crop{position:absolute;inset:0;overflow:hidden;background:#000}
+.shorts-crop iframe{width:100%;height:100%;border:0;transform:scale(1.52);transform-origin:center center;pointer-events:none;background:#000}
+/* Lapisan pelindung penuh agar judul, channel, watermark & logo YouTube tidak pernah terlihat (termasuk saat pause) */
+.shorts-mask{position:absolute;inset:0;z-index:10;background:transparent;pointer-events:none}
+.shorts-stage.is-paused .shorts-mask{background:#000;pointer-events:auto;cursor:pointer}
+.shorts-gesture-layer{position:absolute;inset:0;z-index:15;background:transparent;cursor:pointer}
+.shorts-top-bar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.shorts-back-btn{pointer-events:auto;border:0;border-radius:999px;padding:9px 14px;background:#092347cc;backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.shorts-counter{background:#09234799;color:#fff;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px}
+.shorts-pause-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:#092347cc;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:800;pointer-events:none}
+.shorts-bottom-bar{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:14px;right:14px;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.shorts-ctrl-btn{pointer-events:auto;border:0;border-radius:999px;padding:10px 15px;background:#154b8ecc;backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.shorts-swipe-hint{background:#09234799;color:#e2eefc;font-size:10px;padding:7px 12px;border-radius:999px}
+
+/* Modal Detail Event */
+.event-detail-photo{width:100%;max-height:220px;object-fit:cover;border-radius:15px;margin-bottom:12px;background:#e8f2fc}
+.event-meta-box{background:#f5f9fd;border:1px solid #d9e6f2;border-radius:14px;padding:12px;margin:10px 0;font-size:11.5px;line-height:1.6}
+.event-meta-box div{margin-bottom:4px}
+.event-meta-box div:last-child{margin-bottom:0}
+.attendance-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.att-choice-btn{border:1.5px solid #cfdce8;background:#fff;color:var(--ink);border-radius:13px;padding:11px 12px;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:6px}
+.att-choice-btn.active-hadir{background:#e7f7ed;border-color:#2e9e63;color:#17603f}
+.att-choice-btn.active-tidak{background:#fff0ef;border-color:#d9534f;color:#a13e38}
 
 .bottom-nav{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid #dfe8f0;display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -6px 22px #154b8e0d}.bottom-nav button{border:0;background:transparent;color:#7d8e9e;font-size:9px;font-weight:850;display:grid;justify-items:center;gap:3px;padding:5px 1px}.bottom-nav button span{width:30px;height:26px;display:grid;place-items:center;border-radius:10px}.bottom-nav button.active{color:var(--green)}.bottom-nav button.active span{background:#e8f2fc;color:var(--green-dark)}
-.modal-backdrop{position:fixed;inset:0;background:#091c33a8;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:30}.modal-backdrop.open{display:flex}.modal{background:#fff;width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;border-radius:23px;padding:18px 17px calc(18px + env(safe-area-inset-bottom));box-shadow:0 22px 60px #061629a0}.modal-grabber{width:40px;height:4px;border-radius:8px;background:#d6e2ed;margin:0 auto 15px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}.modal-head h3{font-size:16px;color:var(--green-dark);margin:0}.modal-sub{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 13px}.result-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.result-option{border:1px solid #d6e2ed;border-radius:13px;background:#fff;padding:11px 5px;font-size:11px;font-weight:850;color:#46596b}.result-option.selected[data-value="lanjut"]{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.result-option.selected[data-value="perbaiki"]{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.result-option.selected[data-value="ulang"]{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions .btn{flex:1}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(93px + env(safe-area-inset-bottom));width:calc(min(520px,100%) - 28px);z-index:40;padding:12px 14px;border-radius:13px;background:#153d6e;color:white;font-size:11px;box-shadow:var(--shadow)}
+.modal-backdrop{position:fixed;inset:0;background:#091c33a8;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:30}.modal-backdrop.open{display:flex}.modal{background:#fff;width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;border-radius:23px;padding:18px 17px calc(18px + env(safe-area-inset-bottom));box-shadow:0 22px 60px #061629a0}.modal-grabber{width:40px;height:4px;border-radius:8px;background:#d6e2ed;margin:0 auto 15px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}.modal-head h3{font-size:16px;color:var(--green-dark);margin:0}.modal-sub{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 13px}.result-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.result-option{border:1px solid #d6e2ed;border-radius:13px;background:#fff;padding:11px 5px;font-size:11px;font-weight:850;color:#46596b}.result-option.selected[data-value="lanjut"]{background:#e7f7ed;border-color:#98cfa9;color:#17603f}.result-option.selected[data-value="perbaiki"]{background:#fff4e4;border-color:#e9c47e;color:#8a5b12}.result-option.selected[data-value="ulang"]{background:#fff0ef;border-color:#e4aaa4;color:#a13e38}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions .btn{flex:1}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(93px + env(safe-area-inset-bottom));width:calc(min(520px,100%) - 28px);z-index:95;padding:12px 14px;border-radius:13px;background:#153d6e;color:white;font-size:11px;box-shadow:var(--shadow)}
 
-/* Quick School Class Chips */
 .school-chip-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .school-chip{border:1px solid #cddced;background:#f4f8fc;color:#154b8e;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800}
 .school-chip.active{background:#1d63b8;color:#fff;border-color:#1d63b8}
 
-/* Raport Preview Styling sesuai Juknis & Gambar Kop */
 .raport-sheet{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px;color:#111;margin-top:10px}
 .raport-kop{display:flex;align-items:center;gap:14px;padding-bottom:10px;padding-left:14px;border-bottom:3px solid #111;position:relative;margin-bottom:12px}
 .raport-kop:after{content:"";display:block;position:absolute;left:0;right:0;bottom:-6px;height:1px;background:#111}
@@ -65,19 +115,17 @@
 <body>
 <section id="loginView">
  <div class="login-card">
-  <div class="login-brand-row">
-   <div id="loginSuperAdminLogo" class="login-logo-box">AT</div>
-   <div class="brand">YPI AT-TARTIL <em>•</em> PEMBIMBING</div>
-  </div>
-  <p class="login-sub">Ruang kerja pembimbing Al-Qur’an. Masuk dengan akun yang dibuat oleh Admin Lembaga.</p>
+  <div id="loginSuperAdminLogo" class="login-logo-box">AT</div>
+  <h1 class="login-role-title">PEMBIMBING</h1>
   <form id="loginForm">
-   <div class="field"><label for="email">Email login</label><input id="email" type="email" autocomplete="username" required placeholder="Email pembimbing"></div>
+   <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required placeholder="Email pembimbing"></div>
    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"></div>
-   <button class="btn full" id="loginBtn">Masuk ke Dashboard</button>
+   <button class="btn full" id="loginBtn">Masuk</button>
   </form>
   <div id="loginError" class="error"></div>
  </div>
 </section>
+
 <div id="app">
  <div class="phone">
   <header class="app-head">
@@ -96,22 +144,57 @@
  </div>
 </div>
 
-<!-- Pemutar Video Shorts Fullscreen Tanpa Branding / Logo / Link YouTube -->
+<!-- Pemutar Video Fullscreen Murni Tanpa Judul & Logo YouTube + Swipe -->
 <div id="shortsModal" class="shorts-modal" role="dialog" aria-modal="true" aria-label="Pemutar Video">
  <div class="shorts-stage" id="shortsStage">
-  <div class="shorts-top-bar">
-   <div id="shortsModalTitle" class="shorts-chip">Video Kegiatan</div>
-   <button type="button" class="shorts-close" id="closeShortsModal" aria-label="Tutup video">✕</button>
-  </div>
   <div class="shorts-crop">
    <iframe id="shortsIframe" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
-  <div id="shortsShield" class="shorts-shield" title="Ketuk untuk jeda/putar"></div>
+  <div id="shortsMask" class="shorts-mask"></div>
+  <div id="shortsGestureLayer" class="shorts-gesture-layer" title="Ketuk untuk jeda/putar • Geser ke bawah untuk video berikutnya • Geser ke kanan untuk kembali"></div>
   <div id="shortsPausePill" class="shorts-pause-pill hidden">❚❚ Dijeda</div>
-  <div class="shorts-bottom-bar">
-   <button type="button" class="shorts-ctrl-btn" id="toggleShortsPlay">❚❚ Jeda</button>
-   <button type="button" class="shorts-ctrl-btn" id="toggleShortsMute">🔊 Suara</button>
+  <div class="shorts-top-bar">
+   <button type="button" class="shorts-back-btn" id="shortsBackBtn">← Kembali</button>
+   <div id="shortsCounter" class="shorts-counter">1 / 1</div>
   </div>
+  <div class="shorts-bottom-bar">
+   <div style="display:flex;gap:8px;pointer-events:auto">
+    <button type="button" class="shorts-ctrl-btn" id="toggleShortsPlay">❚❚ Jeda</button>
+    <button type="button" class="shorts-ctrl-btn" id="toggleShortsMute">🔊 Suara</button>
+   </div>
+   <div class="shorts-swipe-hint">↓ Geser bawah: lanjut • → Geser kanan: keluar</div>
+  </div>
+ </div>
+</div>
+
+<!-- Modal Detail Event + Kehadiran ke Super Admin -->
+<div id="eventDetailBackdrop" class="modal-backdrop">
+ <div class="modal">
+  <div class="modal-grabber"></div>
+  <div class="modal-head">
+   <h3 id="evDetailTitle">Detail Event</h3>
+   <button class="btn soft small" type="button" id="closeEventDetail">Tutup</button>
+  </div>
+  <div id="evDetailBody"></div>
+  <form id="eventAttendanceForm" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <label style="font-size:12px;font-weight:850;color:#143359;margin:0">Konfirmasi Kehadiran</label>
+    <span id="evAttendanceStatusBadge" class="pill warn">Belum dikonfirmasi</span>
+   </div>
+   <div class="attendance-choice-row">
+    <button type="button" class="att-choice-btn" id="btnEvHadir" data-choice="hadir">✓ Hadir</button>
+    <button type="button" class="att-choice-btn" id="btnEvTidakHadir" data-choice="tidak_hadir">✕ Tidak Hadir</button>
+   </div>
+   <input type="hidden" id="evChoiceValue" value="">
+   <div id="evReasonWrap" class="field hidden">
+    <label for="evReasonInput">Alasan Tidak Hadir *</label>
+    <textarea id="evReasonInput" placeholder="Tuliskan alasan tidak dapat hadir..."></textarea>
+   </div>
+   <div id="evAttendanceError" class="error"></div>
+   <div class="modal-actions">
+    <button type="submit" class="btn gold full" id="saveEventAttendanceBtn">Kirim Konfirmasi Kehadiran</button>
+   </div>
+  </form>
  </div>
 </div>
 
@@ -330,7 +413,9 @@ function getRaportKopLogoHtml(imgClass='raport-kop-logo', styleAttr=''){
 let user=null, profile=null, membership=null, institution=null, assignedClasses=[], classMembers=[], assignedStudents=[], programLookupReady=false, programMap=new Map(), records=[], recordTableReady=false, videoShorts=[], mediaEvents=[], activePage='home';
 let entryState={tahfidz:{classId:'',studentId:'',juz:'',surah:'',juzData:null},tahsin:{mode:'iqro',classId:'',studentId:'',bookCode:'',juz:'',surah:'',juzData:null}};
 let assessmentTarget=null, paymentProfile=null, paymentProfileError='', iqroCatalog=IQRO_BOOKS.slice();
-let activeShortId='', shortPaused=false, shortMuted=false;
+let shortPaused=false, shortMuted=false, shortPlaylist=[], shortCurrentIndex=0, shortReturnPage='home';
+let touchStartX=0, touchStartY=0, touchMoved=false;
+let activeEventDetail=null, eventAttendancesMap={};
 let mentorAttendances=[], studentRaports=[], studentSchoolClasses={}, activePreviewRaport=null;
 
 function storageKey(prefix){return `attartil_${institution?.id||'inst'}_${user?.id||'u'}_${prefix}`;}
@@ -359,6 +444,11 @@ function loadLocalExtras(){
   const scopedCls = JSON.parse(localStorage.getItem(storageKey('student_school_classes'))||'{}');
   studentSchoolClasses = {...globalCls, ...scopedCls};
  }catch(_){studentSchoolClasses={};}
+ try{
+  const globalEv = JSON.parse(localStorage.getItem(fallbackStorageKey('event_attendances'))||'{}');
+  const scopedEv = JSON.parse(localStorage.getItem(storageKey('event_attendances'))||'{}');
+  eventAttendancesMap = {...globalEv, ...scopedEv};
+ }catch(_){eventAttendancesMap={};}
 }
 
 function saveLocalExtras(){
@@ -373,6 +463,10 @@ function saveLocalExtras(){
  try{
   localStorage.setItem(storageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
   localStorage.setItem(fallbackStorageKey('student_school_classes'), JSON.stringify(studentSchoolClasses));
+ }catch(_){}
+ try{
+  localStorage.setItem(storageKey('event_attendances'), JSON.stringify(eventAttendancesMap));
+  localStorage.setItem(fallbackStorageKey('event_attendances'), JSON.stringify(eventAttendancesMap));
  }catch(_){}
 }
 
@@ -407,6 +501,7 @@ function applyInstitutionBranding(){
 function normalizeProgramType(value){const v=String(value||'').trim().toLowerCase();if(v==='iqra')return 'iqro';if(v.includes('tahf'))return 'tahfidz';if(v.includes('tahsin'))return 'tahsin';if(v.includes('iqro')||v.includes('iqra'))return 'iqro';return v;}
 function extractYouTubeId(url){const m=String(url||'').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:String(url||'').trim();}
 
+/* ================= PEMUTAR VIDEO FULLSCREEN MURNI + SWIPE ================= */
 function setShortsPausedVisual(paused){
  shortPaused = Boolean(paused);
  const stage=$('shortsStage');
@@ -415,28 +510,64 @@ function setShortsPausedVisual(paused){
  $('toggleShortsPlay').textContent = shortPaused ? '▶ Putar' : '❚❚ Jeda';
 }
 
-function openShortPlayer(urlOrId, title='Video Kegiatan'){
- const vid=extractYouTubeId(urlOrId);
- if(!vid){notify('Tautan video belum valid.');return;}
- activeShortId=vid; shortMuted=false;
- $('shortsModalTitle').textContent=title;
+function loadShortAtIndex(idx){
+ if(!shortPlaylist.length) return;
+ shortCurrentIndex = ((idx % shortPlaylist.length) + shortPlaylist.length) % shortPlaylist.length;
+ const item = shortPlaylist[shortCurrentIndex];
+ const vid = extractYouTubeId(item?.youtube_video_id || item?.youtube_url || item?.id || '');
+ if(!vid){ notify('Video belum tersedia.'); return; }
+ shortMuted = false;
+ $('toggleShortsMute').textContent = '🔊 Suara';
+ $('shortsCounter').textContent = `${shortCurrentIndex + 1} / ${shortPlaylist.length}`;
  setShortsPausedVisual(false);
- $('toggleShortsMute').textContent='🔊 Suara';
- const params=new URLSearchParams({autoplay:'1',controls:'0',modestbranding:'1',rel:'0',iv_load_policy:'3',playsinline:'1',loop:'1',playlist:vid,disablekb:'1',fs:'0',enablejsapi:'1'});
- $('shortsIframe').src=`https://www.youtube.com/embed/${encodeURIComponent(vid)}?${params.toString()}`;
- $('shortsModal').classList.add('open');
+ const params = new URLSearchParams({
+  autoplay:'1',
+  controls:'0',
+  modestbranding:'1',
+  rel:'0',
+  iv_load_policy:'3',
+  playsinline:'1',
+  loop:'1',
+  playlist:vid,
+  disablekb:'1',
+  fs:'0',
+  enablejsapi:'1'
+ });
+ $('shortsIframe').src = `https://www.youtube.com/embed/${encodeURIComponent(vid)}?${params.toString()}`;
 }
+
+function openShortPlayerByIndex(startIdx=0, returnPage=activePage){
+ const list = videoShorts.map((v,i)=>({
+  ...v,
+  _vid: extractYouTubeId(v.youtube_video_id || v.youtube_url || '')
+ })).filter(v=>Boolean(v._vid));
+ if(!list.length){ notify('Belum ada video yang dapat diputar.'); return; }
+ shortPlaylist = list;
+ shortReturnPage = returnPage || activePage || 'home';
+ $('shortsModal').classList.add('open');
+ loadShortAtIndex(Math.max(0, Math.min(startIdx, list.length - 1)));
+}
+
 function closeShortPlayer(){
  $('shortsModal').classList.remove('open');
  $('shortsIframe').src='';
- activeShortId='';
  setShortsPausedVisual(false);
+ if(shortReturnPage && activePage !== shortReturnPage){
+  render(shortReturnPage);
+ }
 }
+
+function nextShortVideo(){
+ if(!shortPlaylist.length) return;
+ loadShortAtIndex(shortCurrentIndex + 1);
+}
+
 function postPlayerCmd(func, args=[]){
  const win=$('shortsIframe')?.contentWindow;
  if(!win)return;
  win.postMessage(JSON.stringify({event:'command',func,args}),'*');
 }
+
 window.addEventListener('message', ev=>{
  try{
   const data=typeof ev.data==='string' ? JSON.parse(ev.data) : ev.data;
@@ -446,13 +577,8 @@ window.addEventListener('message', ev=>{
   }
  }catch(_){}
 });
-$('closeShortsModal').addEventListener('click',closeShortPlayer);
-$('shortsModal').addEventListener('click',e=>{if(e.target===$('shortsModal'))closeShortPlayer();});
-$('shortsShield').addEventListener('click',()=>{
- const nextPaused = !shortPaused;
- postPlayerCmd(nextPaused?'pauseVideo':'playVideo');
- setShortsPausedVisual(nextPaused);
-});
+
+$('shortsBackBtn').addEventListener('click', closeShortPlayer);
 $('toggleShortsPlay').addEventListener('click',()=>{
  const nextPaused = !shortPaused;
  postPlayerCmd(nextPaused?'pauseVideo':'playVideo');
@@ -464,6 +590,163 @@ $('toggleShortsMute').addEventListener('click',()=>{
  $('toggleShortsMute').textContent=shortMuted?'🔇 Bisukan':'🔊 Suara';
 });
 
+function handleTapTogglePlay(){
+ const nextPaused = !shortPaused;
+ postPlayerCmd(nextPaused?'pauseVideo':'playVideo');
+ setShortsPausedVisual(nextPaused);
+}
+
+$('shortsMask').addEventListener('click', handleTapTogglePlay);
+
+const gestureLayer = $('shortsGestureLayer');
+gestureLayer.addEventListener('touchstart', e=>{
+ if(!e.touches || !e.touches.length) return;
+ touchStartX = e.touches[0].clientX;
+ touchStartY = e.touches[0].clientY;
+ touchMoved = false;
+},{passive:true});
+
+gestureLayer.addEventListener('touchmove', e=>{
+ if(!e.touches || !e.touches.length) return;
+ const dx = e.touches[0].clientX - touchStartX;
+ const dy = e.touches[0].clientY - touchStartY;
+ if(Math.abs(dx) > 14 || Math.abs(dy) > 14) touchMoved = true;
+},{passive:true});
+
+gestureLayer.addEventListener('touchend', e=>{
+ if(!e.changedTouches || !e.changedTouches.length) return;
+ const dx = e.changedTouches[0].clientX - touchStartX;
+ const dy = e.changedTouches[0].clientY - touchStartY;
+ // Geser ke kanan -> balik ke beranda
+ if(dx > 75 && Math.abs(dx) > Math.abs(dy) * 1.25){
+  closeShortPlayer();
+  return;
+ }
+ // Swipe ke bawah -> lanjut ke konten berikutnya
+ if(dy > 75 && Math.abs(dy) > Math.abs(dx) * 1.25){
+  nextShortVideo();
+  return;
+ }
+ if(!touchMoved){
+  handleTapTogglePlay();
+ }
+},{passive:true});
+
+/* ================= DETAIL EVENT & KEHADIRAN KE SUPER ADMIN ================= */
+function getEventImageUrl(ev){
+ return ev?.photo_url || ev?.image_url || ev?.poster_url || ev?.banner_url || ev?.thumbnail_url || '';
+}
+function getEventTimeText(ev){
+ return ev?.event_time || ev?.start_time || ev?.time_range || ev?.waktu || 'Menyesuaikan jadwal lembaga';
+}
+function getEventExtraDesc(ev){
+ return ev?.additional_info || ev?.extra_description || ev?.notes || ev?.details || '';
+}
+
+function openEventDetailModal(eventId){
+ const ev = mediaEvents.find(x=>String(x.id)===String(eventId));
+ if(!ev) return;
+ activeEventDetail = ev;
+ $('evDetailTitle').textContent = ev.title || 'Detail Event';
+
+ const imgUrl = getEventImageUrl(ev);
+ const extraDesc = getEventExtraDesc(ev);
+ $('evDetailBody').innerHTML = `
+  ${imgUrl ? `<img src="${esc(imgUrl)}" class="event-detail-photo" alt="${esc(ev.title)}" onerror="this.remove()">` : ''}
+  <p style="font-size:12px;line-height:1.6;color:var(--ink);margin:0 0 10px">${esc(ev.summary || ev.description || 'Informasi kegiatan lembaga.')}</p>
+  <div class="event-meta-box">
+   <div><b>Tanggal Pelaksanaan:</b> ${esc(ev.event_date || '-')}</div>
+   <div><b>Waktu Pelaksanaan:</b> ${esc(getEventTimeText(ev))}</div>
+   <div><b>Lokasi:</b> ${esc(ev.location || 'Lembaga')}</div>
+   ${extraDesc ? `<div style="margin-top:6px"><b>Keterangan Lainnya:</b><br>${esc(extraDesc)}</div>` : ''}
+  </div>
+ `;
+
+ const savedAtt = eventAttendancesMap[ev.id];
+ selectEventAttendanceChoice(savedAtt?.status || '', savedAtt?.reason || '');
+ $('evAttendanceError').textContent = '';
+ $('eventDetailBackdrop').classList.add('open');
+}
+
+function selectEventAttendanceChoice(choice, reasonText=''){
+ $('evChoiceValue').value = choice || '';
+ $('btnEvHadir').classList.toggle('active-hadir', choice === 'hadir');
+ $('btnEvTidakHadir').classList.toggle('active-tidak', choice === 'tidak_hadir');
+ $('evReasonWrap').classList.toggle('hidden', choice !== 'tidak_hadir');
+ if(choice === 'tidak_hadir'){
+  $('evReasonInput').value = reasonText || '';
+ }
+ const badge = $('evAttendanceStatusBadge');
+ if(choice === 'hadir'){
+  badge.textContent = '✓ Hadir';
+  badge.className = 'pill ok';
+ }else if(choice === 'tidak_hadir'){
+  badge.textContent = '✕ Tidak Hadir';
+  badge.className = 'pill warn';
+ }else{
+  badge.textContent = 'Belum dikonfirmasi';
+  badge.className = 'pill warn';
+ }
+}
+
+$('closeEventDetail').addEventListener('click',()=>{$('eventDetailBackdrop').classList.remove('open');activeEventDetail=null;});
+$('eventDetailBackdrop').addEventListener('click',e=>{if(e.target===$('eventDetailBackdrop')){$('eventDetailBackdrop').classList.remove('open');activeEventDetail=null;}});
+$('btnEvHadir').addEventListener('click',()=>selectEventAttendanceChoice('hadir'));
+$('btnEvTidakHadir').addEventListener('click',()=>selectEventAttendanceChoice('tidak_hadir', $('evReasonInput').value));
+
+$('eventAttendanceForm').addEventListener('submit', async e=>{
+ e.preventDefault();
+ if(!activeEventDetail) return;
+ const status = $('evChoiceValue').value;
+ if(!status){
+  $('evAttendanceError').textContent = 'Pilih Hadir atau Tidak Hadir terlebih dahulu.';
+  return;
+ }
+ const reason = $('evReasonInput').value.trim();
+ if(status === 'tidak_hadir' && !reason){
+  $('evAttendanceError').textContent = 'Silakan isi alasan tidak hadir.';
+  return;
+ }
+
+ const btn = $('saveEventAttendanceBtn');
+ btn.disabled = true;
+ btn.textContent = 'Mengirim...';
+ $('evAttendanceError').textContent = '';
+
+ const payload = {
+  id: 'evatt_' + activeEventDetail.id + '_' + (user?.id || 'mentor'),
+  event_id: activeEventDetail.id,
+  event_title: activeEventDetail.title || '',
+  event_date: activeEventDetail.event_date || '',
+  institution_id: activeEventDetail.institution_id || institution?.id || null,
+  institution_name: institution?.name || '',
+  mentor_user_id: user?.id || null,
+  mentor_name: profile?.full_name || 'Pembimbing',
+  mentor_email: profile?.email || user?.email || '',
+  status,
+  reason: status === 'tidak_hadir' ? reason : null,
+  updated_at: new Date().toISOString()
+ };
+
+ eventAttendancesMap[activeEventDetail.id] = payload;
+ saveLocalExtras();
+
+ try{
+  const {error} = await db.from('event_attendances').upsert(payload, {onConflict:'event_id,mentor_user_id'});
+  if(error){
+   // Jika belum ada unique index pada event_id,mentor_user_id, coba insert
+   await db.from('event_attendances').insert(payload);
+  }
+ }catch(_){}
+
+ btn.disabled = false;
+ btn.textContent = 'Kirim Konfirmasi Kehadiran';
+ $('eventDetailBackdrop').classList.remove('open');
+ notify(status === 'hadir' ? 'Kehadiran Anda tercatat Hadir di Super Admin.' : 'Konfirmasi Tidak Hadir & alasan terkirim ke Super Admin.');
+ if(activePage === 'home' || activePage === 'media') render(activePage);
+});
+
+/* ================= ABSENSI HARIAN PEMBIMBING ================= */
 function hasAttendedToday(){
  const t=today();
  return mentorAttendances.some(a=>String(a.attendance_date||'')===t);
@@ -639,16 +922,36 @@ async function loadAssignedData(){
  const r=await db.from('mentor_learning_records').select('id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,page_end_number,block_number,status,notes,assessment_date,created_at').eq('mentor_user_id',user.id).order('assessment_date',{ascending:false}).order('created_at',{ascending:false}).limit(3000);
  if(r.error){recordTableReady=false;records=[];}else{recordTableReady=true;records=r.data||[];}
 }
+
 async function loadMediaAndEvents(){
  try{
-  const [vRes,eRes]=await Promise.all([
-   db.from('video_shorts').select('*').eq('institution_id',institution.id).eq('is_active',true).order('created_at',{ascending:false}),
-   db.from('media_events').select('*').eq('institution_id',institution.id).eq('is_active',true).order('event_date',{ascending:true})
+  const [vRes, eRes, evAttRes] = await Promise.all([
+   db.from('video_shorts').select('*').eq('is_active',true).order('created_at',{ascending:false}),
+   db.from('media_events').select('*').eq('is_active',true).order('event_date',{ascending:true}),
+   user?.id ? db.from('event_attendances').select('*').eq('mentor_user_id',user.id) : Promise.resolve({data:[]})
   ]);
-  videoShorts=(vRes.data||[]).filter(v=>['all','mentor'].includes(v.audience_scope||'all'));
-  mediaEvents=eRes.data||[];
+
+  const rawVideos = vRes.data || [];
+  videoShorts = rawVideos.filter(v => {
+   const scopeOk = !v.audience_scope || ['all','mentor','pembimbing'].includes(String(v.audience_scope).toLowerCase());
+   const instOk = !v.institution_id || v.institution_id === institution?.id;
+   return scopeOk && instOk;
+  });
+
+  const rawEvents = eRes.data || [];
+  mediaEvents = rawEvents.filter(ev => !ev.institution_id || ev.institution_id === institution?.id);
+
+  if(!evAttRes.error && Array.isArray(evAttRes.data)){
+   evAttRes.data.forEach(row=>{
+    if(row?.event_id){
+     eventAttendancesMap[row.event_id] = row;
+    }
+   });
+   saveLocalExtras();
+  }
  }catch(e){console.warn('Media/Event belum termuat:',err(e));}
 }
+
 function classStudents(classId){const ids=classMembers.filter(x=>x.class_id===classId).map(x=>x.student_id);return assignedStudents.filter(s=>ids.includes(s.id));}
 function classProgramType(classId){const cls=assignedClasses.find(c=>c.id===classId);if(!cls?.program_id)return '';const p=programMap.get(cls.program_id);return p&&p.is_active!==false?normalizeProgramType(p.program_type):'';}
 function studentsForMode(classId,mode){if(classProgramType(classId)!==mode)return [];return classStudents(classId);}
@@ -672,22 +975,43 @@ function render(page){
  if(page==='settings')renderSettings();
 }
 
+function renderShortCardsHtml(limit=0){
+ const list = limit > 0 ? videoShorts.slice(0, limit) : videoShorts;
+ return list.map(v=>{
+  const vid = extractYouTubeId(v.youtube_video_id || v.youtube_url || '');
+  const realIdx = Math.max(0, videoShorts.findIndex(x=>x.id===v.id));
+  return `<button type="button" class="short-card" onclick="openShortPlayerByIndex(${realIdx},'${esc(activePage)}')">
+   <div class="short-thumb"><img src="https://img.youtube.com/vi/${esc(vid)}/hqdefault.jpg" alt="${esc(v.title||'Video')}"><div class="short-play"><span class="short-play-badge">▶</span></div></div>
+   <div class="short-meta"><b>${esc(v.title||'Video Kegiatan')}</b><small>${esc(v.description||'Ketuk untuk memutar layar penuh')}</small></div>
+  </button>`;
+ }).join('');
+}
+
+function renderEventCardsHtml(limit=0){
+ const list = limit > 0 ? mediaEvents.slice(0, limit) : mediaEvents;
+ return list.map(ev=>{
+  const imgUrl = getEventImageUrl(ev);
+  const att = eventAttendancesMap[ev.id];
+  const attBadge = att?.status === 'hadir'
+   ? `<span class="pill ok" style="margin-left:6px">✓ Hadir</span>`
+   : (att?.status === 'tidak_hadir' ? `<span class="pill warn" style="margin-left:6px">✕ Tidak Hadir</span>` : '');
+  return `<button type="button" class="event-feed-card" onclick="openEventDetailModal('${esc(ev.id)}')">
+   ${imgUrl ? `<img src="${esc(imgUrl)}" class="event-feed-thumb" alt="${esc(ev.title)}" onerror="this.outerHTML='<div class=\\'event-feed-thumb-ph\\'>📅</div>'">` : `<div class="event-feed-thumb-ph">📅</div>`}
+   <div class="event-feed-body">
+    <div><span class="event-badge">${esc(ev.event_date||'-')}</span>${attBadge}</div>
+    <h4>${esc(ev.title||'Event Lembaga')}</h4>
+    <p>${esc(ev.location||'Lembaga')} • ${esc(getEventTimeText(ev))}</p>
+    <p style="margin-top:3px">${esc(ev.summary||ev.description||'')}</p>
+   </div>
+  </button>`;
+ }).join('');
+}
+
 function renderHome(){
  const completedToday=records.filter(r=>r.assessment_date===today()).length;
  const classItems=assignedClasses.map(c=>`<div class="assigned-item"><div><b>${esc(c.name)}</b><br><small>${esc(c.academic_year||'Kelas amanah')}</small></div><small>${studentsForMode(c.id,'tahfidz').length+studentsForMode(c.id,'tahsin').length+studentsForMode(c.id,'iqro').length} santri/program</small></div>`).join('');
- const previewShorts=videoShorts.slice(0,2).map(v=>{
-  const vid=extractYouTubeId(v.youtube_video_id||v.youtube_url);
-  return `<button type="button" class="short-card" onclick="openShortPlayer('${esc(vid)}','${esc(v.title)}')">
-   <div class="short-thumb"><img src="https://img.youtube.com/vi/${esc(vid)}/hqdefault.jpg" alt="${esc(v.title)}"><div class="short-play"><span class="short-play-badge">▶</span></div></div>
-   <div class="short-meta"><b>${esc(v.title)}</b><small>${esc(v.description||'Ketuk untuk memutar layar penuh')}</small></div>
-  </button>`;
- }).join('');
- const previewEvents=mediaEvents.slice(0,2).map(ev=>`
-  <div class="event-card">
-   <span class="event-badge">${esc(ev.event_date)}</span>
-   <h4>${esc(ev.title)}</h4>
-   <p>${esc(ev.location||'Lembaga')} • ${esc(ev.summary||'')}</p>
-  </div>`).join('');
+ const previewShorts=renderShortCardsHtml(2);
+ const previewEvents=renderEventCardsHtml(2);
 
  $('content').innerHTML=`<section class="page">
   <div class="greeting"><div><h2>Assalamu’alaikum 👋</h2><p>Semoga Allah mudahkan amanah mendampingi santri hari ini.</p></div><span class="pill">${esc(today().split('-').reverse().join('/'))}</span></div>
@@ -706,32 +1030,19 @@ function renderHome(){
    <button class="service-card" onclick="render('raport')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3>Buat Raport</h3><p>Susun raport sesuai Juknis &amp; unduh PDF langsung.</p></button>
    <button class="service-card wide" onclick="render('progress')"><div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div><h3>Progres Santri</h3><p>Pantau hasil penilaian &amp; edit kelas santri yang diamanahkan.</p></div></button>
   </div>
-  <div class="quick-panel"><div class="panel-head"><h3>Video Kegiatan Terbaru</h3><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="render('media')">Semua</button></div>${previewShorts?`<div class="shorts-grid">${previewShorts}</div>`:'<div class="empty">Belum ada tautan video kegiatan.</div>'}</div>
-  <div class="quick-panel"><div class="panel-head"><h3>Event & Agenda Lembaga</h3><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="render('media')">Semua</button></div>${previewEvents||'<div class="empty">Belum ada agenda event terdaftar.</div>'}</div>
+  <div class="quick-panel"><div class="panel-head"><h3>Video Kegiatan</h3><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="render('media')">Semua</button></div>${previewShorts?`<div class="shorts-grid">${previewShorts}</div>`:'<div class="empty">Belum ada video kegiatan.</div>'}</div>
+  <div class="quick-panel"><div class="panel-head"><h3>Event Lembaga</h3><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="render('media')">Semua</button></div>${previewEvents||'<div class="empty">Belum ada agenda event terdaftar.</div>'}</div>
   <div class="quick-panel"><div class="panel-head"><h3>Kelas yang Diamanahkan</h3><span class="pill">${assignedClasses.length} kelas</span></div>${classItems||'<div class="empty">Belum ada kelas yang ditugaskan. Hubungi Admin Lembaga.</div>'}</div>
  </section>`;
 }
 
 function renderMediaPage(){
- const shortsHtml=videoShorts.map(v=>{
-  const vid=extractYouTubeId(v.youtube_video_id||v.youtube_url);
-  return `<button type="button" class="short-card" onclick="openShortPlayer('${esc(vid)}','${esc(v.title)}')">
-   <div class="short-thumb"><img src="https://img.youtube.com/vi/${esc(vid)}/hqdefault.jpg" alt="${esc(v.title)}"><div class="short-play"><span class="short-play-badge">▶</span></div></div>
-   <div class="short-meta"><b>${esc(v.title)}</b><small>${esc(v.description||'Ketuk untuk memutar layar penuh')}</small></div>
-  </button>`;
- }).join('');
- const eventsHtml=mediaEvents.map(ev=>`
-  <div class="event-card">
-   <span class="event-badge">${esc(ev.event_date)}</span>
-   <h4>${esc(ev.title)}</h4>
-   <p><b>Lokasi:</b> ${esc(ev.location||'-')}</p>
-   <p style="margin-top:4px">${esc(ev.summary||'')}</p>
-   ${ev.youtube_short_url?`<button type="button" class="btn soft" style="margin-top:9px;padding:8px 12px;font-size:11px" onclick="openShortPlayer('${esc(ev.youtube_short_url)}','${esc(ev.title)}')">▶ Tonton Cuplikan Video</button>`:''}
-  </div>`).join('');
- shellPage('Video & Event','Galeri video kegiatan dan agenda lembaga tanpa memenuhi penyimpanan hosting.',`
+ const shortsHtml = renderShortCardsHtml(0);
+ const eventsHtml = renderEventCardsHtml(0);
+ shellPage('Video & Event','Galeri video kegiatan dan agenda event lembaga.',`
   <h3 class="section-title" style="margin-top:4px">Galeri Video</h3>
-  ${shortsHtml?`<div class="shorts-grid">${shortsHtml}</div>`:'<div class="empty">Belum ada video kegiatan yang ditambahkan oleh lembaga.</div>'}
-  <h3 class="section-title">Event & Agenda Lembaga</h3>
+  ${shortsHtml?`<div class="shorts-grid">${shortsHtml}</div>`:'<div class="empty">Belum ada video kegiatan.</div>'}
+  <h3 class="section-title">Event Lembaga</h3>
   ${eventsHtml||'<div class="empty">Belum ada jadwal event aktif.</div>'}
  `);
 }
@@ -976,7 +1287,6 @@ function openStudentProgress(id){
  shellPage('Detail Progres',`Riwayat pembelajaran ${s.full_name}.`, `<div class="quick-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(s.full_name)}</b><br><small class="hint">Kelas Sekolah: <b>${esc(schoolCls||'Belum diatur')}</b></small></div><button type="button" class="btn small soft" onclick="openEditStudentClass('${s.id}')">✎ Edit Kelas</button></div></div><div class="history">${rows||'<div class="empty">Belum ada catatan perkembangan untuk santri ini.</div>'}</div>`);
 }
 
-/* ================= BUAT RAPORT SESUAI JUKNIS & KOP YAYASAN AT-TARTIL ================= */
 function renderRaportPage(){
  const listHtml = studentRaports.length ? studentRaports.map(rp=>`
   <div class="history-item">
