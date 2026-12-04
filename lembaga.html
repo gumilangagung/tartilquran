@@ -7,14 +7,27 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#102942;--navy2:#1b3e61;--gold:#c99b45;--bg:#f3f6fa;--ink:#1c2938;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#158058;--red:#c24141}
+:root{--navy:#102942;--navy2:#1b3e61;--gold:#c99b45;--bg:#f3f6fa;--ink:#1c2938;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#158058;--red:#c24141;--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .ico{width:17px;height:17px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d2137,#1f4566)}
-.login-card{width:min(420px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 20px 60px #0003}
-.brand{font-weight:800;color:var(--navy);font-size:20px;display:flex;align-items:center;gap:10px}.sub{color:var(--muted);font-size:13px;margin:8px 0 24px}
+.hidden{display:none!important}
+
+/* Login Page (Samakan dengan Super Admin + Nama Lembaga) */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d2e59,#1d63b8)}
+.login-card{width:100%;max-width:440px;background:#fff;border-radius:22px;padding:36px 34px;box-shadow:0 20px 50px #091d3840}
+.login-header-center{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px}
+.login-logo-big{width:auto;height:96px;max-width:240px;border-radius:14px;object-fit:contain;margin-bottom:12px}
+.login-badge-big{width:76px;height:76px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 10px 25px #154b8e30}
+.bismillah-arab{font-family:'Amiri',serif;font-size:28px;font-weight:700;color:var(--blue);line-height:1.6;margin:4px 0 6px;direction:rtl}
+.login-brand-title{font-size:21px;font-weight:800;color:var(--blue);letter-spacing:.3px}
+.login-institution-tag{margin-top:8px;padding:5px 12px;border-radius:999px;background:#e8f2fc;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.4px}
+.subtitle{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+.login-card h2{margin-top:16px;font-size:19px;text-align:center;color:#132942}
+.login-sub-center{text-align:center;font-size:13px;color:var(--muted);margin-top:4px;margin-bottom:8px}
+
 .field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12.5px;font-weight:700;color:#475569}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);outline:none}
 input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3px #537a9e22}
@@ -22,7 +35,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .btn:hover{background:var(--navy2)}
 .btn.gold{background:var(--gold);color:#152334}.btn.gold:hover{background:#d7aa55}.btn.light{background:#e9eef4;color:var(--navy)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:12px}
 .btn.green{background:#158058;color:#fff}.btn.green:hover{background:#116747}
-.btn:disabled{opacity:.55;cursor:not-allowed}.full{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}.full{width:100%;margin-top:8px;padding:12px 16px}
 .error{color:var(--red);font-size:13px;white-space:pre-wrap;margin-top:12px}.success{color:var(--green);font-size:13px}
 #app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;z-index:5}
 .side-brand{font-size:17px;font-weight:800;padding:4px 8px 22px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;border-bottom:1px solid #ffffff18;margin-bottom:14px}.side-brand span{display:block;color:#fff;font-size:15px;font-weight:800;overflow-wrap:anywhere;flex:1}.side-brand small{display:block;width:100%;color:#e2be76;font-size:10.5px;font-weight:600;letter-spacing:.06em}.institution-logo{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;display:none;box-shadow:0 4px 12px #0003}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.logo-preview{width:84px;height:84px;object-fit:contain;border:1px solid #e2e8f0;border-radius:14px;padding:6px;background:#fff}
@@ -120,8 +133,16 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 <body>
 <section class="login-wrap" id="loginView">
   <div class="login-card">
-    <div class="brand" id="loginBrand"><i data-lucide="building-2" class="ico"></i> YPI AT-TARTIL <span style="color:#c99b45">•</span>ADMIN LEMBAGA</div>
-    <div class="sub">Masuk menggunakan akun Admin Lembaga yang sudah terdaftar.</div>
+    <div class="login-header-center">
+      <div class="login-badge-big" id="loginBrandBadge"><i data-lucide="book-open" style="width:36px;height:36px"></i></div>
+      <img id="loginBrandLogo" class="login-logo-big hidden" alt="Logo YPI AT-TARTIL">
+      <div class="bismillah-arab">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+      <div class="login-brand-title">YPI AT-TARTIL</div>
+      <div class="login-institution-tag" id="loginInstitutionName">NAMA LEMBAGA</div>
+      <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
+    </div>
+    <h2>Login Admin Lembaga</h2>
+    <p class="login-sub-center">Masuk menggunakan akun Admin Lembaga yang sudah terdaftar.</p>
     <form id="loginForm">
       <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
       <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
@@ -186,7 +207,13 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { storageKey: "attartil-admin-lembaga-auth" }
 });
 
+const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
+const SUPER_ADMIN_PHOTO_STORAGE_KEY = "ypi_attartil_super_admin_avatar_url";
+const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
+const LAST_INSTITUTION_NAME_KEY = "attartil_last_institution_name";
+
 let currentUser=null, institution=null, institutionMember=null;
+let superAdminLogoUrl = (localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || "").trim();
 let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[]};
 let activePage="dashboard", modalSaveHandler=null;
 let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
@@ -196,8 +223,102 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const errText=e=>e?.message||e?.details||String(e);
 function renderIcons(){ if(window.lucide) lucide.createIcons(); }
 function showError(target,msg){$(target).textContent=msg||""}
-function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; renderIcons(); }
+function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; applySuperAdminLoginLogo(superAdminLogoUrl); applyLoginInstitutionLabel(institution?.name || localStorage.getItem(LAST_INSTITUTION_NAME_KEY) || "NAMA LEMBAGA"); renderIcons(); }
 function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
+
+function applySuperAdminLoginLogo(url){
+  superAdminLogoUrl = (url || "").trim();
+  if(superAdminLogoUrl){
+    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, superAdminLogoUrl);
+    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, superAdminLogoUrl);
+  }
+  const img = $("loginBrandLogo");
+  const badge = $("loginBrandBadge");
+  if(!img || !badge) return;
+  if(superAdminLogoUrl){
+    img.onerror = ()=>{
+      img.classList.add("hidden");
+      badge.classList.remove("hidden");
+    };
+    img.src = superAdminLogoUrl;
+    img.classList.remove("hidden");
+    badge.classList.add("hidden");
+  }else{
+    img.onerror = null;
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    badge.classList.remove("hidden");
+  }
+}
+
+function applyLoginInstitutionLabel(name){
+  const el = $("loginInstitutionName");
+  if(!el) return;
+  const clean = (name || "").trim() || "NAMA LEMBAGA";
+  el.textContent = clean;
+}
+
+async function loadSuperAdminLogo(){
+  if(superAdminLogoUrl){
+    applySuperAdminLoginLogo(superAdminLogoUrl);
+  }
+  try{
+    const {data,error}=await db
+      .from("portal_contents")
+      .select("media_url")
+      .eq("content_type","branding")
+      .eq("title",BRAND_LOGO_TITLE)
+      .order("created_at",{ascending:false})
+      .limit(1)
+      .maybeSingle();
+    if(!error && data?.media_url && String(data.media_url).trim()){
+      applySuperAdminLoginLogo(String(data.media_url).trim());
+      return;
+    }
+  }catch(_){}
+
+  try{
+    const {data:saMembers,error:saErr}=await db
+      .from("institution_members")
+      .select("user_id,role,is_active")
+      .in("role",["super_admin","superadmin","owner"])
+      .eq("is_active",true)
+      .limit(5);
+    if(!saErr && Array.isArray(saMembers) && saMembers.length){
+      const saIds=saMembers.map(x=>x.user_id).filter(Boolean);
+      if(saIds.length){
+        const {data:saProfiles,error:pErr}=await db
+          .from("profiles")
+          .select("id,avatar_url")
+          .in("id",saIds)
+          .limit(5);
+        if(!pErr && Array.isArray(saProfiles)){
+          const found=saProfiles.map(x=>String(x.avatar_url||"").trim()).find(Boolean);
+          if(found){
+            applySuperAdminLoginLogo(found);
+            return;
+          }
+        }
+      }
+    }
+  }catch(_){}
+
+  try{
+    const {data:profilesList,error:plErr}=await db
+      .from("profiles")
+      .select("avatar_url,platform_role,role,occupation")
+      .not("avatar_url","is",null)
+      .limit(20);
+    if(!plErr && Array.isArray(profilesList) && profilesList.length){
+      const sa=profilesList.find(p=>
+        [p.platform_role,p.role,p.occupation].some(v=>String(v||"").toLowerCase().includes("super_admin")||String(v||"").toLowerCase().includes("super admin"))
+      )||profilesList[0];
+      if(sa?.avatar_url && String(sa.avatar_url).trim()){
+        applySuperAdminLoginLogo(String(sa.avatar_url).trim());
+      }
+    }
+  }catch(_){}
+}
 
 function formatWaNumber(phone){
   let clean=String(phone||"").replace(/\D/g,"");
@@ -599,10 +720,14 @@ async function resolveInstitution(){
   const result=await db.from("institutions").select("id,name,code,address,phone,email,is_active,logo_url").eq("id",institutionMember.institution_id).single();
   if(result.error) throw result.error;
   institution=result.data;
+  if(institution?.name){
+    localStorage.setItem(LAST_INSTITUTION_NAME_KEY, institution.name);
+  }
   if(!institution.is_active) throw new Error("Lembaga sedang nonaktif. Hubungi Super Admin.");
 }
 function applyInstitutionBranding(){
  const name=institution?.name||"Lembaga";
+ applyLoginInstitutionLabel(name);
  $("institutionName").textContent=name+" • Kode: "+(institution?.code||"-");
  $("sideInstitutionName").textContent=name;
  const logo=$("institutionLogo");
@@ -648,6 +773,7 @@ function editInstitutionLogo(){
 $("editInstitutionLogo").addEventListener("click",editInstitutionLogo);
 
 async function initSession(){
+  await loadSuperAdminLogo();
   const {data:{session},error}=await db.auth.getSession();
   if(error) throw error;
   if(!session){showLogin();return;}
