@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d2e59,#1d63b8)}
 .login-card{width:100%;max-width:440px;background:#fff;border-radius:22px;padding:36px 34px;box-shadow:0 20px 50px #091d3840}
 .login-header-center{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px}
-.login-logo-big{width:96px;height:96px;border-radius:18px;object-fit:contain;margin-bottom:12px;background:#f8fafc;padding:6px;border:1px solid #e2e8f0}
+.login-logo-big{width:96px;height:96px;border-radius:18px;object-fit:contain;margin-bottom:12px;background:#fff;padding:6px;border:1px solid #e2e8f0;box-shadow:0 8px 20px #10294214}
 .login-badge-big{width:76px;height:76px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 10px 25px #154b8e30}
 .bismillah-arab{font-family:'Amiri',serif;font-size:28px;font-weight:700;color:var(--blue);line-height:1.6;margin:4px 0 6px;direction:rtl}
 .login-brand-title{font-size:21px;font-weight:800;color:var(--blue);letter-spacing:.3px}
@@ -35,7 +35,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .btn.gold{background:var(--gold);color:#152334}.btn.gold:hover{background:#d7aa55}.btn.light{background:#e9eef4;color:var(--navy)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:12px}
 .btn.green{background:#158058;color:#fff}.btn.green:hover{background:#116747}
 .btn.outline{background:#fff;color:var(--navy);border:1px solid #cbd5e1}
-.btn:disabled{opacity:.55;cursor:not-allowed}.full{width:100%;margin-top:8px;padding:12px 16px}
+.btn:disabled{opacity:.42;cursor:not-allowed;pointer-events:none}.full{width:100%;margin-top:8px;padding:12px 16px}
 .error{color:var(--red);font-size:13px;white-space:pre-wrap;margin-top:12px}.success{color:var(--green);font-size:13px}
 #app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;z-index:5}
 .side-brand{font-size:17px;font-weight:800;padding:4px 8px 22px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;border-bottom:1px solid #ffffff18;margin-bottom:14px}.side-brand span{display:block;color:#fff;font-size:15px;font-weight:800;overflow-wrap:anywhere;flex:1}.side-brand small{display:block;width:100%;color:#e2be76;font-size:10.5px;font-weight:600;letter-spacing:.06em}.institution-logo{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;display:none;box-shadow:0 4px 12px #0003}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.logo-preview{width:84px;height:84px;object-fit:contain;border:1px solid #e2e8f0;border-radius:14px;padding:6px;background:#fff}
@@ -56,20 +56,37 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .filter-btn.active{background:var(--navy);color:#fff}
 
-/* Banner, Video & Event Showcase */
+/* Banner, Short Video 9:16 & Event Showcase */
 .promo-banner{background:linear-gradient(125deg,#102942,#1e4d78 60%,#2c6b9e);border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .promo-banner small{font-size:10px;letter-spacing:.12em;font-weight:800;color:#f3d286;text-transform:uppercase}
 .promo-banner h2{margin:6px 0;font-size:21px;color:#fff}
 .promo-banner p{margin:0;font-size:13px;color:#dce8f5;max-width:580px;line-height:1.6}
 .promo-banner img{width:140px;height:95px;object-fit:cover;border-radius:12px;border:2px solid #ffffff30;flex-shrink:0}
 .content-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.short-video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.short-card{background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 10px 24px #0f172a24;display:flex;flex-direction:column;color:#fff}
+.short-frame-9-16{position:relative;width:100%;aspect-ratio:9 / 16;background:#090d16;overflow:hidden}
+.short-frame-9-16 img.short-poster{width:100%;height:100%;object-fit:cover;display:block}
+.short-overlay-gradient{position:absolute;inset:0;background:linear-gradient(180deg,#00000018 0%,#00000008 45%,#000000d9 100%);pointer-events:none}
+.short-top-pill{position:absolute;top:10px;left:10px;background:#ffffff24;backdrop-filter:blur(6px);color:#fff;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;pointer-events:none}
+.short-center-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:999px;border:0;background:#102942d9;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px #00000055}
+.short-center-btn:hover{background:var(--gold);color:#102942}
+.short-bottom-meta{position:absolute;left:12px;right:12px;bottom:12px;pointer-events:none}
+.short-bottom-meta h4{margin:0 0 4px;font-size:14px;line-height:1.35;color:#fff}
+.short-bottom-meta p{margin:0;font-size:11.5px;color:#e2e8f0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.short-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#131d33;border-top:1px solid #ffffff14}
+.short-ctrl-btn{border:0;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;background:#ffffff1c;color:#fff;display:inline-flex;align-items:center;gap:5px}
+.short-ctrl-btn:hover{background:#ffffff30}
+
+.short-modal-stage{width:min(320px,100%);aspect-ratio:9 / 16;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#090d16;position:relative;box-shadow:0 12px 28px #0f172a30}
+.short-modal-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
 .media-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;cursor:pointer}
 .media-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #10294212}
 .media-cover{height:145px;background:linear-gradient(135deg,#193b5c,#2e6896);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:13px;position:relative;background-size:cover;background-position:center}
 .media-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1d3038,#0b1d30b8)}
 .media-cover > *{position:relative;z-index:1}
 .media-pill{align-self:flex-start;background:#ffffff2e;backdrop-filter:blur(6px);padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.05em}
-.play-badge{display:inline-flex;align-items:center;gap:6px;background:#0f172acc;color:#fff;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:700;align-self:flex-start}
 .media-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .media-body h4{margin:0 0 6px;font-size:14px;color:var(--navy);line-height:1.4}
 .media-body p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
@@ -219,6 +236,7 @@ let superAdminLogoUrl = (localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localSt
 let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[],eventResponses:[]};
 let activePage="dashboard", modalSaveHandler=null;
 let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
+const shortPlayerStates={};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":'&#39;'}[c]));
@@ -229,33 +247,39 @@ function showLogin(){ $("loginView").style.display="grid"; $("app").style.displa
 function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
 
 function applySuperAdminLoginLogo(url){
-  superAdminLogoUrl = (url || "").trim();
+  const cleanUrl = String(url || "").trim();
   const img = $("loginBrandLogo");
   const badge = $("loginBrandBadge");
   if(!img || !badge) return;
 
-  if(superAdminLogoUrl){
-    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, superAdminLogoUrl);
-    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, superAdminLogoUrl);
-    img.onload = ()=>{
-      img.classList.remove("hidden");
-      badge.classList.add("hidden");
-    };
-    img.onerror = ()=>{
-      img.classList.add("hidden");
-      badge.classList.remove("hidden");
-    };
-    img.src = superAdminLogoUrl;
-    if(img.complete && img.naturalWidth > 0){
-      img.classList.remove("hidden");
-      badge.classList.add("hidden");
-    }
-  }else{
-    img.onload = null;
-    img.onerror = null;
-    img.removeAttribute("src");
+  if(!cleanUrl){
     img.classList.add("hidden");
     badge.classList.remove("hidden");
+    return;
+  }
+
+  superAdminLogoUrl = cleanUrl;
+  localStorage.setItem(BRAND_LOGO_STORAGE_KEY, cleanUrl);
+  localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, cleanUrl);
+
+  img.onload = ()=>{
+    img.classList.remove("hidden");
+    badge.classList.add("hidden");
+  };
+  img.onerror = ()=>{
+    if(img.dataset.fallbackApplied !== "1"){
+      img.dataset.fallbackApplied = "1";
+      img.src = `${SUPABASE_URL}/storage/v1/object/public/institution-logos/super-admin-logo.png`;
+      return;
+    }
+    img.classList.add("hidden");
+    badge.classList.remove("hidden");
+  };
+  img.src = cleanUrl;
+
+  if(img.complete && img.naturalWidth > 0){
+    img.classList.remove("hidden");
+    badge.classList.add("hidden");
   }
 }
 
@@ -264,28 +288,45 @@ async function loadSuperAdminLogo(){
     applySuperAdminLoginLogo(superAdminLogoUrl);
   }
 
-  // 1. Cek branding logo di portal_contents (sumber utama Super Admin)
+  // 1. Cek berdasarkan title branding khusus Super Admin
   try{
     const {data,error}=await db
       .from("portal_contents")
-      .select("media_url,content_type,title")
-      .or(`title.eq.${BRAND_LOGO_TITLE},content_type.eq.branding,content_type.eq.logo`)
+      .select("media_url,content_type,title,created_at")
+      .eq("title", BRAND_LOGO_TITLE)
       .order("created_at",{ascending:false})
-      .limit(10);
+      .limit(5);
     if(!error && Array.isArray(data)){
-      const found=data.find(x=>x.title===BRAND_LOGO_TITLE && x.media_url) || data.find(x=>x.media_url);
-      if(found?.media_url && String(found.media_url).trim()){
+      const found=data.find(x=>String(x.media_url||"").trim());
+      if(found?.media_url){
         applySuperAdminLoginLogo(String(found.media_url).trim());
         return;
       }
     }
   }catch(_){}
 
-  // 2. Cek avatar_url profil super admin / owner di institution_members
+  // 2. Cek berdasarkan content_type branding / logo
+  try{
+    const {data,error}=await db
+      .from("portal_contents")
+      .select("media_url,content_type,title,created_at")
+      .in("content_type",["branding","logo"])
+      .order("created_at",{ascending:false})
+      .limit(10);
+    if(!error && Array.isArray(data)){
+      const found=data.find(x=>String(x.media_url||"").trim());
+      if(found?.media_url){
+        applySuperAdminLoginLogo(String(found.media_url).trim());
+        return;
+      }
+    }
+  }catch(_){}
+
+  // 3. Cek avatar_url profil super admin / owner
   try{
     const {data:saMembers,error:saErr}=await db
       .from("institution_members")
-      .select("user_id,role,is_active")
+      .select("user_id,role")
       .in("role",["super_admin","superadmin","owner"])
       .limit(10);
     if(!saErr && Array.isArray(saMembers) && saMembers.length){
@@ -293,7 +334,7 @@ async function loadSuperAdminLogo(){
       if(saIds.length){
         const {data:saProfiles,error:pErr}=await db
           .from("profiles")
-          .select("id,avatar_url,platform_role")
+          .select("id,avatar_url")
           .in("id",saIds)
           .limit(10);
         if(!pErr && Array.isArray(saProfiles)){
@@ -306,22 +347,6 @@ async function loadSuperAdminLogo(){
       }
     }
   }catch(_){}
-
-  // 3. Fallback cek profil ber-platform_role super_admin
-  try{
-    const {data:profilesList,error:plErr}=await db
-      .from("profiles")
-      .select("avatar_url,platform_role")
-      .eq("platform_role","super_admin")
-      .not("avatar_url","is",null)
-      .limit(5);
-    if(!plErr && Array.isArray(profilesList)){
-      const found=profilesList.map(x=>String(x.avatar_url||"").trim()).find(Boolean);
-      if(found){
-        applySuperAdminLoginLogo(found);
-      }
-    }
-  }catch(_){}
 }
 
 function getYoutubeId(url){
@@ -330,16 +355,148 @@ function getYoutubeId(url){
   return m ? m[1] : null;
 }
 
-function buildVideoPlayerHtml(url, title="Video"){
-  const cleanUrl=String(url||"").trim();
-  if(!cleanUrl) return `<div class="notice">URL video belum tersedia.</div>`;
+function getVideoThumbnail(item){
+  if(item?.thumbnail_url) return String(item.thumbnail_url).trim();
+  const ytId=getYoutubeId(item?.media_url);
+  return ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
+}
+
+function buildCleanShortMediaHtml(item, slotKey, isPlaying=false, isMuted=false){
+  const cleanUrl=String(item?.media_url||"").trim();
+  const poster=getVideoThumbnail(item);
   const ytId=getYoutubeId(cleanUrl);
-  if(ytId){
-    return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin-bottom:14px;background:#000">
-      <iframe style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" src="https://www.youtube.com/embed/${esc(ytId)}?autoplay=1&rel=0" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-    </div>`;
+
+  if(!isPlaying){
+    return `
+      ${poster ? `<img class="short-poster" src="${esc(poster)}" alt="${esc(item.title||"Video Short")}">` : `<div style="width:100%;height:100%;background:linear-gradient(160deg,#102942,#1d63b8)"></div>`}
+      <div class="short-overlay-gradient"></div>
+      <span class="short-top-pill">SHORT 9:16</span>
+      <button type="button" class="short-center-btn" onclick="event.stopPropagation(); toggleShortPlay('${esc(slotKey)}','${esc(item.id)}')" title="Putar Video">
+        <i data-lucide="play" style="width:24px;height:24px;margin-left:2px"></i>
+      </button>
+    `;
   }
-  return `<video controls autoplay playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;margin-bottom:14px;background:#000" src="${esc(cleanUrl)}"></video>`;
+
+  if(ytId){
+    const muteParam = isMuted ? 1 : 0;
+    const src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${muteParam}&controls=1&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&disablekb=0&fs=0&cc_load_policy=0`;
+    return `
+      <iframe
+        id="ytFrame_${esc(slotKey)}"
+        src="${src}"
+        title="${esc(item.title||"Video")}"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        style="width:100%;height:100%;border:0;display:block;background:#000"
+      ></iframe>
+    `;
+  }
+
+  return `
+    <video
+      id="nativeVideo_${esc(slotKey)}"
+      src="${esc(cleanUrl)}"
+      ${poster ? `poster="${esc(poster)}"` : ""}
+      autoplay
+      playsinline
+      controls
+      style="width:100%;height:100%;object-fit:cover;display:block;background:#000"
+    ></video>
+  `;
+}
+
+function sendYtCommand(slotKey, func, args=[]){
+  const iframe=document.getElementById(`ytFrame_${slotKey}`);
+  if(!iframe || !iframe.contentWindow) return;
+  iframe.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*");
+}
+
+function syncShortSlotDom(slotKey, itemId){
+  const item=cache.portalContents.find(x=>x.id===itemId);
+  if(!item) return;
+  const st=shortPlayerStates[slotKey] || {playing:false, muted:false};
+  const stage=document.getElementById(`shortStage_${slotKey}`);
+  if(stage){
+    stage.innerHTML=buildCleanShortMediaHtml(item, slotKey, st.playing, st.muted);
+    const vid=document.getElementById(`nativeVideo_${slotKey}`);
+    if(vid){
+      vid.muted=st.muted;
+      vid.volume=st.muted ? 0 : 1;
+      vid.play().catch(()=>{});
+    }
+  }
+  const toggleBtn=document.getElementById(`shortToggleBtn_${slotKey}`);
+  if(toggleBtn){
+    toggleBtn.innerHTML=st.playing
+      ? `<i data-lucide="square" style="width:13px;height:13px"></i> Stop`
+      : `<i data-lucide="play" style="width:13px;height:13px"></i> Play`;
+  }
+  const audioBtn=document.getElementById(`shortAudioBtn_${slotKey}`);
+  if(audioBtn){
+    audioBtn.innerHTML=st.muted
+      ? `<i data-lucide="volume-x" style="width:13px;height:13px"></i> Unmute`
+      : `<i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara`;
+  }
+  renderIcons();
+}
+
+function toggleShortPlay(slotKey, itemId){
+  const cur=shortPlayerStates[slotKey] || {playing:false, muted:false};
+  const nextPlaying=!cur.playing;
+  const nextMuted=nextPlaying ? false : cur.muted;
+  shortPlayerStates[slotKey]={playing:nextPlaying, muted:nextMuted};
+  syncShortSlotDom(slotKey, itemId);
+  if(nextPlaying){
+    sendYtCommand(slotKey,"unMute",[]);
+    sendYtCommand(slotKey,"setVolume",[100]);
+    sendYtCommand(slotKey,"playVideo",[]);
+  } else {
+    sendYtCommand(slotKey,"pauseVideo",[]);
+  }
+}
+
+function toggleShortAudio(slotKey, itemId){
+  const cur=shortPlayerStates[slotKey] || {playing:true, muted:false};
+  const nextMuted=!cur.muted;
+  shortPlayerStates[slotKey]={...cur, muted:nextMuted};
+  const vid=document.getElementById(`nativeVideo_${slotKey}`);
+  if(vid){
+    vid.muted=nextMuted;
+    vid.volume=nextMuted ? 0 : 1;
+  }
+  sendYtCommand(slotKey, nextMuted ? "mute" : "unMute", []);
+  if(!nextMuted) sendYtCommand(slotKey, "setVolume", [100]);
+  syncShortSlotDom(slotKey, itemId);
+}
+
+function openVideoModal(id){
+  const item=cache.portalContents.find(x=>x.id===id);
+  if(!item) return;
+  const slotKey=`modal_${item.id}`;
+  shortPlayerStates[slotKey]={playing:true, muted:false};
+  openModal(item.title || "Video Short",`
+    <div class="short-modal-stage" id="shortStage_${esc(slotKey)}">
+      ${buildCleanShortMediaHtml(item, slotKey, true, false)}
+    </div>
+    <div class="short-modal-controls">
+      <button type="button" class="btn small" id="shortToggleBtn_${esc(slotKey)}" onclick="toggleShortPlay('${esc(slotKey)}','${esc(item.id)}')">
+        <i data-lucide="square" style="width:13px;height:13px"></i> Stop
+      </button>
+      <button type="button" class="btn gold small" id="shortAudioBtn_${esc(slotKey)}" onclick="toggleShortAudio('${esc(slotKey)}','${esc(item.id)}')">
+        <i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara
+      </button>
+    </div>
+    ${item.category?`<span class="badge info" style="margin-bottom:8px">${esc(item.category)}</span>`:""}
+    ${item.subtitle?`<p style="font-weight:700;color:#1e293b;margin:6px 0">${esc(item.subtitle)}</p>`:""}
+    <p style="line-height:1.7;color:#475569;white-space:pre-line">${esc(item.body||"")}</p>
+  `,null);
+  $("modalActions").style.display="none";
+  renderIcons();
+  setTimeout(()=>{
+    sendYtCommand(slotKey,"unMute",[]);
+    sendYtCommand(slotKey,"setVolume",[100]);
+    sendYtCommand(slotKey,"playVideo",[]);
+  },350);
 }
 
 function loadLocalEventRsvps(){
@@ -400,7 +557,7 @@ async function submitEventRsvp(eventId, eventTitle, status, reason=""){
     institution_name:institution.name,
     responder_user_id:currentUser.id,
     responder_name:currentProfile?.full_name || currentUser.email || "Admin Lembaga",
-    attendance_status:status, // "hadir" | "tidak_bisa_hadir"
+    attendance_status:status,
     reason:status==="tidak_bisa_hadir" ? String(reason||"").trim() : "",
     updated_at:new Date().toISOString()
   };
@@ -421,20 +578,6 @@ async function submitEventRsvp(eventId, eventTitle, status, reason=""){
   saveLocalEventRsvp(payload);
   await loadEventResponses();
   return { payload, savedToDb };
-}
-
-function openVideoModal(id){
-  const item=cache.portalContents.find(x=>x.id===id);
-  if(!item) return;
-  openModal(item.title || "Putar Video",`
-    ${buildVideoPlayerHtml(item.media_url, item.title)}
-    ${item.category?`<span class="badge info" style="margin-bottom:8px">${esc(item.category)}</span>`:""}
-    ${item.subtitle?`<p style="font-weight:700;color:#1e293b;margin:6px 0">${esc(item.subtitle)}</p>`:""}
-    <p style="line-height:1.7;color:#475569;white-space:pre-line">${esc(item.body||"")}</p>
-    ${item.media_url?`<div style="margin-top:12px"><a href="${esc(item.media_url)}" target="_blank" rel="noopener" class="btn light small"><i data-lucide="external-link" class="ico"></i> Buka Tautan Video</a></div>`:""}
-  `,null);
-  $("modalActions").style.display="none";
-  renderIcons();
 }
 
 function openEventDetailModal(id){
@@ -458,6 +601,9 @@ function openEventDetailModal(id){
       ? `<div class="badge warn" style="padding:6px 12px;font-size:12px">Status Anda saat ini: Tidak Bisa Hadir${currentReason?` — "${esc(currentReason)}"`:""}</div>`
       : `<div class="badge off" style="padding:6px 12px;font-size:12px">Belum konfirmasi kehadiran</div>`;
 
+  const disableTidakHadirInit = currentStatus === "hadir";
+  const disableHadirInit = currentStatus === "tidak_bisa_hadir";
+
   openModal(item.title || "Detail Event",`
     ${photoHtml}
     <div class="notice" style="margin-bottom:12px">
@@ -476,8 +622,8 @@ function openEventDetailModal(id){
       <div class="hint" style="margin:6px 0 0">Respon kehadiran akan tercatat dan dapat dilihat oleh Super Admin.</div>
 
       <div class="rsvp-choice-row">
-        <button type="button" class="btn green" id="btnRsvpHadir"><i data-lucide="check-circle-2" class="ico"></i> Hadir</button>
-        <button type="button" class="btn danger" id="btnRsvpTidakHadir"><i data-lucide="x-circle" class="ico"></i> Tidak Bisa Hadir</button>
+        <button type="button" class="btn green" id="btnRsvpHadir" ${disableHadirInit ? "disabled" : ""}><i data-lucide="check-circle-2" class="ico"></i> Hadir</button>
+        <button type="button" class="btn danger" id="btnRsvpTidakHadir" ${disableTidakHadirInit ? "disabled" : ""}><i data-lucide="x-circle" class="ico"></i> Tidak Bisa Hadir</button>
       </div>
 
       <div id="rsvpReasonWrap" class="${currentStatus==='tidak_bisa_hadir'?'':'hidden'}" style="margin-top:12px">
@@ -496,18 +642,22 @@ function openEventDetailModal(id){
   const feedbackEl=$("rsvpFeedback");
   const reasonWrap=$("rsvpReasonWrap");
   const reasonInput=$("rsvpReasonInput");
+  const btnHadir=$("btnRsvpHadir");
+  const btnTidakHadir=$("btnRsvpTidakHadir");
 
-  $("btnRsvpHadir").addEventListener("click", async ()=>{
+  btnHadir.addEventListener("click", async ()=>{
+    if(btnHadir.disabled) return;
     reasonWrap.classList.add("hidden");
     showError("modalError","");
     feedbackEl.className="muted";
     feedbackEl.textContent="Menyimpan status Hadir...";
     try{
       const {savedToDb}=await submitEventRsvp(item.id, item.title, "hadir", "");
+      btnTidakHadir.disabled = true;
       feedbackEl.className="success";
       feedbackEl.textContent=savedToDb
-        ? "Konfirmasi HADIR berhasil dikirim ke database Super Admin."
-        : "Konfirmasi HADIR tersimpan lokal (buat tabel event_attendances di Supabase agar tersinkron lintas perangkat).";
+        ? "Konfirmasi HADIR berhasil dikirim ke database Super Admin. Tombol Tidak Bisa Hadir dikunci."
+        : "Konfirmasi HADIR tersimpan lokal. Tombol Tidak Bisa Hadir dikunci.";
       if(activePage==="dashboard") renderDashboard();
     }catch(e){
       feedbackEl.className="error";
@@ -515,7 +665,9 @@ function openEventDetailModal(id){
     }
   });
 
-  $("btnRsvpTidakHadir").addEventListener("click", ()=>{
+  btnTidakHadir.addEventListener("click", ()=>{
+    if(btnTidakHadir.disabled) return;
+    btnHadir.disabled = true;
     reasonWrap.classList.remove("hidden");
     reasonInput.focus();
   });
@@ -532,10 +684,11 @@ function openEventDetailModal(id){
     feedbackEl.textContent="Menyimpan status Tidak Bisa Hadir...";
     try{
       const {savedToDb}=await submitEventRsvp(item.id, item.title, "tidak_bisa_hadir", alasan);
+      btnHadir.disabled = true;
       feedbackEl.className="success";
       feedbackEl.textContent=savedToDb
-        ? "Konfirmasi TIDAK BISA HADIR beserta alasan berhasil dikirim ke Super Admin."
-        : "Konfirmasi TIDAK BISA HADIR beserta alasan tersimpan lokal.";
+        ? "Konfirmasi TIDAK BISA HADIR beserta alasan berhasil dikirim ke Super Admin. Tombol Hadir dikunci."
+        : "Konfirmasi TIDAK BISA HADIR beserta alasan tersimpan lokal. Tombol Hadir dikunci.";
       if(activePage==="dashboard") renderDashboard();
     }catch(e){
       feedbackEl.className="error";
@@ -1170,30 +1323,33 @@ function renderVideoSectionHtml(videos){
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h2>Konten Video Pusat</h2>
-          <p class="muted" style="margin:4px 0 0">Klik kartu video untuk memutar langsung.</p>
+          <h2>Video Short (9:16)</h2>
+          <p class="muted" style="margin:4px 0 0">Putar atau hentikan video langsung di beranda dengan suara aktif.</p>
         </div>
-        <span class="badge info">${videos.length} Video</span>
+        <span class="badge info">${videos.length} Video Short</span>
       </div>
-      <div class="content-showcase">
+      <div class="short-video-grid">
         ${videos.map(v=>{
-          const ytId=getYoutubeId(v.media_url);
-          const thumbUrl = v.thumbnail_url || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+          const slotKey=`home_${v.id}`;
+          const st=shortPlayerStates[slotKey] || {playing:false, muted:false};
           return `
-            <article class="media-card" onclick="openVideoModal('${v.id}')">
-              <div class="media-cover" style="${thumbUrl?`background-image:url('${esc(thumbUrl)}')`:''}">
-                <span class="media-pill">VIDEO</span>
-                <span class="play-badge"><i data-lucide="play" class="ico" style="width:14px;height:14px"></i> Putar Video</span>
+            <article class="short-card">
+              <div class="short-frame-9-16" id="shortStage_${esc(slotKey)}">
+                ${buildCleanShortMediaHtml(v, slotKey, st.playing, st.muted)}
+                ${!st.playing ? `
+                  <div class="short-bottom-meta">
+                    <h4>${esc(v.title)}</h4>
+                    <p>${esc(v.subtitle||v.body||"")}</p>
+                  </div>
+                ` : ""}
               </div>
-              <div class="media-body">
-                <div>
-                  <h4>${esc(v.title)}</h4>
-                  <p>${esc(v.subtitle||(v.body||"").slice(0,90)||"Klik untuk memutar video.")}</p>
-                </div>
-                <div class="media-foot">
-                  <span>${esc(v.category||"MADEENA QURAN")}</span>
-                  <span>Play →</span>
-                </div>
+              <div class="short-controls">
+                <button type="button" class="short-ctrl-btn" id="shortToggleBtn_${esc(slotKey)}" onclick="toggleShortPlay('${esc(slotKey)}','${esc(v.id)}')">
+                  ${st.playing ? `<i data-lucide="square" style="width:13px;height:13px"></i> Stop` : `<i data-lucide="play" style="width:13px;height:13px"></i> Play`}
+                </button>
+                <button type="button" class="short-ctrl-btn" id="shortAudioBtn_${esc(slotKey)}" onclick="toggleShortAudio('${esc(slotKey)}','${esc(v.id)}')">
+                  ${st.muted ? `<i data-lucide="volume-x" style="width:13px;height:13px"></i> Unmute` : `<i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara`}
+                </button>
               </div>
             </article>
           `;
