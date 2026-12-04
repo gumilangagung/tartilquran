@@ -64,22 +64,58 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .promo-banner img{width:140px;height:95px;object-fit:cover;border-radius:12px;border:2px solid #ffffff30;flex-shrink:0}
 .content-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .short-video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.short-card{background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 10px 24px #0f172a24;display:flex;flex-direction:column;color:#fff}
+.short-card{background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 10px 24px #0f172a24;display:flex;flex-direction:column;color:#fff;cursor:pointer}
 .short-frame-9-16{position:relative;width:100%;aspect-ratio:9 / 16;background:#090d16;overflow:hidden}
 .short-frame-9-16 img.short-poster{width:100%;height:100%;object-fit:cover;display:block}
 .short-overlay-gradient{position:absolute;inset:0;background:linear-gradient(180deg,#00000018 0%,#00000008 45%,#000000d9 100%);pointer-events:none}
 .short-top-pill{position:absolute;top:10px;left:10px;background:#ffffff24;backdrop-filter:blur(6px);color:#fff;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;pointer-events:none}
-.short-center-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:999px;border:0;background:#102942d9;color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px #00000055}
-.short-center-btn:hover{background:var(--gold);color:#102942}
 .short-bottom-meta{position:absolute;left:12px;right:12px;bottom:12px;pointer-events:none}
 .short-bottom-meta h4{margin:0 0 4px;font-size:14px;line-height:1.35;color:#fff}
 .short-bottom-meta p{margin:0;font-size:11.5px;color:#e2e8f0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.short-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#131d33;border-top:1px solid #ffffff14}
-.short-ctrl-btn{border:0;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;background:#ffffff1c;color:#fff;display:inline-flex;align-items:center;gap:5px}
-.short-ctrl-btn:hover{background:#ffffff30}
 
-.short-modal-stage{width:min(320px,100%);aspect-ratio:9 / 16;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#090d16;position:relative;box-shadow:0 12px 28px #0f172a30}
-.short-modal-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+/* Pure Fullscreen Video Stage (No Buttons, Swipe Only) */
+.fullscreen-video-overlay{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  background:#000;
+  z-index:9999;
+  overflow:hidden;
+  touch-action:none;
+  user-select:none;
+}
+.fullscreen-video-track{
+  width:100%;
+  height:100%;
+  position:relative;
+  transition:transform .28s cubic-bezier(.22,.61,.36,1);
+}
+.fullscreen-video-slide{
+  width:100vw;
+  height:100vh;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+}
+.fullscreen-video-slide video,
+.fullscreen-video-slide iframe{
+  width:100vw;
+  height:100vh;
+  border:0;
+  display:block;
+  background:#000;
+  object-fit:cover;
+}
+.fullscreen-swipe-shield{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  background:transparent;
+}
 
 .media-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;cursor:pointer}
 .media-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #10294212}
@@ -219,6 +255,10 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
   </div>
 </div>
 
+<div class="fullscreen-video-overlay hidden" id="fullscreenVideoOverlay">
+  <div class="fullscreen-video-track" id="fullscreenVideoTrack"></div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://ydiuaazfozbsrxwefzje.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZFhI_qSacD1wUTKPNk1DpA_Je9PprRU";
@@ -232,11 +272,18 @@ const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
 const EVENT_RSVP_STORAGE_KEY = "ypi_attartil_event_rsvps_v1";
 
 let currentUser=null, currentProfile=null, institution=null, institutionMember=null;
-let superAdminLogoUrl = (localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || "").trim();
+let superAdminLogoUrl = "";
 let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[],eventResponses:[]};
 let activePage="dashboard", modalSaveHandler=null;
 let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
-const shortPlayerStates={};
+
+let fullscreenVideos = [];
+let currentVideoIndex = 0;
+let swipeStartY = 0;
+let swipeDeltaY = 0;
+let isSwiping = false;
+let wheelLock = false;
+let ytAdvanceTimer = null;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":'&#39;'}[c]));
@@ -246,13 +293,31 @@ function showError(target,msg){$(target).textContent=msg||""}
 function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; applySuperAdminLoginLogo(superAdminLogoUrl); renderIcons(); }
 function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
 
+function isValidLogoUrl(url){
+  const clean = String(url || "").trim();
+  if(!clean || clean === "URL_LOGO_SUPER_ADMIN_ANDA") return false;
+  return /^https?:\/\//i.test(clean) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(clean);
+}
+
+(function initSavedLogo(){
+  const saved = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || "";
+  if(isValidLogoUrl(saved)){
+    superAdminLogoUrl = saved.trim();
+  } else {
+    localStorage.removeItem(BRAND_LOGO_STORAGE_KEY);
+    localStorage.removeItem(SUPER_ADMIN_PHOTO_STORAGE_KEY);
+    superAdminLogoUrl = "";
+  }
+})();
+
 function applySuperAdminLoginLogo(url){
   const cleanUrl = String(url || "").trim();
   const img = $("loginBrandLogo");
   const badge = $("loginBrandBadge");
   if(!img || !badge) return;
 
-  if(!cleanUrl){
+  if(!isValidLogoUrl(cleanUrl)){
+    superAdminLogoUrl = "";
     img.classList.add("hidden");
     badge.classList.remove("hidden");
     return;
@@ -267,11 +332,6 @@ function applySuperAdminLoginLogo(url){
     badge.classList.add("hidden");
   };
   img.onerror = ()=>{
-    if(img.dataset.fallbackApplied !== "1"){
-      img.dataset.fallbackApplied = "1";
-      img.src = `${SUPABASE_URL}/storage/v1/object/public/institution-logos/super-admin-logo.png`;
-      return;
-    }
     img.classList.add("hidden");
     badge.classList.remove("hidden");
   };
@@ -284,11 +344,10 @@ function applySuperAdminLoginLogo(url){
 }
 
 async function loadSuperAdminLogo(){
-  if(superAdminLogoUrl){
+  if(isValidLogoUrl(superAdminLogoUrl)){
     applySuperAdminLoginLogo(superAdminLogoUrl);
   }
 
-  // 1. Cek berdasarkan title branding khusus Super Admin
   try{
     const {data,error}=await db
       .from("portal_contents")
@@ -297,15 +356,14 @@ async function loadSuperAdminLogo(){
       .order("created_at",{ascending:false})
       .limit(5);
     if(!error && Array.isArray(data)){
-      const found=data.find(x=>String(x.media_url||"").trim());
-      if(found?.media_url){
+      const found=data.find(x=>isValidLogoUrl(x.media_url));
+      if(found){
         applySuperAdminLoginLogo(String(found.media_url).trim());
         return;
       }
     }
   }catch(_){}
 
-  // 2. Cek berdasarkan content_type branding / logo
   try{
     const {data,error}=await db
       .from("portal_contents")
@@ -314,15 +372,14 @@ async function loadSuperAdminLogo(){
       .order("created_at",{ascending:false})
       .limit(10);
     if(!error && Array.isArray(data)){
-      const found=data.find(x=>String(x.media_url||"").trim());
-      if(found?.media_url){
+      const found=data.find(x=>isValidLogoUrl(x.media_url));
+      if(found){
         applySuperAdminLoginLogo(String(found.media_url).trim());
         return;
       }
     }
   }catch(_){}
 
-  // 3. Cek avatar_url profil super admin / owner
   try{
     const {data:saMembers,error:saErr}=await db
       .from("institution_members")
@@ -338,7 +395,7 @@ async function loadSuperAdminLogo(){
           .in("id",saIds)
           .limit(10);
         if(!pErr && Array.isArray(saProfiles)){
-          const found=saProfiles.map(x=>String(x.avatar_url||"").trim()).find(Boolean);
+          const found=saProfiles.map(x=>String(x.avatar_url||"").trim()).find(isValidLogoUrl);
           if(found){
             applySuperAdminLoginLogo(found);
             return;
@@ -356,148 +413,220 @@ function getYoutubeId(url){
 }
 
 function getVideoThumbnail(item){
-  if(item?.thumbnail_url) return String(item.thumbnail_url).trim();
+  if(item?.thumbnail_url && isValidLogoUrl(item.thumbnail_url)) return String(item.thumbnail_url).trim();
   const ytId=getYoutubeId(item?.media_url);
   return ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "";
 }
 
-function buildCleanShortMediaHtml(item, slotKey, isPlaying=false, isMuted=false){
+function clearYtAdvanceTimer(){
+  if(ytAdvanceTimer){
+    clearTimeout(ytAdvanceTimer);
+    ytAdvanceTimer=null;
+  }
+}
+
+function advanceToNextVideo(){
+  if(!fullscreenVideos.length) return;
+  const nextIdx=(currentVideoIndex + 1) % fullscreenVideos.length;
+  goToFullscreenVideo(nextIdx);
+}
+
+function advanceToPrevVideo(){
+  if(!fullscreenVideos.length) return;
+  const prevIdx=(currentVideoIndex - 1 + fullscreenVideos.length) % fullscreenVideos.length;
+  goToFullscreenVideo(prevIdx);
+}
+
+function buildPureFullscreenSlideHtml(item, idx){
   const cleanUrl=String(item?.media_url||"").trim();
-  const poster=getVideoThumbnail(item);
   const ytId=getYoutubeId(cleanUrl);
 
-  if(!isPlaying){
-    return `
-      ${poster ? `<img class="short-poster" src="${esc(poster)}" alt="${esc(item.title||"Video Short")}">` : `<div style="width:100%;height:100%;background:linear-gradient(160deg,#102942,#1d63b8)"></div>`}
-      <div class="short-overlay-gradient"></div>
-      <span class="short-top-pill">SHORT 9:16</span>
-      <button type="button" class="short-center-btn" onclick="event.stopPropagation(); toggleShortPlay('${esc(slotKey)}','${esc(item.id)}')" title="Putar Video">
-        <i data-lucide="play" style="width:24px;height:24px;margin-left:2px"></i>
-      </button>
-    `;
-  }
-
   if(ytId){
-    const muteParam = isMuted ? 1 : 0;
-    const src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=${muteParam}&controls=1&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&disablekb=0&fs=0&cc_load_policy=0`;
+    const src=`https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&fs=0&disablekb=1&enablejsapi=1`;
     return `
-      <iframe
-        id="ytFrame_${esc(slotKey)}"
-        src="${src}"
-        title="${esc(item.title||"Video")}"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin"
-        style="width:100%;height:100%;border:0;display:block;background:#000"
-      ></iframe>
+      <div class="fullscreen-video-slide" data-index="${idx}">
+        <iframe
+          id="fsYt_${idx}"
+          src="${src}"
+          allow="autoplay; encrypted-media"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+        <div class="fullscreen-swipe-shield"></div>
+      </div>
     `;
   }
 
   return `
-    <video
-      id="nativeVideo_${esc(slotKey)}"
-      src="${esc(cleanUrl)}"
-      ${poster ? `poster="${esc(poster)}"` : ""}
-      autoplay
-      playsinline
-      controls
-      style="width:100%;height:100%;object-fit:cover;display:block;background:#000"
-    ></video>
+    <div class="fullscreen-video-slide" data-index="${idx}">
+      <video
+        id="fsVid_${idx}"
+        src="${esc(cleanUrl)}"
+        autoplay
+        playsinline
+        onended="advanceToNextVideo()"
+      ></video>
+      <div class="fullscreen-swipe-shield"></div>
+    </div>
   `;
 }
 
-function sendYtCommand(slotKey, func, args=[]){
-  const iframe=document.getElementById(`ytFrame_${slotKey}`);
-  if(!iframe || !iframe.contentWindow) return;
-  iframe.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*");
-}
+function activateCurrentFullscreenVideo(){
+  clearYtAdvanceTimer();
+  const track=$("fullscreenVideoTrack");
+  if(!track) return;
+  track.style.transform=`translate3d(0, -${currentVideoIndex * 100}vh, 0)`;
 
-function syncShortSlotDom(slotKey, itemId){
-  const item=cache.portalContents.find(x=>x.id===itemId);
-  if(!item) return;
-  const st=shortPlayerStates[slotKey] || {playing:false, muted:false};
-  const stage=document.getElementById(`shortStage_${slotKey}`);
-  if(stage){
-    stage.innerHTML=buildCleanShortMediaHtml(item, slotKey, st.playing, st.muted);
-    const vid=document.getElementById(`nativeVideo_${slotKey}`);
+  fullscreenVideos.forEach((item, idx)=>{
+    const vid=document.getElementById(`fsVid_${idx}`);
+    const iframe=document.getElementById(`fsYt_${idx}`);
     if(vid){
-      vid.muted=st.muted;
-      vid.volume=st.muted ? 0 : 1;
-      vid.play().catch(()=>{});
+      if(idx===currentVideoIndex){
+        vid.currentTime=0;
+        vid.muted=false;
+        vid.volume=1;
+        vid.play().catch(()=>{});
+      } else {
+        vid.pause();
+      }
     }
-  }
-  const toggleBtn=document.getElementById(`shortToggleBtn_${slotKey}`);
-  if(toggleBtn){
-    toggleBtn.innerHTML=st.playing
-      ? `<i data-lucide="square" style="width:13px;height:13px"></i> Stop`
-      : `<i data-lucide="play" style="width:13px;height:13px"></i> Play`;
-  }
-  const audioBtn=document.getElementById(`shortAudioBtn_${slotKey}`);
-  if(audioBtn){
-    audioBtn.innerHTML=st.muted
-      ? `<i data-lucide="volume-x" style="width:13px;height:13px"></i> Unmute`
-      : `<i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara`;
-  }
-  renderIcons();
-}
+    if(iframe && iframe.contentWindow){
+      if(idx===currentVideoIndex){
+        iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}),"*");
+        iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[100]}),"*");
+        iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*");
+      } else {
+        iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"*");
+      }
+    }
+  });
 
-function toggleShortPlay(slotKey, itemId){
-  const cur=shortPlayerStates[slotKey] || {playing:false, muted:false};
-  const nextPlaying=!cur.playing;
-  const nextMuted=nextPlaying ? false : cur.muted;
-  shortPlayerStates[slotKey]={playing:nextPlaying, muted:nextMuted};
-  syncShortSlotDom(slotKey, itemId);
-  if(nextPlaying){
-    sendYtCommand(slotKey,"unMute",[]);
-    sendYtCommand(slotKey,"setVolume",[100]);
-    sendYtCommand(slotKey,"playVideo",[]);
-  } else {
-    sendYtCommand(slotKey,"pauseVideo",[]);
+  const activeItem=fullscreenVideos[currentVideoIndex];
+  if(activeItem && getYoutubeId(activeItem.media_url)){
+    const estDurationMs = Number(activeItem.duration_seconds) > 0
+      ? Number(activeItem.duration_seconds) * 1000
+      : 45000;
+    ytAdvanceTimer=setTimeout(()=>{
+      advanceToNextVideo();
+    }, estDurationMs);
   }
 }
 
-function toggleShortAudio(slotKey, itemId){
-  const cur=shortPlayerStates[slotKey] || {playing:true, muted:false};
-  const nextMuted=!cur.muted;
-  shortPlayerStates[slotKey]={...cur, muted:nextMuted};
-  const vid=document.getElementById(`nativeVideo_${slotKey}`);
-  if(vid){
-    vid.muted=nextMuted;
-    vid.volume=nextMuted ? 0 : 1;
-  }
-  sendYtCommand(slotKey, nextMuted ? "mute" : "unMute", []);
-  if(!nextMuted) sendYtCommand(slotKey, "setVolume", [100]);
-  syncShortSlotDom(slotKey, itemId);
+function goToFullscreenVideo(idx){
+  if(!fullscreenVideos.length) return;
+  currentVideoIndex=((idx % fullscreenVideos.length) + fullscreenVideos.length) % fullscreenVideos.length;
+  activateCurrentFullscreenVideo();
 }
 
-function openVideoModal(id){
-  const item=cache.portalContents.find(x=>x.id===id);
-  if(!item) return;
-  const slotKey=`modal_${item.id}`;
-  shortPlayerStates[slotKey]={playing:true, muted:false};
-  openModal(item.title || "Video Short",`
-    <div class="short-modal-stage" id="shortStage_${esc(slotKey)}">
-      ${buildCleanShortMediaHtml(item, slotKey, true, false)}
-    </div>
-    <div class="short-modal-controls">
-      <button type="button" class="btn small" id="shortToggleBtn_${esc(slotKey)}" onclick="toggleShortPlay('${esc(slotKey)}','${esc(item.id)}')">
-        <i data-lucide="square" style="width:13px;height:13px"></i> Stop
-      </button>
-      <button type="button" class="btn gold small" id="shortAudioBtn_${esc(slotKey)}" onclick="toggleShortAudio('${esc(slotKey)}','${esc(item.id)}')">
-        <i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara
-      </button>
-    </div>
-    ${item.category?`<span class="badge info" style="margin-bottom:8px">${esc(item.category)}</span>`:""}
-    ${item.subtitle?`<p style="font-weight:700;color:#1e293b;margin:6px 0">${esc(item.subtitle)}</p>`:""}
-    <p style="line-height:1.7;color:#475569;white-space:pre-line">${esc(item.body||"")}</p>
-  `,null);
-  $("modalActions").style.display="none";
-  renderIcons();
-  setTimeout(()=>{
-    sendYtCommand(slotKey,"unMute",[]);
-    sendYtCommand(slotKey,"setVolume",[100]);
-    sendYtCommand(slotKey,"playVideo",[]);
-  },350);
+function openFullscreenVideoFeed(startId){
+  const videos=cache.portalContents.filter(x=>x.content_type==="video");
+  if(!videos.length) return;
+  fullscreenVideos=videos;
+  const foundIdx=videos.findIndex(v=>v.id===startId);
+  currentVideoIndex=foundIdx >= 0 ? foundIdx : 0;
+
+  const track=$("fullscreenVideoTrack");
+  track.innerHTML=videos.map((v,i)=>buildPureFullscreenSlideHtml(v,i)).join("");
+  $("fullscreenVideoOverlay").classList.remove("hidden");
+  activateCurrentFullscreenVideo();
 }
+
+function closeFullscreenVideoFeed(){
+  clearYtAdvanceTimer();
+  $("fullscreenVideoOverlay").classList.add("hidden");
+  $("fullscreenVideoTrack").innerHTML="";
+  fullscreenVideos=[];
+  currentVideoIndex=0;
+}
+
+window.addEventListener("message", ev=>{
+  try{
+    const data=typeof ev.data==="string" ? JSON.parse(ev.data) : ev.data;
+    if(data && data.event==="infoDelivery" && data.info && data.info.playerState === 0){
+      advanceToNextVideo();
+    }
+  }catch(_){}
+});
+
+(function bindFullscreenSwipeOnly(){
+  const overlay=$("fullscreenVideoOverlay");
+  if(!overlay) return;
+
+  overlay.addEventListener("touchstart", e=>{
+    if(!fullscreenVideos.length) return;
+    isSwiping=true;
+    swipeStartY=e.touches[0].clientY;
+    swipeDeltaY=0;
+    $("fullscreenVideoTrack").style.transition="none";
+  }, {passive:true});
+
+  overlay.addEventListener("touchmove", e=>{
+    if(!isSwiping) return;
+    swipeDeltaY=e.touches[0].clientY - swipeStartY;
+    const baseOffset = -(currentVideoIndex * window.innerHeight);
+    $("fullscreenVideoTrack").style.transform=`translate3d(0, ${baseOffset + swipeDeltaY}px, 0)`;
+  }, {passive:true});
+
+  overlay.addEventListener("touchend", ()=>{
+    if(!isSwiping) return;
+    isSwiping=false;
+    $("fullscreenVideoTrack").style.transition="transform .28s cubic-bezier(.22,.61,.36,1)";
+    const threshold=70;
+    if(swipeDeltaY < -threshold){
+      advanceToNextVideo();
+    } else if(swipeDeltaY > threshold){
+      advanceToPrevVideo();
+    } else {
+      activateCurrentFullscreenVideo();
+    }
+    swipeDeltaY=0;
+  });
+
+  overlay.addEventListener("mousedown", e=>{
+    if(!fullscreenVideos.length) return;
+    isSwiping=true;
+    swipeStartY=e.clientY;
+    swipeDeltaY=0;
+    $("fullscreenVideoTrack").style.transition="none";
+  });
+
+  window.addEventListener("mousemove", e=>{
+    if(!isSwiping) return;
+    swipeDeltaY=e.clientY - swipeStartY;
+    const baseOffset = -(currentVideoIndex * window.innerHeight);
+    $("fullscreenVideoTrack").style.transform=`translate3d(0, ${baseOffset + swipeDeltaY}px, 0)`;
+  });
+
+  window.addEventListener("mouseup", ()=>{
+    if(!isSwiping) return;
+    isSwiping=false;
+    $("fullscreenVideoTrack").style.transition="transform .28s cubic-bezier(.22,.61,.36,1)";
+    const threshold=70;
+    if(swipeDeltaY < -threshold){
+      advanceToNextVideo();
+    } else if(swipeDeltaY > threshold){
+      advanceToPrevVideo();
+    } else {
+      activateCurrentFullscreenVideo();
+    }
+    swipeDeltaY=0;
+  });
+
+  overlay.addEventListener("wheel", e=>{
+    if(!fullscreenVideos.length || wheelLock) return;
+    if(Math.abs(e.deltaY) < 25) return;
+    wheelLock=true;
+    if(e.deltaY > 0) advanceToNextVideo();
+    else advanceToPrevVideo();
+    setTimeout(()=>{ wheelLock=false; }, 320);
+  }, {passive:true});
+
+  document.addEventListener("keydown", e=>{
+    if(overlay.classList.contains("hidden")) return;
+    if(e.key==="Escape") closeFullscreenVideoFeed();
+    if(e.key==="ArrowDown") advanceToNextVideo();
+    if(e.key==="ArrowUp") advanceToPrevVideo();
+  });
+})();
 
 function loadLocalEventRsvps(){
   try{
@@ -700,7 +829,7 @@ function openEventDetailModal(id){
 function openPortalContentDetail(id){
   const item=cache.portalContents.find(x=>x.id===id);
   if(!item) return;
-  if(item.content_type==="video") return openVideoModal(id);
+  if(item.content_type==="video") return openFullscreenVideoFeed(id);
   if(item.content_type==="event") return openEventDetailModal(id);
 
   let mediaHtml="";
@@ -1118,7 +1247,7 @@ function applyInstitutionBranding(){
  $("institutionName").textContent=name+" • Kode: "+(institution?.code||"-");
  $("sideInstitutionName").textContent=name;
  const logo=$("institutionLogo");
- if(institution?.logo_url){
+ if(isValidLogoUrl(institution?.logo_url)){
    logo.src=institution.logo_url;
    logo.style.display="block";
  }else{
@@ -1134,7 +1263,7 @@ function editInstitutionLogo(){
  openModal("Identitas & Logo Lembaga",`
   <div class="notice">Nama lembaga: <b>${esc(institution.name)}</b>. Unggah logo lembaga (PNG, JPG, atau WEBP; maksimal 2 MB).</div>
   <div class="field"><label>Pilih File Logo Lembaga</label><input id="institution_logo_file" type="file" accept="image/png,image/jpeg,image/webp"></div>
-  ${current?`<div style="margin-top:10px"><small class="muted" style="display:block;margin-bottom:6px">Logo saat ini:</small><img class="logo-preview" src="${esc(current)}" alt="Logo saat ini"></div>`:"<p class=muted>Belum ada logo lembaga.</p>"}`,
+  ${isValidLogoUrl(current)?`<div style="margin-top:10px"><small class="muted" style="display:block;margin-bottom:6px">Logo saat ini:</small><img class="logo-preview" src="${esc(current)}" alt="Logo saat ini"></div>`:"<p class=muted>Belum ada logo lembaga.</p>"}`,
  async()=>{
   const file=$("institution_logo_file")?.files?.[0];
   if(!file)throw new Error("Pilih file logo terlebih dahulu.");
@@ -1324,32 +1453,23 @@ function renderVideoSectionHtml(videos){
       <div class="panel-head">
         <div>
           <h2>Video Short (9:16)</h2>
-          <p class="muted" style="margin:4px 0 0">Putar atau hentikan video langsung di beranda dengan suara aktif.</p>
+          <p class="muted" style="margin:4px 0 0">Klik video untuk membuka layar penuh. Swipe atas/bawah untuk pindah video, otomatis lanjut saat selesai.</p>
         </div>
         <span class="badge info">${videos.length} Video Short</span>
       </div>
       <div class="short-video-grid">
         ${videos.map(v=>{
-          const slotKey=`home_${v.id}`;
-          const st=shortPlayerStates[slotKey] || {playing:false, muted:false};
+          const poster=getVideoThumbnail(v);
           return `
-            <article class="short-card">
-              <div class="short-frame-9-16" id="shortStage_${esc(slotKey)}">
-                ${buildCleanShortMediaHtml(v, slotKey, st.playing, st.muted)}
-                ${!st.playing ? `
-                  <div class="short-bottom-meta">
-                    <h4>${esc(v.title)}</h4>
-                    <p>${esc(v.subtitle||v.body||"")}</p>
-                  </div>
-                ` : ""}
-              </div>
-              <div class="short-controls">
-                <button type="button" class="short-ctrl-btn" id="shortToggleBtn_${esc(slotKey)}" onclick="toggleShortPlay('${esc(slotKey)}','${esc(v.id)}')">
-                  ${st.playing ? `<i data-lucide="square" style="width:13px;height:13px"></i> Stop` : `<i data-lucide="play" style="width:13px;height:13px"></i> Play`}
-                </button>
-                <button type="button" class="short-ctrl-btn" id="shortAudioBtn_${esc(slotKey)}" onclick="toggleShortAudio('${esc(slotKey)}','${esc(v.id)}')">
-                  ${st.muted ? `<i data-lucide="volume-x" style="width:13px;height:13px"></i> Unmute` : `<i data-lucide="volume-2" style="width:13px;height:13px"></i> Suara`}
-                </button>
+            <article class="short-card" onclick="openFullscreenVideoFeed('${esc(v.id)}')">
+              <div class="short-frame-9-16">
+                ${poster ? `<img class="short-poster" src="${esc(poster)}" alt="${esc(v.title||"Video Short")}">` : `<div style="width:100%;height:100%;background:linear-gradient(160deg,#102942,#1d63b8)"></div>`}
+                <div class="short-overlay-gradient"></div>
+                <span class="short-top-pill">SHORT 9:16</span>
+                <div class="short-bottom-meta">
+                  <h4>${esc(v.title)}</h4>
+                  <p>${esc(v.subtitle||v.body||"")}</p>
+                </div>
               </div>
             </article>
           `;
@@ -1382,7 +1502,7 @@ function renderEventSectionHtml(events){
             : "Jadwal menyusul";
           return `
             <article class="media-card" onclick="openEventDetailModal('${ev.id}')">
-              <div class="media-cover" style="${ev.media_url?`background-image:url('${esc(ev.media_url)}')`:''}">
+              <div class="media-cover" style="${isValidLogoUrl(ev.media_url)?`background-image:url('${esc(ev.media_url)}')`:''}">
                 <span class="media-pill">EVENT</span>
                 <strong style="font-size:12px">${esc(ev.event_location||"Agenda Pusat")}</strong>
               </div>
@@ -1407,7 +1527,7 @@ async function renderDashboard(){
   const warningsHtml=await loadInstitutionWarnings();
   const banners=cache.portalContents.filter(x=>x.content_type==="banner");
   const topBanner=banners[0];
-  const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${topBanner.media_url?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
+  const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${isValidLogoUrl(topBanner.media_url)?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
 
   const videos=cache.portalContents.filter(x=>x.content_type==="video");
   const events=cache.portalContents.filter(x=>x.content_type==="event");
@@ -1420,7 +1540,7 @@ async function renderDashboard(){
       <div class="content-showcase">
         ${otherItems.map(item=>`
           <article class="media-card" onclick="openPortalContentDetail('${item.id}')">
-            <div class="media-cover" style="${item.media_url?`background-image:url('${esc(item.media_url)}')`:''}">
+            <div class="media-cover" style="${isValidLogoUrl(item.media_url)?`background-image:url('${esc(item.media_url)}')`:''}">
               <span class="media-pill">${esc(typeBadges[item.content_type]||item.content_type)}</span>
               <strong style="font-size:12px">${esc(item.category||"MADEENA")}</strong>
             </div>
