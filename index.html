@@ -1,117 +1,117 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#087b55">
-<title>Madeena Quran Learning | Orang Tua</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1d6fd6">
+<title>YPI AT-TARTIL | Orang Tua</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--green:#087b55;--deep:#064832;--mint:#e8f7f0;--gold:#efc76e;--bg:#f3f6f4;--ink:#172b25;--muted:#718079;--line:#e3ebe6;--white:#fff;--shadow:0 12px 32px #123c2b0c;--red:#b9433c}
+:root{--green:#1d6fd6;--deep:#0f4488;--mint:#e8f1fc;--gold:#efc76e;--bg:#f3f6fa;--ink:#15263b;--muted:#6c7c91;--line:#dfe8f2;--white:#fff;--shadow:0 12px 32px #122b4d0d;--red:#b9433c}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
 .ico{width:18px;height:18px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
 .ico-lg{width:22px;height:22px;stroke-width:2}
 
 /* Auth Shell */
-#loginView{min-height:100dvh;display:block;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at 8% 5%,#267e5d 0,transparent 35%),linear-gradient(145deg,#062f24 0%,#07543d 55%,#0c7753 100%);position:relative;overflow:hidden}
+#loginView{min-height:100dvh;display:block;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at 8% 5%,#3b8fe8 0,transparent 35%),linear-gradient(145deg,#08244a 0%,#0e4d92 55%,#1d6fd6 100%);position:relative;overflow:hidden}
 .auth-shell{width:min(100%,1060px);min-height:calc(100dvh - 2 * clamp(16px,4vw,48px));margin:auto;display:grid;grid-template-columns:1fr minmax(340px,430px);grid-template-rows:auto 1fr auto;gap:24px 8%;align-items:center;position:relative;z-index:1}
-.auth-brand{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:#fff}.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#f3d58d,#c89a45);display:grid;place-items:center;color:#174a35;box-shadow:0 8px 24px #001c1255}.auth-brand .brand{color:#fff;font-size:17px;font-weight:900}.auth-brand .brand span{color:#f1d18a}.auth-brand small{font-size:9px;letter-spacing:2px;color:#c7e5d7;font-weight:800;display:block}
-.auth-intro{color:#fff;padding:20px 0}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#e8cb8b}.auth-intro h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-1.5px;margin:16px 0}.auth-intro h1 em{font-style:normal;color:#f0d18d}.auth-intro p{font-size:14px;line-height:1.8;color:#d2e9df;max-width:430px}.auth-perks{display:grid;gap:11px;margin-top:26px;color:#e8f5ef;font-size:12.5px;font-weight:600}.auth-perks span{display:flex;align-items:center;gap:8px}
-.login-card{width:100%;background:#fff;border-radius:26px;padding:25px;box-shadow:0 30px 90px #001b124d}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f6f2;border-radius:13px;padding:4px;gap:4px;margin-bottom:20px}.auth-tab{border:0;border-radius:10px;padding:11px 6px;background:transparent;color:#708078;font-weight:800;font-size:12px}.auth-tab.active{background:#fff;color:#07543d;box-shadow:0 3px 12px #173e2b12}.login-card h2{font-size:20px;margin:0 0 5px;color:#123d2d}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11.5px;font-weight:800;color:#40564c}.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #dbe5df;border-radius:12px;outline:0;background:#fbfdfb}.field input:focus,.field textarea:focus{border-color:#58a985;box-shadow:0 0 0 3px #58a98520}.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.full{width:100%;padding:14px;margin-top:16px}.btn.light{background:#e8f4ee;color:#07543d}.error{color:var(--red);font-size:12px;line-height:1.5;margin-top:10px}.success-note{margin-top:12px;padding:12px;border-radius:12px;background:#eaf7ef;color:#176044;font-size:12px}.auth-foot{font-size:10px;color:#87948d;line-height:1.6;margin:16px 0 0;text-align:center}.auth-bottom{grid-column:1/-1;text-align:center;color:#c6e0d4;font-size:11px}
+.auth-brand{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:#fff}.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#f3d58d,#c89a45);display:grid;place-items:center;color:#0f3d78;box-shadow:0 8px 24px #04163055}.auth-brand .brand{color:#fff;font-size:17px;font-weight:900}.auth-brand .brand span{color:#f1d18a}.auth-brand small{font-size:9px;letter-spacing:2px;color:#c6ddf7;font-weight:800;display:block}
+.auth-intro{color:#fff;padding:20px 0}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#e8cb8b}.auth-intro h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-1.5px;margin:16px 0}.auth-intro h1 em{font-style:normal;color:#f0d18d}.auth-intro p{font-size:14px;line-height:1.8;color:#d4e6fa;max-width:430px}.auth-perks{display:grid;gap:11px;margin-top:26px;color:#e8f2fd;font-size:12.5px;font-weight:600}.auth-perks span{display:flex;align-items:center;gap:8px}
+.login-card{width:100%;background:#fff;border-radius:26px;padding:25px;box-shadow:0 30px 90px #0519364d}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#eef3f9;border-radius:13px;padding:4px;gap:4px;margin-bottom:20px}.auth-tab{border:0;border-radius:10px;padding:11px 6px;background:transparent;color:#6d7d91;font-weight:800;font-size:12px}.auth-tab.active{background:#fff;color:#0e4d92;box-shadow:0 3px 12px #173e2b12}.login-card h2{font-size:20px;margin:0 0 5px;color:#123663}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11.5px;font-weight:800;color:#3a4f69}.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #d6e0ec;border-radius:12px;outline:0;background:#fafcff}.field input:focus,.field textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f620}.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.full{width:100%;padding:14px;margin-top:16px}.btn.light{background:#e8f4ee;color:#0e4d92}.error{color:var(--red);font-size:12px;line-height:1.5;margin-top:10px}.success-note{margin-top:12px;padding:12px;border-radius:12px;background:#eaf7ef;color:#176044;font-size:12px}.auth-foot{font-size:10px;color:#7e8d9f;line-height:1.6;margin:16px 0 0;text-align:center}.auth-bottom{grid-column:1/-1;text-align:center;color:#c5dbf4;font-size:11px}
 
 /* App Layout */
 #app{display:none;min-height:100dvh;padding-bottom:88px}.layout{width:min(100%,940px);margin:auto;padding:0 14px 30px}
-.topbar{position:sticky;top:0;z-index:20;background:#f3f6f4ef;backdrop-filter:blur(14px);display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid #e4ece7}
+.topbar{position:sticky;top:0;z-index:20;background:#f3f6faef;backdrop-filter:blur(14px);display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid #dfe8f2}
 .brand-lock{display:flex;align-items:center;gap:9px;font-weight:900;color:var(--deep);font-size:13px}.brand-lock-icon{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center}
-.top-actions{display:flex;align-items:center;gap:8px}.top-actions button{border:0;background:#e6f3ec;border-radius:10px;padding:8px 12px;color:#07543d;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.top-actions{display:flex;align-items:center;gap:8px}.top-actions button{border:0;background:#e4effb;border-radius:10px;padding:8px 12px;color:#0e4d92;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
 .app-page{display:none}.app-page.active-page{display:block}
 
 /* Home Sections */
-.welcome-strip{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:18px 20px;background:#fff;border:1px solid #e8efe9;border-radius:22px;box-shadow:var(--shadow)}.welcome-strip small,.page-heading small{font-size:9.5px;letter-spacing:1.4px;color:#16805b;font-weight:900}.welcome-strip h1{font-size:20px;line-height:1.35;margin:5px 0;color:#123e2d}.welcome-strip p,.page-heading p{font-size:12px;color:#78877f;margin:0}.welcome-mark{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#e5f6ec,#d1eedf);color:#087b55;display:grid;place-items:center}
+.welcome-strip{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:18px 20px;background:#fff;border:1px solid #e2ebf4;border-radius:22px;box-shadow:var(--shadow)}.welcome-strip small,.page-heading small{font-size:9.5px;letter-spacing:1.4px;color:#1967c2;font-weight:900}.welcome-strip h1{font-size:20px;line-height:1.35;margin:5px 0;color:#123663}.welcome-strip p,.page-heading p{font-size:12px;color:#6e7e92;margin:0}.welcome-mark{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#e2effc,#c8e0fa);color:#1d6fd6;display:grid;place-items:center}
 .home-slider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.home-slider::-webkit-scrollbar,.reels-row::-webkit-scrollbar,.photo-row::-webkit-scrollbar{display:none}
 .home-slide{flex:0 0 88%;min-height:172px;border-radius:22px;padding:20px;color:white;scroll-snap-align:center;position:relative;overflow:hidden;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between}
-.home-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#063b2bd9,#087b55b8)}
+.home-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#082e5ed9,#1d6fd6b8)}
 .home-slide > *{position:relative;z-index:1}
 .home-slide small{font-size:9.5px;font-weight:900;letter-spacing:1.3px;color:#f4d68c}.home-slide h2{font-size:19px;line-height:1.3;max-width:340px;margin:8px 0 6px}.home-slide p{font-size:11.5px;line-height:1.5;max-width:330px;color:#ffffffeb;margin:0}.home-slide span{align-self:flex-end;font-size:10px;opacity:.85;font-weight:700}
-.slide-one{background:linear-gradient(120deg,#07543d,#15966c)}.slide-two{background:linear-gradient(120deg,#79532b,#bd8a45)}.slide-three{background:linear-gradient(120deg,#284b6e,#5b82a6)}
+.slide-one{background:linear-gradient(120deg,#0e4d92,#2d89eb)}.slide-two{background:linear-gradient(120deg,#79532b,#bd8a45)}.slide-three{background:linear-gradient(120deg,#284b6e,#5b82a6)}
 
-.home-section{margin:22px 0 0}.home-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.home-section-title h2{font-size:16px;margin:0;color:#173e2e;font-weight:800}.home-section-title p{font-size:11px;color:#839087;margin:3px 0 0}.section-more{font-size:11px;color:#087b55;font-weight:800}
+.home-section{margin:22px 0 0}.home-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.home-section-title h2{font-size:16px;margin:0;color:#133763;font-weight:800}.home-section-title p{font-size:11px;color:#79889b;margin:3px 0 0}.section-more{font-size:11px;color:#1d6fd6;font-weight:800}
 
 /* Feature Grid (6 Menu) */
 .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.feature-tile{border:1px solid #e6eee8;background:white;border-radius:18px;padding:14px 6px;display:flex;align-items:center;flex-direction:column;gap:8px;color:#214634;min-height:94px;transition:.15s;box-shadow:0 4px 12px #123c2b05}
+.feature-tile{border:1px solid #e1eaf3;background:white;border-radius:18px;padding:14px 6px;display:flex;align-items:center;flex-direction:column;gap:8px;color:#183b66;min-height:94px;transition:.15s;box-shadow:0 4px 12px #122b4d06}
 .feature-tile:active{transform:scale(.97)}
 .feature-tile b{font-size:11px;font-weight:800;text-align:center}
 .feature-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center}
-.mint{background:#e3f5eb;color:#087b55}.gold{background:#fff2d9;color:#a66c16}.lilac{background:#f0eaff;color:#7556a8}.blue{background:#e4f0ff;color:#2b6cb0}.peach{background:#ffede4;color:#c05621}.green{background:#e9f3df;color:#4a7c2c}
+.mint{background:#e2effc;color:#1d6fd6}.gold{background:#fff2d9;color:#a66c16}.lilac{background:#f0eaff;color:#7556a8}.blue{background:#e4f0ff;color:#2b6cb0}.peach{background:#ffede4;color:#c05621}.green{background:#e9f3df;color:#4a7c2c}
 
 /* Reels, Photos, Articles, Events */
 .reels-row,.photo-row{display:flex;gap:11px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .reel-card{flex:0 0 142px;scroll-snap-align:start;cursor:pointer}.reel-art{height:184px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#fff;position:relative;overflow:hidden;background-size:cover;background-position:center}.reel-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#00000022,#00000088)}.reel-art > *{position:relative;z-index:1}.reel-play{align-self:center;margin:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff38;backdrop-filter:blur(4px);border:1.5px solid #ffffffaa}.reel-art small{font-size:8.5px;font-weight:900;letter-spacing:.8px}.reel-a{background:linear-gradient(155deg,#0b654a,#b3a36d)}.reel-b{background:linear-gradient(155deg,#9a6238,#e7b77d)}.reel-c{background:linear-gradient(155deg,#365f83,#8fb5c7)}.reel-card b{display:block;font-size:11px;line-height:1.4;margin:8px 2px 3px;color:#254635}.reel-card>small{font-size:9.5px;color:#8a958e;margin-left:2px}
 .photo-card{flex:0 0 156px;aspect-ratio:1/1;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;scroll-snap-align:start;position:relative;overflow:hidden;background-size:cover;background-position:center;cursor:pointer}.photo-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#102e2033,#102e20aa)}.photo-card > *{position:relative;z-index:1}.photo-card span{font-size:8.5px;letter-spacing:1.2px;font-weight:900}.photo-card b{font-size:13px;line-height:1.35}.photo-a{background:linear-gradient(145deg,#4b8b69,#c7b27b)}.photo-b{background:linear-gradient(145deg,#386b83,#a5c6ba)}.photo-c{background:linear-gradient(145deg,#967044,#d9b47c)}
-.article-list{display:grid;gap:10px}.article-card{display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #e8efe9;border-radius:17px;cursor:pointer;transition:.15s}.article-card:hover{border-color:#b8d8c6}.article-thumb{width:68px;height:68px;flex:0 0 68px;border-radius:13px;display:grid;place-items:center;overflow:hidden;background:#e4f4eb;color:#087b55}.article-thumb img{width:100%;height:100%;object-fit:cover}.article-card small{font-size:8.5px;letter-spacing:.9px;color:#16805b;font-weight:900}.article-card b{display:block;font-size:12px;line-height:1.4;margin:4px 0;color:#214231}.article-card p{font-size:10.5px;color:#7c8a82;margin:0;line-height:1.45}
+.article-list{display:grid;gap:10px}.article-card{display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #e2ebf4;border-radius:17px;cursor:pointer;transition:.15s}.article-card:hover{border-color:#b5d0ed}.article-thumb{width:68px;height:68px;flex:0 0 68px;border-radius:13px;display:grid;place-items:center;overflow:hidden;background:#e1eefc;color:#1d6fd6}.article-thumb img{width:100%;height:100%;object-fit:cover}.article-card small{font-size:8.5px;letter-spacing:.9px;color:#1967c2;font-weight:900}.article-card b{display:block;font-size:12px;line-height:1.4;margin:4px 0;color:#173963}.article-card p{font-size:10.5px;color:#728296;margin:0;line-height:1.45}
 
 /* MUSHAF AL-QURAN STANDAR HAFALAN 604 HALAMAN - 3 BLOK WARNA */
 .mushaf-shell{background:#fdfaf0;border:1px solid #dfd3b2;border-radius:22px;padding:14px;box-shadow:0 12px 32px #3b331914}
 .mushaf-nav-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #e6dcc0;margin-bottom:12px}
-.mushaf-nav-bar select,.mushaf-nav-bar input{border:1px solid #d7cbb0;background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:#243e2d}
+.mushaf-nav-bar select,.mushaf-nav-bar input{border:1px solid #d7cbb0;background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:#18385e}
 .mushaf-page-frame{background:#fffdf6;border:2px solid #cbb782;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 4px #f6efda}
 .mushaf-header-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#7a6434;padding-bottom:10px;border-bottom:1px solid #e5d9b7;margin-bottom:12px}
 .mushaf-surah-banner{text-align:center;background:linear-gradient(90deg,#f5ebd0,#ebd9ad,#f5ebd0);border:1px solid #cbb47c;border-radius:10px;padding:7px 12px;margin:10px 0;font-weight:800;color:#4e3d19;font-size:13px}
-.mushaf-bismillah{text-align:center;font-family:"Amiri Quran","Amiri",serif;font-size:23px;color:#1c3829;margin:6px 0 10px}
+.mushaf-bismillah{text-align:center;font-family:"Amiri Quran","Amiri",serif;font-size:23px;color:#133256;margin:6px 0 10px}
 
 /* 3 Blok Warna Standar Hafalan (Atas, Tengah, Bawah) */
 .mushaf-block{border-radius:12px;padding:12px 13px;margin-bottom:10px;border-right:4px solid transparent;position:relative}
-.mushaf-block-top{background:#effaf4;border-right-color:#159568}
+.mushaf-block-top{background:#eef5fc;border-right-color:#1d6fd6}
 .mushaf-block-mid{background:#fef9ec;border-right-color:#d49e35}
 .mushaf-block-bot{background:#f0f6fc;border-right-color:#3b7bb8}
 .block-badge{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.08em;padding:2px 8px;border-radius:20px;margin-bottom:6px;text-transform:uppercase}
-.mushaf-block-top .block-badge{background:#d5f1e2;color:#0b6b49}
+.mushaf-block-top .block-badge{background:#d4e8fc;color:#124f96}
 .mushaf-block-mid .block-badge{background:#faecc8;color:#8c6111}
 .mushaf-block-bot .block-badge{background:#d9e9fa;color:#225687}
-.mushaf-arabic-flow{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(22px,4.5vw,28px);line-height:2.25;direction:rtl;text-align:justify;color:#172b22}
+.mushaf-arabic-flow{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(22px,4.5vw,28px);line-height:2.25;direction:rtl;text-align:justify;color:#14273d}
 .ayah-num{display:inline-flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:11px;font-weight:800;color:#7a6434;border:1px solid #cbb47c;border-radius:50%;width:24px;height:24px;margin:0 4px;vertical-align:middle;background:#fffdf7}
-.mushaf-trans-item{font-size:12px;line-height:1.65;color:#47594f;margin-top:8px;padding-top:8px;border-top:1px dashed #d5dfd9}
+.mushaf-trans-item{font-size:12px;line-height:1.65;color:#3e526b;margin-top:8px;padding-top:8px;border-top:1px dashed #d0dce8}
 .mushaf-footer-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e5d9b7}
 
 /* Progress & Profile */
-.page-heading{padding:16px 2px 12px}.page-heading h1{font-size:22px;margin:4px 0;color:#153f2e}
+.page-heading{padding:16px 2px 12px}.page-heading h1{font-size:22px;margin:4px 0;color:#123663}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:14px 0}.section-head h2{font-size:17px;margin:0}.section-head p{font-size:11px;color:var(--muted);margin:4px 0 0}.select-child{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-width:210px}
-.child-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}.child-avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(140deg,#dff4e8,#f8e9c5);font-size:21px;font-weight:900;color:var(--deep);flex-shrink:0}.child-info{min-width:0;flex:1}.child-info h3{margin:0;font-size:16px}.child-info p{margin:5px 0 0;font-size:11.5px;color:var(--muted)}.institution-pill{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:5px 10px;border-radius:10px;background:#eef8f2;border:1px solid #d1ebdc;font-size:11.5px;color:#086646;font-weight:800}.institution-pill img{width:20px;height:20px;object-fit:contain;border-radius:5px;background:#fff}.mentor-line{margin-top:8px!important;padding:8px 10px;background:#f4f8f5;border-radius:10px;color:#315c43!important;font-size:11px!important}
-.progress-hero{background:linear-gradient(130deg,#073e2e,#087b55 62%,#1a9b70);color:#fff;border-radius:22px;padding:19px;margin:12px 0 15px}.progress-hero small{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#d4f0e2}.progress-hero h2{font-size:20px;margin:6px 0 4px}.progress-hero p{font-size:11.5px;line-height:1.6;color:#d9f0e5;margin:0}.progress-hero-metrics{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.progress-hero-metrics span{font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:30px;background:#ffffff1c;border:1px solid #ffffff30;display:inline-flex;align-items:center;gap:6px}
+.child-card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}.child-avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(140deg,#dcecfc,#f8e9c5);font-size:21px;font-weight:900;color:var(--deep);flex-shrink:0}.child-info{min-width:0;flex:1}.child-info h3{margin:0;font-size:16px}.child-info p{margin:5px 0 0;font-size:11.5px;color:var(--muted)}.institution-pill{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:5px 10px;border-radius:10px;background:#e8f2fc;border:1px solid #c7def6;font-size:11.5px;color:#1659a8;font-weight:800}.institution-pill img{width:20px;height:20px;object-fit:contain;border-radius:5px;background:#fff}.mentor-line{margin-top:8px!important;padding:8px 10px;background:#f4f8f5;border-radius:10px;color:#254a75!important;font-size:11px!important}
+.progress-hero{background:linear-gradient(130deg,#0b3469,#1d6fd6 62%,#2f88e8);color:#fff;border-radius:22px;padding:19px;margin:12px 0 15px}.progress-hero small{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#cfe4fa}.progress-hero h2{font-size:20px;margin:6px 0 4px}.progress-hero p{font-size:11.5px;line-height:1.6;color:#d4e7fb;margin:0}.progress-hero-metrics{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.progress-hero-metrics span{font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:30px;background:#ffffff1c;border:1px solid #ffffff30;display:inline-flex;align-items:center;gap:6px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px}.stat .ico-box{width:34px;height:34px;border-radius:10px;background:var(--mint);color:var(--green);display:grid;place-items:center}.stat small{display:block;color:var(--muted);font-size:11px;margin-top:10px}.stat strong{font-size:23px;display:block;margin-top:2px;color:var(--deep)}
-.progress-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:12px 0}.progress-card{background:#fff;border:1px solid #e5eee8;border-radius:18px;padding:15px}.progress-card h3{font-size:13.5px;margin:0;color:#214b36}.progress-card .sub{font-size:10.5px;color:#89958d;margin:4px 0 12px}.progress-bars{height:140px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;padding-top:10px;border-bottom:1px solid #e8eee9}.progress-bar-col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.progress-bar-col b{font-size:9.5px;color:#668074}.progress-bar{width:min(28px,70%);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#45b987,#087b55)}.progress-bar-col small{font-size:9.5px;color:#829087}
-.progress-donut-wrap{display:flex;align-items:center;justify-content:center;gap:13px;min-height:140px}.progress-donut{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;position:relative}.progress-donut:after{content:'';position:absolute;inset:13px;background:#fff;border-radius:50%}.progress-donut strong{position:relative;z-index:1;font-size:19px;color:#183f2f}.progress-donut small{position:absolute;z-index:2;top:62px;font-size:7.5px;color:#849189}.progress-status-legend{display:grid;gap:8px;font-size:10px;color:#718079}.progress-status-legend span{display:flex;align-items:center;gap:6px}.progress-status-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.progress-programs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.progress-program{background:#fff;border:1px solid #e5eee8;border-radius:16px;padding:13px}.progress-program small{display:block;font-size:10px;color:#849189;margin-top:8px}.progress-program strong{display:block;font-size:20px;color:#174c36;margin-top:2px}.progress-track{height:6px;background:#edf2ee;border-radius:9px;margin-top:9px;overflow:hidden}.progress-track i{height:100%;display:block;background:linear-gradient(90deg,#087b55,#55bd8c)}
-.history{display:grid;gap:9px;margin-top:10px}.record{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.record-top{display:flex;justify-content:space-between;gap:10px}.record h3{font-size:13px;margin:0}.record time{font-size:10px;color:var(--muted)}.record p{font-size:12px;line-height:1.55;color:#53665c;margin:8px 0 0}.tag{display:inline-flex;background:var(--mint);color:#176044;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:800;margin-top:7px}
+.progress-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:12px 0}.progress-card{background:#fff;border:1px solid #e1eaf3;border-radius:18px;padding:15px}.progress-card h3{font-size:13.5px;margin:0;color:#173b66}.progress-card .sub{font-size:10.5px;color:#7d8c9e;margin:4px 0 12px}.progress-bars{height:140px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;padding-top:10px;border-bottom:1px solid #e2ebf4}.progress-bar-col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.progress-bar-col b{font-size:9.5px;color:#4f6885}.progress-bar{width:min(28px,70%);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#45b987,#1d6fd6)}.progress-bar-col small{font-size:9.5px;color:#768699}
+.progress-donut-wrap{display:flex;align-items:center;justify-content:center;gap:13px;min-height:140px}.progress-donut{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;position:relative}.progress-donut:after{content:'';position:absolute;inset:13px;background:#fff;border-radius:50%}.progress-donut strong{position:relative;z-index:1;font-size:19px;color:#133763}.progress-donut small{position:absolute;z-index:2;top:62px;font-size:7.5px;color:#7b8a9c}.progress-status-legend{display:grid;gap:8px;font-size:10px;color:#6c7c91}.progress-status-legend span{display:flex;align-items:center;gap:6px}.progress-status-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.progress-programs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.progress-program{background:#fff;border:1px solid #e1eaf3;border-radius:16px;padding:13px}.progress-program small{display:block;font-size:10px;color:#7b8a9c;margin-top:8px}.progress-program strong{display:block;font-size:20px;color:#133c70;margin-top:2px}.progress-track{height:6px;background:#e8eff6;border-radius:9px;margin-top:9px;overflow:hidden}.progress-track i{height:100%;display:block;background:linear-gradient(90deg,#1d6fd6,#4d9cf0)}
+.history{display:grid;gap:9px;margin-top:10px}.record{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.record-top{display:flex;justify-content:space-between;gap:10px}.record h3{font-size:13px;margin:0}.record time{font-size:10px;color:var(--muted)}.record p{font-size:12px;line-height:1.55;color:#475c75;margin:8px 0 0}.tag{display:inline-flex;background:var(--mint);color:#176044;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:800;margin-top:7px}
 .tag.warn{background:#fff4e4;color:#8a5b12}.tag.retry{background:#fff0ef;color:#a13e38}
 .block-summary-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.block-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:#f3f8f5;border:1px solid #dce9e1;font-size:10px;font-weight:800;color:#1b563f}
 
 /* Profile Card & Settings */
-.profile-card-full{background:#fff;border:1px solid #e4ece7;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-.profile-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #eef3f0;margin-bottom:14px}
-.profile-avatar{width:52px;height:52px;border-radius:16px;background:#e5f4eb;color:#087b55;display:grid;place-items:center;font-weight:900;font-size:19px}
+.profile-card-full{background:#fff;border:1px solid #dfe8f2;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.profile-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #e9eff6;margin-bottom:14px}
+.profile-avatar{width:52px;height:52px;border-radius:16px;background:#e1eefc;color:#1d6fd6;display:grid;place-items:center;font-weight:900;font-size:19px}
 .profile-detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.p-item{background:#f8fbf9;border:1px solid #e8f0eb;border-radius:12px;padding:11px 13px}
-.p-item small{display:block;font-size:10px;color:#76877e;font-weight:700;margin-bottom:3px}
-.p-item b{font-size:13px;color:#173b2c;word-break:break-word}
+.p-item{background:#f8fbf9;border:1px solid #e2ebf4;border-radius:12px;padding:11px 13px}
+.p-item small{display:block;font-size:10px;color:#6d7e92;font-weight:700;margin-bottom:3px}
+.p-item b{font-size:13px;color:#14355e;word-break:break-word}
 .logout-wide{margin-top:14px;width:100%;border:1px solid #f0d7d5;background:#fff7f6;color:#ad4d45;border-radius:13px;padding:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
 
 /* Modal / Bottom Sheet */
-.modal-overlay{position:fixed;inset:0;background:#0a241b99;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.modal-overlay{position:fixed;inset:0;background:#081c3899;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:60}
 .modal-overlay.open{display:flex}
 .sheet-box{background:#fff;width:min(100%,560px);border-radius:24px 24px 0 0;padding:22px 20px 28px;max-height:88dvh;overflow-y:auto;box-shadow:0 -12px 40px #0003}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.sheet-head h3{margin:0;font-size:17px;color:#143d2d}
+.sheet-head h3{margin:0;font-size:17px;color:#123663}
 .all-menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 
 /* Bottom Navigation */
-.mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fffffffa;backdrop-filter:blur(18px);border-top:1px solid #e5ede7;box-shadow:0 -8px 28px #143c290e}
-.mobile-nav-item{border:0;background:transparent;color:#7e8e85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px}
+.mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fffffffa;backdrop-filter:blur(18px);border-top:1px solid #e0e9f2;box-shadow:0 -8px 28px #122b4d0f}
+.mobile-nav-item{border:0;background:transparent;color:#728296;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px}
 .mobile-nav-item small{font-size:10px;font-weight:800}
-.mobile-nav-item.active{color:#087b55}
-.mobile-nav-item.active .nav-pill{background:#e5f5ec;border-radius:12px;padding:5px 12px}
-.empty{background:#fff;border:1px dashed #cbd9d0;border-radius:16px;padding:24px;text-align:center;color:var(--muted);font-size:12px}
+.mobile-nav-item.active{color:#1d6fd6}
+.mobile-nav-item.active .nav-pill{background:#e2effc;border-radius:12px;padding:5px 12px}
+.empty{background:#fff;border:1px dashed #c6d5e3;border-radius:16px;padding:24px;text-align:center;color:var(--muted);font-size:12px}
 
 @media(min-width:761px){
   .modal-overlay{align-items:center}
@@ -134,7 +134,7 @@
   <div class="auth-shell">
     <div class="auth-brand">
       <div class="brand-mark"><i data-lucide="book-open" class="ico-lg"></i></div>
-      <div><div class="brand">MADEENA <span>QURAN</span></div><small>LEARNING • FAMILY PORTAL</small></div>
+      <div><div class="brand">YPI <span>AT-TARTIL</span></div><small>QURAN LEARNING • FAMILY PORTAL</small></div>
     </div>
     <div class="auth-intro">
       <span class="eyebrow">PORTAL KELUARGA</span>
@@ -147,6 +147,13 @@
       </div>
     </div>
     <div class="login-card">
+      <div id="attartilAuthHeader" style="text-align:center;margin-bottom:14px">
+        <div id="attartilLogoWrap" style="display:flex;justify-content:center;align-items:center;margin-bottom:6px">
+          <img id="attartilLogoImg" alt="Logo YPI AT-TARTIL" style="max-height:56px;max-width:160px;object-fit:contain;display:none">
+          <div id="attartilLogoFallback" style="width:48px;height:48px;border-radius:14px;background:#e2effc;color:#1d6fd6;display:grid;place-items:center"><i data-lucide="book-open" class="ico-lg"></i></div>
+        </div>
+        <div id="basmalahText" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:1.7;color:#123663;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      </div>
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="showLoginTab">Masuk</button>
         <button type="button" class="auth-tab" id="showRegisterTab">Daftar Orang Tua</button>
@@ -188,7 +195,7 @@
     <header class="topbar">
       <div class="brand-lock">
         <div class="brand-lock-icon"><i data-lucide="book-open" class="ico"></i></div>
-        <span>MADEENA QURAN LEARNING</span>
+        <span>YPI AT-TARTIL</span>
       </div>
       <div class="top-actions">
         <span id="parentName" class="muted" style="font-size:12px;font-weight:800"></span>
@@ -200,7 +207,7 @@
     <section id="homeSection" class="app-page active-page">
       <section class="welcome-strip">
         <div>
-          <small>MADEENA FAMILY</small>
+          <small>YPI AT-TARTIL FAMILY</small>
           <h1>Assalamu’alaikum,<br><span id="heroName">Ayah/Bunda</span></h1>
           <p>Ruang tumbuh Qur’ani keluarga.</p>
         </div>
@@ -262,7 +269,7 @@
       <!-- EVENT TERDEKAT DARI SUPER ADMIN -->
       <section class="home-section">
         <div class="home-section-title">
-          <div><h2>Event &amp; Agenda</h2><p>Kegiatan terbaru dari Madeena Quran</p></div>
+          <div><h2>Event &amp; Agenda</h2><p>Kegiatan terbaru dari YPI AT-TARTIL</p></div>
           <a href="event.html" class="section-more" style="text-decoration:none">Semua Event →</a>
         </div>
         <div class="article-list" id="homeEventsList"></div>
@@ -271,7 +278,7 @@
       <!-- GALERI FOTO DARI SUPER ADMIN -->
       <section class="home-section">
         <div class="home-section-title">
-          <div><h2>Galeri Madeena</h2><p>Momen dan cerita dalam bingkai</p></div>
+          <div><h2>Galeri YPI AT-TARTIL</h2><p>Momen dan cerita dalam bingkai</p></div>
           <span class="section-more">Geser</span>
         </div>
         <div class="photo-row" id="homePhotosRow"></div>
@@ -314,8 +321,8 @@
           <div style="display:flex;align-items:center;gap:12px">
             <div class="profile-avatar" id="profileInitials">AB</div>
             <div>
-              <b id="profileDisplayName" style="font-size:16px;color:#143d2d">Ayah/Bunda</b>
-              <p style="margin:2px 0 0;font-size:11px;color:#718079">Akun Wali Santri Terdaftar</p>
+              <b id="profileDisplayName" style="font-size:16px;color:#123663">Ayah/Bunda</b>
+              <p style="margin:2px 0 0;font-size:11px;color:#6c7c91">Akun Wali Santri Terdaftar</p>
             </div>
           </div>
           <button type="button" class="btn light" id="openProfileSettingsBtn">
@@ -340,14 +347,14 @@
         </div>
         <div class="field">
           <label>Lembaga</label>
-          <select id="profileInstitution" style="width:100%;padding:12px;border:1px solid #dbe5df;border-radius:12px;background:#fff">
+          <select id="profileInstitution" style="width:100%;padding:12px;border:1px solid #d6e0ec;border-radius:12px;background:#fff">
             <option value="">Memuat daftar lembaga...</option>
           </select>
         </div>
         <button class="btn" id="requestInstitutionBtn" type="button">
           <i data-lucide="send" class="ico"></i> Pilih / Ajukan ke Lembaga
         </button>
-        <div id="institutionRequestStatus" style="font-size:11.5px;color:#53665c;margin-top:10px"></div>
+        <div id="institutionRequestStatus" style="font-size:11.5px;color:#475c75;margin-top:10px"></div>
       </section>
 
       <button class="logout-wide" id="logoutBtnProfile" type="button">
@@ -361,8 +368,8 @@
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
           <button type="button" class="btn light" id="readerBack"><i data-lucide="arrow-left" class="ico"></i> Kembali</button>
           <div>
-            <small style="font-size:9.5px;font-weight:900;letter-spacing:.1em;color:#16805b">MADEENA QURAN LEARNING</small>
-            <h1 id="readerTitle" style="margin:2px 0;font-size:20px;color:#153f2e">Mushaf Al-Qur’an</h1>
+            <small style="font-size:9.5px;font-weight:900;letter-spacing:.1em;color:#1967c2">YPI AT-TARTIL</small>
+            <h1 id="readerTitle" style="margin:2px 0;font-size:20px;color:#123663">Mushaf Al-Qur’an</h1>
           </div>
         </div>
 
@@ -373,13 +380,13 @@
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <select id="mushafSurahSelect" aria-label="Pilih Surat" style="max-width:165px"></select>
                 <div style="display:flex;align-items:center;gap:5px">
-                  <span style="font-size:11px;font-weight:800;color:#6c5c38">Hal:</span>
+                  <span style="font-size:11px;font-weight:800;color:#485d78">Hal:</span>
                   <input id="mushafPageInput" type="number" min="1" max="604" value="1" style="width:72px;text-align:center">
                   <button type="button" class="btn" id="mushafGoBtn" style="padding:8px 12px;font-size:12px">Buka</button>
                 </div>
               </div>
               <div style="display:flex;gap:8px;align-items:center">
-                <label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#385b49;cursor:pointer">
+                <label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#284b73;cursor:pointer">
                   <input type="checkbox" id="mushafTransToggle"> Terjemah
                 </label>
                 <button type="button" class="btn light" id="mushafBookmarkBtn" style="padding:7px 10px;font-size:11px" title="Tandai halaman terakhir dibaca">
@@ -415,15 +422,15 @@
 
         <!-- HADITS (AKSES DARI MENU LAINNYA) -->
         <section id="hadithModule" class="hidden">
-          <div style="background:#fff;border:1px solid #e5eee8;border-radius:18px;padding:16px">
+          <div style="background:#fff;border:1px solid #e1eaf3;border-radius:18px;padding:16px">
             <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-              <select id="hadithBook" style="flex:1;padding:10px;border:1px solid #dbe5df;border-radius:10px">
+              <select id="hadithBook" style="flex:1;padding:10px;border:1px solid #d6e0ec;border-radius:10px">
                 <option value="bukhari">Shahih Bukhari</option>
                 <option value="muslim">Shahih Muslim</option>
                 <option value="abu-daud">Sunan Abu Daud</option>
                 <option value="tirmidzi">Jami' At-Tirmidzi</option>
               </select>
-              <input id="hadithNumber" type="number" min="1" value="1" style="width:85px;padding:10px;border:1px solid #dbe5df;border-radius:10px">
+              <input id="hadithNumber" type="number" min="1" value="1" style="width:85px;padding:10px;border:1px solid #d6e0ec;border-radius:10px">
               <button type="button" class="btn" id="hadithGo">Buka</button>
             </div>
             <div id="hadithText" style="line-height:1.9"></div>
@@ -457,7 +464,7 @@
 <div class="modal-overlay" id="moreMenuModal">
   <div class="sheet-box">
     <div class="sheet-head">
-      <h3>Semua Menu Madeena</h3>
+      <h3>Semua Menu YPI AT-TARTIL</h3>
       <button type="button" class="btn light" id="closeMoreMenu" style="padding:7px 11px"><i data-lucide="x" class="ico"></i></button>
     </div>
     <div class="all-menu-grid">
@@ -572,10 +579,28 @@ function mergeLearningRecords(viewRows, directRows){
 /* ================= KONTEN DINAMIS DARI SUPER ADMIN ================= */
 async function loadPortalContents(){
   const {data,error}=await db.from('portal_contents').select('*').eq('is_published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
-  if(!error && data){
-    portalContents=data;
-    renderHomeDynamicSections();
+  let rows = (!error && Array.isArray(data)) ? [...data] : [];
+  if(!rows.some(x=>x.content_type==='event')){
+    try{
+      const evRes=await db.from('events').select('*').order('created_at',{ascending:false}).limit(6);
+      if(!evRes.error && Array.isArray(evRes.data) && evRes.data.length){
+        evRes.data.forEach(ev=>{
+          rows.push({
+            id: ev.id || '',
+            content_type: 'event',
+            category: ev.category || 'EVENT YPI AT-TARTIL',
+            title: ev.title || ev.name || 'Agenda Kegiatan',
+            subtitle: ev.subtitle || ev.description || '',
+            body: ev.body || ev.description || '',
+            event_date: ev.event_date || ev.start_at || ev.date || null,
+            event_location: ev.event_location || ev.location || ''
+          });
+        });
+      }
+    }catch(e){}
   }
+  portalContents=rows;
+  renderHomeDynamicSections();
 }
 
 function openContentModalById(id){
@@ -593,8 +618,8 @@ function openContentModalById(id){
       mediaHtml=`<img style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:14px" src="${esc(item.media_url)}">`;
     }
   }
-  const eventBox=item.content_type==='event'?`<div style="background:#eef8f2;border:1px solid #cbe7d7;border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:#124d37"><b>Waktu:</b> ${item.event_date?new Date(item.event_date).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'Segera diumumkan'}<br><b>Lokasi:</b> ${esc(item.event_location||'Online / Lembaga')}</div>`:'';
-  $('detailModalBody').innerHTML=`${mediaHtml}${eventBox}<p style="font-size:13px;line-height:1.75;color:#384d43;white-space:pre-line;margin:0">${esc(item.body||item.subtitle||'')}</p>`;
+  const eventBox=item.content_type==='event'?`<div style="background:#e8f2fc;border:1px solid #c4dcf5;border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:#114685"><b>Waktu:</b> ${item.event_date?new Date(item.event_date).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'Segera diumumkan'}<br><b>Lokasi:</b> ${esc(item.event_location||'Online / Lembaga')}</div>`:'';
+  $('detailModalBody').innerHTML=`${mediaHtml}${eventBox}<p style="font-size:13px;line-height:1.75;color:#2d435e;white-space:pre-line;margin:0">${esc(item.body||item.subtitle||'')}</p>`;
   $('contentDetailModal').classList.add('open');
 }
 $('closeDetailModal').addEventListener('click',()=>$('contentDetailModal').classList.remove('open'));
@@ -617,25 +642,31 @@ function renderHomeDynamicSections(){
   const videos=portalContents.filter(x=>x.content_type==='video');
   const vClasses=['reel-a','reel-b','reel-c'];
   $('homeVideosRow').innerHTML=(videos.length?videos:[
-    {id:'',category:'ADAB & AKHLAK',title:'Menumbuhkan cinta Al-Qur’an di rumah',subtitle:'Video pembelajaran'},
-    {id:'',category:'TIPS ORANG TUA',title:'Temani anak belajar dengan bahagia',subtitle:'Video inspirasi'}
-  ]).map((v,i)=>`
+    {id:'',category:'TAHSIN & TARTIL',title:'Panduan Makharijul Huruf di Rumah',subtitle:'Konten Video Pembimbing'},
+    {id:'',category:'TAHFIDZ ANAK',title:'Metode Murajaah Ringan Setiap Hari',subtitle:'Konten Video Pembimbing'},
+    {id:'',category:'ADAB KELUARGA',title:'Membiasakan Tilawah Bersama Buah Hati',subtitle:'Konten Video Pembimbing'}
+  ]).map((v,i)=>{
+    const ytMatch=(v.media_url||'').match(/(?:v=|youtu\.be\/|embed\/)([^&?\/"]+)/i);
+    const ytThumb=ytMatch?`https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`:'';
+    const bgImg=ytThumb||(v.media_url && !/\.mp4|\.webm|\.mov/i.test(v.media_url)?v.media_url:'');
+    return `
     <article class="reel-card" ${v.id?`onclick="openContentModalById('${v.id}')"`:''}>
-      <div class="reel-art ${vClasses[i%3]}" style="${v.media_url && !/youtube|mp4/i.test(v.media_url)?`background-image:url('${esc(v.media_url)}')`:''}">
+      <div class="reel-art ${vClasses[i%3]}" style="${bgImg?`background-image:url('${esc(bgImg)}')`:''}">
         <span class="reel-play"><i data-lucide="play" class="ico"></i></span>
         <small>${esc(v.category||'VIDEO')}</small>
       </div>
       <b>${esc(v.title)}</b>
       <small>${esc(v.subtitle||'Video pilihan')}</small>
-    </article>`).join('');
+    </article>`}).join('');
 
   // 3. Events
   const events=portalContents.filter(x=>x.content_type==='event');
-  $('homeEventsList').innerHTML=(events.length?events.slice(0,3):[
-    {id:'',category:'EVENT MADEENA',title:'Munaqasyah & Apresiasi Santri',subtitle:'Klik menu Event untuk melihat jadwal kegiatan terbaru.'}
+  $('homeEventsList').innerHTML=(events.length?events.slice(0,5):[
+    {id:'',category:'AGENDA YPI AT-TARTIL',title:'Simak & Munaqasyah Hafalan Santri',subtitle:'Agenda pembinaan & evaluasi bersama pembimbing.'},
+    {id:'',category:'KAJIAN WALI SANTRI',title:'Sinergi Orang Tua & Pembimbing di Rumah',subtitle:'Sesi berbagi praktik pendampingan belajar Al-Qur’an.'}
   ]).map(ev=>`
     <article class="article-card" onclick="${ev.id?`openContentModalById('${ev.id}')`:`window.location.href='event.html'`}">
-      <div class="article-thumb" style="background:#fff2d9;color:#a66c16"><i data-lucide="calendar-days" class="ico-lg"></i></div>
+      <div class="article-thumb" style="background:#e2effc;color:#1d6fd6"><i data-lucide="calendar-days" class="ico-lg"></i></div>
       <div>
         <small>${esc(ev.category||'EVENT')}</small>
         <b>${esc(ev.title)}</b>
@@ -855,7 +886,7 @@ function renderChild(){
  const monthCounts=monthKeys.map(m=>records.filter(r=>String(r.assessment_date||r.created_at||'').slice(0,7)===m.key).length),maxMonth=Math.max(...monthCounts,1);
  const monthBars=monthKeys.map((m,i)=>`<div class="progress-bar-col"><b>${monthCounts[i]}</b><div class="progress-bar" style="height:${Math.max(4,Math.round(monthCounts[i]/maxMonth*100))}px"></div><small>${m.label}</small></div>`).join('');
  const norm=s=>String(s||'').toLowerCase(),positive=records.filter(r=>['lanjut','lancar','hafal','murojaah'].includes(norm(r.status))).length,repeat=records.filter(r=>['ulang','perlu_ulang','perbaiki','belum_setor'].includes(norm(r.status))).length,other=Math.max(0,total-positive-repeat),pct=total?Math.round(positive/total*100):0;
- const p1=total?positive/total*100:0,p2=total?repeat/total*100:0,donut=total?`conic-gradient(#159568 0 ${p1}%,#e6b75b ${p1}% ${p1+p2}%,#dce8e1 ${p1+p2}% 100%)`:'conic-gradient(#e7eee9 0 100%)';
+ const p1=total?positive/total*100:0,p2=total?repeat/total*100:0,donut=total?`conic-gradient(#1d6fd6 0 ${p1}%,#e6b75b ${p1}% ${p1+p2}%,#dce8e1 ${p1+p2}% 100%)`:'conic-gradient(#e7eee9 0 100%)';
 
  $('childPanel').innerHTML=`
  <section class="child-card">
@@ -886,10 +917,10 @@ function renderChild(){
  </div>
  <div class="progress-grid">
    <section class="progress-card"><h3>Aktivitas 6 Bulan Terakhir</h3><p class="sub">Jumlah catatan pembelajaran per bulan.</p><div class="progress-bars">${monthBars}</div></section>
-   <section class="progress-card"><h3>Ringkasan Hasil Penilaian</h3><p class="sub">Komposisi status penilaian (Lanjut, Perbaiki, Ulang).</p><div class="progress-donut-wrap"><div class="progress-donut" style="background:${donut}"><strong>${total?pct+'%':'—'}</strong><small>LANJUT</small></div><div class="progress-status-legend"><span><i style="background:#159568"></i>Lanjut / Hafal: <b>${positive}</b></span><span><i style="background:#e6b75b"></i>Perbaiki / Ulangi: <b>${repeat}</b></span><span><i style="background:#dce8e1"></i>Lainnya: <b>${other}</b></span></div></div></section>
+   <section class="progress-card"><h3>Ringkasan Hasil Penilaian</h3><p class="sub">Komposisi status penilaian (Lanjut, Perbaiki, Ulang).</p><div class="progress-donut-wrap"><div class="progress-donut" style="background:${donut}"><strong>${total?pct+'%':'—'}</strong><small>LANJUT</small></div><div class="progress-status-legend"><span><i style="background:#1d6fd6"></i>Lanjut / Hafal: <b>${positive}</b></span><span><i style="background:#e6b75b"></i>Perbaiki / Ulangi: <b>${repeat}</b></span><span><i style="background:#dce8e1"></i>Lainnya: <b>${other}</b></span></div></div></section>
  </div>
  <div class="progress-programs">${types.map(t=>`<div class="progress-program"><div class="ico-box"><i data-lucide="${t.icon}" class="ico"></i></div><small>${t.label}</small><strong>${count(t.key)}</strong><div class="progress-track"><i style="width:${Math.round(count(t.key)/maxType*100)}%"></i></div></div>`).join('')}</div>
- <h3 style="font-size:15px;margin:18px 0 8px;color:#173e2e">Riwayat Penilaian Terbaru</h3>
+ <h3 style="font-size:15px;margin:18px 0 8px;color:#133763">Riwayat Penilaian Terbaru</h3>
  <div class="history">${latest||'<div class="empty">Belum ada catatan pembelajaran untuk santri ini.</div>'}</div>`;
  renderIcons();
 }
@@ -1013,7 +1044,7 @@ const MATSURAT_ITEMS=[
 ];
 function loadMatsurat(){
   $('matsuratText').innerHTML=`<h3 style="text-align:center;color:#7a6434;margin-top:0">AL-MA’TSURAT SUGHRA</h3>`+
-    MATSURAT_ITEMS.map(m=>`<div style="padding:14px 0;border-bottom:1px solid #ece3c8"><b style="font-size:12px;color:#7a6434">${esc(m.title)}</b><div style="font-family:'Amiri',serif;font-size:24px;line-height:2;direction:rtl;text-align:right;margin:8px 0">${m.ar}</div><p style="font-size:12px;color:#53665c;margin:0">${esc(m.id)}</p></div>`).join('');
+    MATSURAT_ITEMS.map(m=>`<div style="padding:14px 0;border-bottom:1px solid #ece3c8"><b style="font-size:12px;color:#7a6434">${esc(m.title)}</b><div style="font-family:'Amiri',serif;font-size:24px;line-height:2;direction:rtl;text-align:right;margin:8px 0">${m.ar}</div><p style="font-size:12px;color:#475c75;margin:0">${esc(m.id)}</p></div>`).join('');
 }
 async function loadHadith(){
   const book=$('hadithBook').value,num=$('hadithNumber').value||1;
@@ -1023,7 +1054,7 @@ async function loadHadith(){
     const j=await res.json();
     const h=j?.data?.contents;
     if(!h) throw new Error('Hadits tidak ditemukan');
-    $('hadithText').innerHTML=`<div style="font-family:'Amiri',serif;font-size:24px;direction:rtl;text-align:right;margin-bottom:12px">${h.arab}</div><p style="font-size:13px;color:#384d43">${esc(h.id)}</p>`;
+    $('hadithText').innerHTML=`<div style="font-family:'Amiri',serif;font-size:24px;direction:rtl;text-align:right;margin-bottom:12px">${h.arab}</div><p style="font-size:13px;color:#2d435e">${esc(h.id)}</p>`;
   }catch(e){$('hadithText').innerHTML='Gagal memuat hadits: '+esc(e.message);}
 }
 $('hadithGo').addEventListener('click',loadHadith);
@@ -1122,8 +1153,29 @@ const doLogout=async()=>{await db.auth.signOut();currentUser=null;showLogin();};
 $('logoutBtn').addEventListener('click',doLogout);
 $('logoutBtnProfile').addEventListener('click',doLogout);
 
+async function loadAttartilLogoFromDB(){
+  try{
+    const {data,error}=await db.from('institutions').select('name,logo_url').ilike('name','%tartil%').not('logo_url','is',null).limit(1);
+    let logoUrl = (!error && data && data[0]?.logo_url) ? data[0].logo_url : '';
+    if(!logoUrl){
+      const fb=await db.from('portal_contents').select('media_url,title,category').or('title.ilike.%tartil%,category.ilike.%tartil%,title.ilike.%logo%').not('media_url','is',null).limit(1);
+      if(!fb.error && fb.data && fb.data[0]?.media_url) logoUrl = fb.data[0].media_url;
+    }
+    if(logoUrl){
+      const img=$('attartilLogoImg');
+      const fbBox=$('attartilLogoFallback');
+      if(img){
+        img.src=logoUrl;
+        img.onload=()=>{ img.style.display='block'; if(fbBox) fbBox.style.display='none'; };
+        img.onerror=()=>{ img.style.display='none'; if(fbBox) fbBox.style.display='grid'; };
+      }
+    }
+  }catch(e){}
+}
+
 (async()=>{
   renderIcons();
+  loadAttartilLogoFromDB();
   try{
     const {data:{session},error}=await db.auth.getSession();
     if(error)throw error;
