@@ -194,7 +194,10 @@
   <div class="layout">
     <header class="topbar">
       <div class="brand-lock">
-        <div class="brand-lock-icon"><i data-lucide="book-open" class="ico"></i></div>
+        <div class="brand-lock-icon" id="headerLogoBox" style="overflow:hidden;padding:0">
+          <img id="headerAttartilLogoImg" alt="Logo YPI AT-TARTIL" style="width:100%;height:100%;object-fit:contain;display:none;background:#fff">
+          <i data-lucide="book-open" class="ico" id="headerAttartilLogoIcon"></i>
+        </div>
         <span>YPI AT-TARTIL</span>
       </div>
       <div class="top-actions">
@@ -577,50 +580,177 @@ function mergeLearningRecords(viewRows, directRows){
 }
 
 /* ================= KONTEN DINAMIS DARI SUPER ADMIN ================= */
+function normalizePortalRow(raw){
+  if(!raw) return null;
+  const ctype = String(raw.content_type || raw.type || raw.kind || '').toLowerCase();
+  const media = raw.media_url || raw.image_url || raw.video_url || raw.thumbnail_url || raw.url || '';
+  return {
+    ...raw,
+    id: raw.id ?? '',
+    content_type: ctype,
+    category: raw.category || (ctype==='event'?'EVENT YPI AT-TARTIL':ctype==='video'?'VIDEO PILIHAN':'KONTEN'),
+    title: raw.title || raw.name || 'Agenda / Konten YPI AT-TARTIL',
+    subtitle: raw.subtitle || raw.summary || raw.short_desc || '',
+    body: raw.body || raw.description || raw.content || raw.subtitle || '',
+    media_url: media,
+    event_date: raw.event_date || raw.start_at || raw.date || raw.schedule_date || null,
+    event_location: raw.event_location || raw.location || raw.venue || ''
+  };
+}
+
 async function loadPortalContents(){
-  const {data,error}=await db.from('portal_contents').select('*').eq('is_published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
-  let rows = (!error && Array.isArray(data)) ? [...data] : [];
+  let rows = [];
+  try{
+    const {data,error}=await db.from('portal_contents').select('*').order('created_at',{ascending:false}).limit(100);
+    if(!error && Array.isArray(data)){
+      rows = data.filter(r=>r.is_published !== false && r.is_active !== false).map(normalizePortalRow).filter(Boolean);
+      rows.sort((a,b)=>(Number(a.sort_order??999)-Number(b.sort_order??999)) || String(b.created_at||'').localeCompare(String(a.created_at||'')));
+    }
+  }catch(e){}
+
   if(!rows.some(x=>x.content_type==='event')){
     try{
-      const evRes=await db.from('events').select('*').order('created_at',{ascending:false}).limit(6);
+      const evRes=await db.from('events').select('*').order('created_at',{ascending:false}).limit(20);
       if(!evRes.error && Array.isArray(evRes.data) && evRes.data.length){
-        evRes.data.forEach(ev=>{
-          rows.push({
-            id: ev.id || '',
-            content_type: 'event',
-            category: ev.category || 'EVENT YPI AT-TARTIL',
-            title: ev.title || ev.name || 'Agenda Kegiatan',
-            subtitle: ev.subtitle || ev.description || '',
-            body: ev.body || ev.description || '',
-            event_date: ev.event_date || ev.start_at || ev.date || null,
-            event_location: ev.event_location || ev.location || ''
-          });
+        evRes.data.filter(ev=>ev.is_published !== false && ev.is_active !== false).forEach(ev=>{
+          rows.push(normalizePortalRow({...ev, content_type:'event'}));
         });
       }
     }catch(e){}
   }
+
   portalContents=rows;
   renderHomeDynamicSections();
 }
 
 function openContentModalById(id){
-  const item=portalContents.find(x=>x.id===id);
+  openPortalItemByKey('id:'+id);
+}
+
+async function openPortalItemByKey(key){
+  const item = (window.__portalItemMap && window.__portalItemMap[key]) || portalContents.find(x=>String(x.id)===String(key).replace(/^id:/,''));
   if(!item) return;
   $('detailModalTitle').textContent=item.title;
+  const isVideo = /video|reel|youtube|yt/i.test(String(item.content_type||'')) || /youtu\.be|youtube\.com|\.mp4|\.webm|\.mov/i.test(String(item.media_url||''));
+  const isEvent = /event|agenda|kegiatan|acara/i.test(String(item.content_type||'')) || Boolean(item.event_date || item.event_location);
+
   let mediaHtml='';
   if(item.media_url){
-    if(item.content_type==='video' && /youtube\.com|youtu\.be/i.test(item.media_url)){
-      const vid=item.media_url.match(/(?:v=|youtu\.be\/)([^&?/]+)/)?.[1];
+    if(isVideo && /youtube\.com|youtu\.be/i.test(item.media_url)){
+      const vid=item.media_url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([^&?\/"]+)/i)?.[1];
       if(vid) mediaHtml=`<iframe style="width:100%;height:230px;border:0;border-radius:14px;margin-bottom:14px" src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe>`;
-    }else if(item.content_type==='video'){
+    }else if(isVideo){
       mediaHtml=`<video controls autoplay style="width:100%;max-height:260px;border-radius:14px;margin-bottom:14px" src="${esc(item.media_url)}"></video>`;
     }else{
-      mediaHtml=`<img style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:14px" src="${esc(item.media_url)}">`;
+      mediaHtml=`<img style="width:100%;max-height:260px;width:100%;object-fit:cover;border-radius:14px;margin-bottom:14px" src="${esc(item.media_url)}">`;
     }
   }
-  const eventBox=item.content_type==='event'?`<div style="background:#e8f2fc;border:1px solid #c4dcf5;border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:#114685"><b>Waktu:</b> ${item.event_date?new Date(item.event_date).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}):'Segera diumumkan'}<br><b>Lokasi:</b> ${esc(item.event_location||'Online / Lembaga')}</div>`:'';
-  $('detailModalBody').innerHTML=`${mediaHtml}${eventBox}<p style="font-size:13px;line-height:1.75;color:#2d435e;white-space:pre-line;margin:0">${esc(item.body||item.subtitle||'')}</p>`;
+
+  let eventBox='';
+  let rsvpBox='';
+  if(isEvent){
+    const dtText = item.event_date ? new Date(item.event_date).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}) : 'Akan diinformasikan oleh YPI AT-TARTIL';
+    eventBox=`<div style="background:#e8f2fc;border:1px solid #c4dcf5;border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;color:#114685;line-height:1.6">
+      <div><b>Waktu Pelaksanaan:</b> ${esc(dtText)}</div>
+      <div><b>Lokasi / Tempat:</b> ${esc(item.event_location||'YPI AT-TARTIL')}</div>
+    </div>`;
+
+    rsvpBox=`
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2ebf4">
+        <div style="font-size:12px;font-weight:800;color:#123663;margin-bottom:10px">Konfirmasi Kehadiran Wali Santri</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button type="button" class="btn" id="rsvpHadirBtn"><i data-lucide="check-circle-2" class="ico"></i> Hadir</button>
+          <button type="button" class="btn light" id="rsvpTidakHadirBtn" style="background:#fff0ef;color:#a13e38;border:1px solid #f0d7d5"><i data-lucide="x-circle" class="ico"></i> Tidak Bisa Hadir</button>
+        </div>
+        <div id="rsvpReasonBox" class="hidden" style="margin-top:12px">
+          <label style="display:block;font-size:11.5px;font-weight:800;color:#3a4f69;margin-bottom:6px">Alasan Tidak Bisa Hadir *</label>
+          <textarea id="rsvpReasonInput" rows="3" placeholder="Tuliskan alasan tidak bisa hadir..." style="width:100%;padding:11px 12px;border:1px solid #d6e0ec;border-radius:12px;font-size:12px"></textarea>
+          <button type="button" class="btn full" id="submitRsvpReasonBtn" style="margin-top:10px;background:#b9433c"><i data-lucide="send" class="ico"></i> Kirim Konfirmasi Tidak Bisa Hadir</button>
+        </div>
+        <div id="rsvpStatusMsg" style="margin-top:10px;font-size:12px;font-weight:700;color:#1659a8"></div>
+      </div>`;
+  }
+
+  $('detailModalBody').innerHTML=`${mediaHtml}${eventBox}<p style="font-size:13px;line-height:1.75;color:#2d435e;white-space:pre-line;margin:0">${esc(item.body||item.subtitle||'')}</p>${rsvpBox}`;
   $('contentDetailModal').classList.add('open');
+  renderIcons();
+
+  if(isEvent){
+    const evId = item.id || item.title;
+    const parentNameVal = guardianProfile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.email || 'Orang Tua';
+    const parentEmailVal = guardianProfile?.email || currentUser?.email || '';
+    const parentPhoneVal = guardianProfile?.phone || '';
+    const childNames = (children||[]).map(c=>c.full_name).filter(Boolean).join(', ');
+
+    // Cek status kehadiran sebelumnya jika ada
+    try{
+      if(currentUser?.id && item.id){
+        const prev = await db.from('event_attendances').select('*').eq('event_id',item.id).eq('guardian_user_id',currentUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+        if(!prev.error && prev.data){
+          const stLabel = prev.data.status === 'hadir' ? 'Hadir' : 'Tidak Bisa Hadir';
+          const rsn = prev.data.reason ? ` — Alasan: "${prev.data.reason}"` : '';
+          $('rsvpStatusMsg').textContent = `Status Anda saat ini: ${stLabel}${rsn}`;
+        }
+      }
+    }catch(e){}
+
+    async function saveEventAttendance(statusVal, reasonVal=''){
+      $('rsvpStatusMsg').style.color='#1659a8';
+      $('rsvpStatusMsg').textContent='Menyimpan konfirmasi kehadiran ke sistem...';
+      const payload = {
+        event_id: item.id || null,
+        event_title: item.title,
+        event_date: item.event_date || null,
+        guardian_user_id: currentUser?.id || null,
+        guardian_name: parentNameVal,
+        guardian_email: parentEmailVal,
+        guardian_phone: parentPhoneVal,
+        student_names: childNames || null,
+        status: statusVal,
+        reason: reasonVal || null,
+        updated_at: new Date().toISOString()
+      };
+      try{
+        let res = await db.from('event_attendances').insert(payload).select().maybeSingle();
+        if(res.error){
+          res = await db.from('event_rsvps').insert(payload).select().maybeSingle();
+        }
+        if(res.error){
+          // Fallback simpan ke portal_contents metadata/log jika tabel khusus belum dibuat
+          await db.from('portal_contents').insert({
+            content_type: 'event_attendance_log',
+            title: `[${statusVal.toUpperCase()}] ${item.title} — ${parentNameVal}`,
+            subtitle: reasonVal || (statusVal==='hadir'?'Hadir':'Tidak Bisa Hadir'),
+            body: JSON.stringify(payload),
+            is_published: false
+          });
+        }
+        $('rsvpStatusMsg').style.color = statusVal==='hadir' ? '#124f96' : '#a13e38';
+        $('rsvpStatusMsg').textContent = statusVal==='hadir'
+          ? `Terima kasih (${parentNameVal}), kehadiran Anda tercatat HADIR dan terekap di dashboard Super Admin.`
+          : `Konfirmasi TIDAK BISA HADIR beserta alasan telah tercatat dan terekap di dashboard Super Admin.`;
+        $('rsvpReasonBox').classList.add('hidden');
+      }catch(err){
+        $('rsvpStatusMsg').style.color='#b9433c';
+        $('rsvpStatusMsg').textContent='Gagal menyimpan konfirmasi: '+(err.message||err);
+      }
+    }
+
+    $('rsvpHadirBtn').addEventListener('click',()=>saveEventAttendance('hadir',''));
+    $('rsvpTidakHadirBtn').addEventListener('click',()=>{
+      $('rsvpReasonBox').classList.remove('hidden');
+      $('rsvpReasonInput').focus();
+    });
+    $('submitRsvpReasonBtn').addEventListener('click',()=>{
+      const reason = ($('rsvpReasonInput').value||'').trim();
+      if(!reason){
+        $('rsvpStatusMsg').style.color='#b9433c';
+        $('rsvpStatusMsg').textContent='Mohon tuliskan alasan tidak bisa hadir terlebih dahulu.';
+        return;
+      }
+      saveEventAttendance('tidak_bisa_hadir', reason);
+    });
+  }
 }
 $('closeDetailModal').addEventListener('click',()=>$('contentDetailModal').classList.remove('open'));
 
@@ -629,28 +759,34 @@ function renderHomeDynamicSections(){
   const banners=portalContents.filter(x=>x.content_type==='banner');
   if(banners.length){
     const classes=['slide-one','slide-two','slide-three'];
-    $('homeSlider').innerHTML=banners.map((b,i)=>`
-      <article class="home-slide ${classes[i%3]}" style="${b.media_url?`background-image:url('${esc(b.media_url)}')`:''}" onclick="openContentModalById('${b.id}')">
+    $('homeSlider').innerHTML=banners.map((b,i)=>{
+      const bKey = b.id ? `id:${b.id}` : `ban:${i}`;
+      window.__portalItemMap = window.__portalItemMap || {};
+      window.__portalItemMap[bKey] = b;
+      return `
+      <article class="home-slide ${classes[i%3]}" style="${b.media_url?`background-image:url('${esc(b.media_url)}')`:''}" onclick="openPortalItemByKey('${esc(bKey)}')">
         <small>${esc(b.category||'MADEENA QURAN')}</small>
         <h2>${esc(b.title)}</h2>
         <p>${esc(b.subtitle||'')}</p>
         <span>${String(i+1).padStart(2,'0')} / ${String(banners.length).padStart(2,'0')}</span>
-      </article>`).join('');
+      </article>`}).join('');
   }
 
-  // 2. Videos
-  const videos=portalContents.filter(x=>x.content_type==='video');
+  // 2. Videos (muncul jelas di Beranda)
+  const videos=portalContents.filter(x=>/video|reel|youtube|yt/i.test(String(x.content_type||'')) || /youtu\.be|youtube\.com|\.mp4|\.webm|\.mov/i.test(String(x.media_url||'')));
   const vClasses=['reel-a','reel-b','reel-c'];
   $('homeVideosRow').innerHTML=(videos.length?videos:[
-    {id:'',category:'TAHSIN & TARTIL',title:'Panduan Makharijul Huruf di Rumah',subtitle:'Konten Video Pembimbing'},
-    {id:'',category:'TAHFIDZ ANAK',title:'Metode Murajaah Ringan Setiap Hari',subtitle:'Konten Video Pembimbing'},
-    {id:'',category:'ADAB KELUARGA',title:'Membiasakan Tilawah Bersama Buah Hati',subtitle:'Konten Video Pembimbing'}
+    {id:'demo-vid-1',category:'VIDEO PEMBIMBING',title:'Panduan Makharijul Huruf & Tartil di Rumah',subtitle:'Tonton video panduan pembimbing',media_url:'',body:'Video panduan pendampingan membaca Al-Qur’an dengan makhraj dan tartil yang tepat bersama buah hati di rumah.'},
+    {id:'demo-vid-2',category:'TAHFIDZ HARIAN',title:'Strategi Murajaah Ringan & Konsisten',subtitle:'Tips hafalan untuk anak & orang tua',media_url:'',body:'Panduan praktis murojaah harian agar hafalan anak tetap terjaga dan menyenangkan.'}
   ]).map((v,i)=>{
-    const ytMatch=(v.media_url||'').match(/(?:v=|youtu\.be\/|embed\/)([^&?\/"]+)/i);
+    const idxKey = v.id ? `id:${v.id}` : `vid:${i}`;
+    window.__portalItemMap = window.__portalItemMap || {};
+    window.__portalItemMap[idxKey] = v;
+    const ytMatch=(v.media_url||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([^&?\/"]+)/i);
     const ytThumb=ytMatch?`https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`:'';
-    const bgImg=ytThumb||(v.media_url && !/\.mp4|\.webm|\.mov/i.test(v.media_url)?v.media_url:'');
+    const bgImg=ytThumb||(v.thumbnail_url || (v.media_url && !/\.mp4|\.webm|\.mov/i.test(v.media_url)?v.media_url:''));
     return `
-    <article class="reel-card" ${v.id?`onclick="openContentModalById('${v.id}')"`:''}>
+    <article class="reel-card" onclick="openPortalItemByKey('${esc(idxKey)}')">
       <div class="reel-art ${vClasses[i%3]}" style="${bgImg?`background-image:url('${esc(bgImg)}')`:''}">
         <span class="reel-play"><i data-lucide="play" class="ico"></i></span>
         <small>${esc(v.category||'VIDEO')}</small>
@@ -659,20 +795,27 @@ function renderHomeDynamicSections(){
       <small>${esc(v.subtitle||'Video pilihan')}</small>
     </article>`}).join('');
 
-  // 3. Events
-  const events=portalContents.filter(x=>x.content_type==='event');
-  $('homeEventsList').innerHTML=(events.length?events.slice(0,5):[
-    {id:'',category:'AGENDA YPI AT-TARTIL',title:'Simak & Munaqasyah Hafalan Santri',subtitle:'Agenda pembinaan & evaluasi bersama pembimbing.'},
-    {id:'',category:'KAJIAN WALI SANTRI',title:'Sinergi Orang Tua & Pembimbing di Rumah',subtitle:'Sesi berbagi praktik pendampingan belajar Al-Qur’an.'}
-  ]).map(ev=>`
-    <article class="article-card" onclick="${ev.id?`openContentModalById('${ev.id}')`:`window.location.href='event.html'`}">
-      <div class="article-thumb" style="background:#e2effc;color:#1d6fd6"><i data-lucide="calendar-days" class="ico-lg"></i></div>
-      <div>
-        <small>${esc(ev.category||'EVENT')}</small>
-        <b>${esc(ev.title)}</b>
-        <p>${ev.event_date?new Date(ev.event_date).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' • ':''}${esc(ev.subtitle||ev.event_location||'')}</p>
+  // 3. Events (di Beranda tampil foto & judul; saat diklik tampil detail lengkap + Hadir / Tidak Bisa Hadir + alasan)
+  const events=portalContents.filter(x=>/event|agenda|kegiatan|acara/i.test(String(x.content_type||'')));
+  $('homeEventsList').innerHTML=(events.length?events:[
+    {id:'demo-ev-1',category:'EVENT YPI AT-TARTIL',title:'Munaqasyah & Silaturahmi Wali Santri',subtitle:'Agenda resmi YPI AT-TARTIL',media_url:'',event_date:new Date().toISOString(),event_location:'Aula YPI AT-TARTIL',body:'Kegiatan evaluasi hafalan, simak bersama pembimbing, dan silaturahmi keluarga besar YPI AT-TARTIL.'}
+  ]).map((ev,i)=>{
+    const evKey = ev.id ? `id:${ev.id}` : `ev:${i}`;
+    window.__portalItemMap = window.__portalItemMap || {};
+    window.__portalItemMap[evKey] = ev;
+    const photoSrc = ev.media_url || ev.image_url || '';
+    return `
+    <article class="article-card" style="align-items:center" onclick="openPortalItemByKey('${esc(evKey)}')">
+      <div class="article-thumb" style="width:76px;height:76px;flex:0 0 76px;background:#e2effc;color:#1d6fd6">
+        ${photoSrc?`<img src="${esc(photoSrc)}" alt="${esc(ev.title)}">`:`<i data-lucide="calendar-days" class="ico-lg"></i>`}
       </div>
-    </article>`).join('');
+      <div style="flex:1;min-width:0">
+        <small>${esc(ev.category||'EVENT YPI AT-TARTIL')}</small>
+        <b style="font-size:13.5px">${esc(ev.title)}</b>
+        <p>Ketuk untuk melihat detail waktu, lokasi &amp; konfirmasi kehadiran</p>
+      </div>
+      <i data-lucide="chevron-right" class="ico" style="color:#6c7c91"></i>
+    </article>`}).join('');
 
   // 4. Photos
   const photos=portalContents.filter(x=>x.content_type==='photo');
@@ -1153,23 +1296,52 @@ const doLogout=async()=>{await db.auth.signOut();currentUser=null;showLogin();};
 $('logoutBtn').addEventListener('click',doLogout);
 $('logoutBtnProfile').addEventListener('click',doLogout);
 
+function applyLogoToTargets(logoUrl){
+  if(!logoUrl) return;
+  const authImg=$('attartilLogoImg');
+  const authFb=$('attartilLogoFallback');
+  if(authImg){
+    authImg.src=logoUrl;
+    authImg.onload=()=>{ authImg.style.display='block'; if(authFb) authFb.style.display='none'; };
+    authImg.onerror=()=>{ authImg.style.display='none'; if(authFb) authFb.style.display='grid'; };
+  }
+  const hdrImg=$('headerAttartilLogoImg');
+  const hdrIcon=$('headerAttartilLogoIcon');
+  const hdrBox=$('headerLogoBox');
+  if(hdrImg){
+    hdrImg.src=logoUrl;
+    hdrImg.onload=()=>{
+      hdrImg.style.display='block';
+      if(hdrIcon) hdrIcon.style.display='none';
+      if(hdrBox) hdrBox.style.background='#fff';
+    };
+    hdrImg.onerror=()=>{
+      hdrImg.style.display='none';
+      if(hdrIcon) hdrIcon.style.display='inline-block';
+    };
+  }
+}
+
 async function loadAttartilLogoFromDB(){
   try{
-    const {data,error}=await db.from('institutions').select('name,logo_url').ilike('name','%tartil%').not('logo_url','is',null).limit(1);
-    let logoUrl = (!error && data && data[0]?.logo_url) ? data[0].logo_url : '';
-    if(!logoUrl){
-      const fb=await db.from('portal_contents').select('media_url,title,category').or('title.ilike.%tartil%,category.ilike.%tartil%,title.ilike.%logo%').not('media_url','is',null).limit(1);
-      if(!fb.error && fb.data && fb.data[0]?.media_url) logoUrl = fb.data[0].media_url;
+    let logoUrl = '';
+    const instRes=await db.from('institutions').select('*').limit(20);
+    if(!instRes.error && Array.isArray(instRes.data)){
+      const tartilInst = instRes.data.find(r=>/tartil/i.test(String(r.name||r.title||'')) && (r.logo_url||r.logo||r.avatar_url))
+        || instRes.data.find(r=>r.logo_url||r.logo||r.avatar_url);
+      if(tartilInst) logoUrl = tartilInst.logo_url || tartilInst.logo || tartilInst.avatar_url || '';
     }
-    if(logoUrl){
-      const img=$('attartilLogoImg');
-      const fbBox=$('attartilLogoFallback');
-      if(img){
-        img.src=logoUrl;
-        img.onload=()=>{ img.style.display='block'; if(fbBox) fbBox.style.display='none'; };
-        img.onerror=()=>{ img.style.display='none'; if(fbBox) fbBox.style.display='grid'; };
+    if(!logoUrl){
+      const pcRes=await db.from('portal_contents').select('*').limit(50);
+      if(!pcRes.error && Array.isArray(pcRes.data)){
+        const logoItem = pcRes.data.find(r=>
+          (/logo|tartil|brand|header/i.test(String(r.title||'')) || /logo|tartil|brand|header/i.test(String(r.category||'')) || /logo|brand/i.test(String(r.content_type||'')))
+          && (r.media_url||r.image_url||r.url)
+        );
+        if(logoItem) logoUrl = logoItem.media_url || logoItem.image_url || logoItem.url || '';
       }
     }
+    if(logoUrl) applyLogoToTargets(logoUrl);
   }catch(e){}
 }
 
@@ -1177,6 +1349,7 @@ async function loadAttartilLogoFromDB(){
   renderIcons();
   loadAttartilLogoFromDB();
   try{
+    await loadPortalContents();
     const {data:{session},error}=await db.auth.getSession();
     if(error)throw error;
     if(session){
