@@ -15,15 +15,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .ico{width:17px;height:17px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
 .hidden{display:none!important}
 
-/* Login Page (Samakan dengan Super Admin + Nama Lembaga) */
+/* Login Page */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0d2e59,#1d63b8)}
 .login-card{width:100%;max-width:440px;background:#fff;border-radius:22px;padding:36px 34px;box-shadow:0 20px 50px #091d3840}
 .login-header-center{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:14px}
-.login-logo-big{width:auto;height:96px;max-width:240px;border-radius:14px;object-fit:contain;margin-bottom:12px}
+.login-logo-big{width:96px;height:96px;border-radius:18px;object-fit:contain;margin-bottom:12px;background:#f8fafc;padding:6px;border:1px solid #e2e8f0}
 .login-badge-big{width:76px;height:76px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 10px 25px #154b8e30}
 .bismillah-arab{font-family:'Amiri',serif;font-size:28px;font-weight:700;color:var(--blue);line-height:1.6;margin:4px 0 6px;direction:rtl}
 .login-brand-title{font-size:21px;font-weight:800;color:var(--blue);letter-spacing:.3px}
-.login-institution-tag{margin-top:8px;padding:5px 12px;border-radius:999px;background:#e8f2fc;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.4px}
 .subtitle{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
 .login-card h2{margin-top:16px;font-size:19px;text-align:center;color:#132942}
 .login-sub-center{text-align:center;font-size:13px;color:var(--muted);margin-top:4px;margin-bottom:8px}
@@ -35,6 +34,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .btn:hover{background:var(--navy2)}
 .btn.gold{background:var(--gold);color:#152334}.btn.gold:hover{background:#d7aa55}.btn.light{background:#e9eef4;color:var(--navy)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:12px}
 .btn.green{background:#158058;color:#fff}.btn.green:hover{background:#116747}
+.btn.outline{background:#fff;color:var(--navy);border:1px solid #cbd5e1}
 .btn:disabled{opacity:.55;cursor:not-allowed}.full{width:100%;margin-top:8px;padding:12px 16px}
 .error{color:var(--red);font-size:13px;white-space:pre-wrap;margin-top:12px}.success{color:var(--green);font-size:13px}
 #app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;z-index:5}
@@ -48,31 +48,34 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td .muted{color:var(--muted);font-size:12px}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.link-name{border:0;background:transparent;color:#174e78;font-weight:800;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}.wa-link{color:#0b7a4b;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profile-item{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.profile-item small{display:block;color:var(--muted);margin-bottom:5px}.profile-item b{overflow-wrap:anywhere}.progress-card{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.progress-track{height:9px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:8px 0}.progress-fill{height:100%;background:linear-gradient(90deg,#16845b,#70b78f);border-radius:20px}.empty{text-align:center;color:var(--muted);padding:30px}
-.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8f5ee;color:#176443;font-size:11px;font-weight:700}.badge.off{background:#f1f5f9;color:#64748b}.badge.warn{background:#fef3c7;color:#92400e}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8f5ee;color:#176443;font-size:11px;font-weight:700}.badge.off{background:#f1f5f9;color:#64748b}.badge.warn{background:#fef3c7;color:#92400e}.badge.info{background:#e0f2fe;color:#075985}
 .uuid-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#0f172a;max-width:100%}
 .uuid-chip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;user-select:all}
-.modal-backdrop{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal{background:#fff;width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0;font-size:18px;color:var(--navy)}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.modal-backdrop{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:18px;z-index:40}.modal{background:#fff;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:24px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0;font-size:18px;color:var(--navy)}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .notice{padding:12px 14px;border-radius:10px;background:#fff7e6;color:#79520e;font-size:13px;margin-bottom:16px;line-height:1.55}.hint{font-size:12px;color:#64748b;margin:6px 0 12px;line-height:1.5}
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .filter-btn.active{background:var(--navy);color:#fff}
 
-/* Banner, Video, Artikel & Event Showcase */
+/* Banner, Video & Event Showcase */
 .promo-banner{background:linear-gradient(125deg,#102942,#1e4d78 60%,#2c6b9e);border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .promo-banner small{font-size:10px;letter-spacing:.12em;font-weight:800;color:#f3d286;text-transform:uppercase}
 .promo-banner h2{margin:6px 0;font-size:21px;color:#fff}
 .promo-banner p{margin:0;font-size:13px;color:#dce8f5;max-width:580px;line-height:1.6}
 .promo-banner img{width:140px;height:95px;object-fit:cover;border-radius:12px;border:2px solid #ffffff30;flex-shrink:0}
-.content-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.content-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .media-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s;cursor:pointer}
 .media-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #10294212}
-.media-cover{height:135px;background:linear-gradient(135deg,#193b5c,#2e6896);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:13px;position:relative;background-size:cover;background-position:center}
-.media-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1d3033,#0b1d30aa)}
+.media-cover{height:145px;background:linear-gradient(135deg,#193b5c,#2e6896);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:13px;position:relative;background-size:cover;background-position:center}
+.media-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1d3038,#0b1d30b8)}
 .media-cover > *{position:relative;z-index:1}
-.media-pill{align-self:flex-start;background:#ffffff28;backdrop-filter:blur(6px);padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.05em}
+.media-pill{align-self:flex-start;background:#ffffff2e;backdrop-filter:blur(6px);padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.05em}
+.play-badge{display:inline-flex;align-items:center;gap:6px;background:#0f172acc;color:#fff;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:700;align-self:flex-start}
 .media-body{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .media-body h4{margin:0 0 6px;font-size:14px;color:var(--navy);line-height:1.4}
 .media-body p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
-.media-foot{margin-top:10px;padding-top:9px;border-top:1px solid #f1f5f9;font-size:11px;font-weight:700;color:#1d568a;display:flex;align-items:center;justify-content:space-between}
+.media-foot{margin-top:10px;padding-top:9px;border-top:1px solid #f1f5f9;font-size:11px;font-weight:700;color:#1d568a;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rsvp-box{margin-top:16px;padding:16px;border:1px solid #dbe5f0;border-radius:14px;background:#f8fafc}
+.rsvp-choice-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 
 /* Mobile App Bottom Bar */
 .mobile-bottom-nav{display:none}
@@ -134,11 +137,10 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 <section class="login-wrap" id="loginView">
   <div class="login-card">
     <div class="login-header-center">
-      <div class="login-badge-big" id="loginBrandBadge"><i data-lucide="book-open" style="width:36px;height:36px"></i></div>
       <img id="loginBrandLogo" class="login-logo-big hidden" alt="Logo YPI AT-TARTIL">
+      <div class="login-badge-big" id="loginBrandBadge"><i data-lucide="book-open" style="width:36px;height:36px"></i></div>
       <div class="bismillah-arab">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
       <div class="login-brand-title">YPI AT-TARTIL</div>
-      <div class="login-institution-tag" id="loginInstitutionName">NAMA LEMBAGA</div>
       <p class="subtitle">Sistem Manajemen Pembelajaran Al-Qur'an</p>
     </div>
     <h2>Login Admin Lembaga</h2>
@@ -210,11 +212,11 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 const BRAND_LOGO_STORAGE_KEY = "ypi_attartil_brand_logo_url";
 const SUPER_ADMIN_PHOTO_STORAGE_KEY = "ypi_attartil_super_admin_avatar_url";
 const BRAND_LOGO_TITLE = "__YPI_ATTARTIL_BRAND_LOGO__";
-const LAST_INSTITUTION_NAME_KEY = "attartil_last_institution_name";
+const EVENT_RSVP_STORAGE_KEY = "ypi_attartil_event_rsvps_v1";
 
-let currentUser=null, institution=null, institutionMember=null;
+let currentUser=null, currentProfile=null, institution=null, institutionMember=null;
 let superAdminLogoUrl = (localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || localStorage.getItem(SUPER_ADMIN_PHOTO_STORAGE_KEY) || "").trim();
-let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[]};
+let cache={students:[],classes:[],programs:[],mentors:[],guardians:[],classMembers:[],studentPrograms:[],learningRecords:[],mentorAssignments:[],mentorPayments:[],portalContents:[],mentorAttendances:[],eventResponses:[]};
 let activePage="dashboard", modalSaveHandler=null;
 let selectedAttendanceMentorId=null, attendanceFilterMode="current_month";
 
@@ -223,27 +225,33 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const errText=e=>e?.message||e?.details||String(e);
 function renderIcons(){ if(window.lucide) lucide.createIcons(); }
 function showError(target,msg){$(target).textContent=msg||""}
-function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; applySuperAdminLoginLogo(superAdminLogoUrl); applyLoginInstitutionLabel(institution?.name || localStorage.getItem(LAST_INSTITUTION_NAME_KEY) || "NAMA LEMBAGA"); renderIcons(); }
+function showLogin(){ $("loginView").style.display="grid"; $("app").style.display="none"; applySuperAdminLoginLogo(superAdminLogoUrl); renderIcons(); }
 function showApp(){ $("loginView").style.display="none"; $("app").style.display="block"; renderIcons(); }
 
 function applySuperAdminLoginLogo(url){
   superAdminLogoUrl = (url || "").trim();
-  if(superAdminLogoUrl){
-    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, superAdminLogoUrl);
-    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, superAdminLogoUrl);
-  }
   const img = $("loginBrandLogo");
   const badge = $("loginBrandBadge");
   if(!img || !badge) return;
+
   if(superAdminLogoUrl){
+    localStorage.setItem(BRAND_LOGO_STORAGE_KEY, superAdminLogoUrl);
+    localStorage.setItem(SUPER_ADMIN_PHOTO_STORAGE_KEY, superAdminLogoUrl);
+    img.onload = ()=>{
+      img.classList.remove("hidden");
+      badge.classList.add("hidden");
+    };
     img.onerror = ()=>{
       img.classList.add("hidden");
       badge.classList.remove("hidden");
     };
     img.src = superAdminLogoUrl;
-    img.classList.remove("hidden");
-    badge.classList.add("hidden");
+    if(img.complete && img.naturalWidth > 0){
+      img.classList.remove("hidden");
+      badge.classList.add("hidden");
+    }
   }else{
+    img.onload = null;
     img.onerror = null;
     img.removeAttribute("src");
     img.classList.add("hidden");
@@ -251,47 +259,43 @@ function applySuperAdminLoginLogo(url){
   }
 }
 
-function applyLoginInstitutionLabel(name){
-  const el = $("loginInstitutionName");
-  if(!el) return;
-  const clean = (name || "").trim() || "NAMA LEMBAGA";
-  el.textContent = clean;
-}
-
 async function loadSuperAdminLogo(){
   if(superAdminLogoUrl){
     applySuperAdminLoginLogo(superAdminLogoUrl);
   }
+
+  // 1. Cek branding logo di portal_contents (sumber utama Super Admin)
   try{
     const {data,error}=await db
       .from("portal_contents")
-      .select("media_url")
-      .eq("content_type","branding")
-      .eq("title",BRAND_LOGO_TITLE)
+      .select("media_url,content_type,title")
+      .or(`title.eq.${BRAND_LOGO_TITLE},content_type.eq.branding,content_type.eq.logo`)
       .order("created_at",{ascending:false})
-      .limit(1)
-      .maybeSingle();
-    if(!error && data?.media_url && String(data.media_url).trim()){
-      applySuperAdminLoginLogo(String(data.media_url).trim());
-      return;
+      .limit(10);
+    if(!error && Array.isArray(data)){
+      const found=data.find(x=>x.title===BRAND_LOGO_TITLE && x.media_url) || data.find(x=>x.media_url);
+      if(found?.media_url && String(found.media_url).trim()){
+        applySuperAdminLoginLogo(String(found.media_url).trim());
+        return;
+      }
     }
   }catch(_){}
 
+  // 2. Cek avatar_url profil super admin / owner di institution_members
   try{
     const {data:saMembers,error:saErr}=await db
       .from("institution_members")
       .select("user_id,role,is_active")
       .in("role",["super_admin","superadmin","owner"])
-      .eq("is_active",true)
-      .limit(5);
+      .limit(10);
     if(!saErr && Array.isArray(saMembers) && saMembers.length){
       const saIds=saMembers.map(x=>x.user_id).filter(Boolean);
       if(saIds.length){
         const {data:saProfiles,error:pErr}=await db
           .from("profiles")
-          .select("id,avatar_url")
+          .select("id,avatar_url,platform_role")
           .in("id",saIds)
-          .limit(5);
+          .limit(10);
         if(!pErr && Array.isArray(saProfiles)){
           const found=saProfiles.map(x=>String(x.avatar_url||"").trim()).find(Boolean);
           if(found){
@@ -303,21 +307,255 @@ async function loadSuperAdminLogo(){
     }
   }catch(_){}
 
+  // 3. Fallback cek profil ber-platform_role super_admin
   try{
     const {data:profilesList,error:plErr}=await db
       .from("profiles")
-      .select("avatar_url,platform_role,role,occupation")
+      .select("avatar_url,platform_role")
+      .eq("platform_role","super_admin")
       .not("avatar_url","is",null)
-      .limit(20);
-    if(!plErr && Array.isArray(profilesList) && profilesList.length){
-      const sa=profilesList.find(p=>
-        [p.platform_role,p.role,p.occupation].some(v=>String(v||"").toLowerCase().includes("super_admin")||String(v||"").toLowerCase().includes("super admin"))
-      )||profilesList[0];
-      if(sa?.avatar_url && String(sa.avatar_url).trim()){
-        applySuperAdminLoginLogo(String(sa.avatar_url).trim());
+      .limit(5);
+    if(!plErr && Array.isArray(profilesList)){
+      const found=profilesList.map(x=>String(x.avatar_url||"").trim()).find(Boolean);
+      if(found){
+        applySuperAdminLoginLogo(found);
       }
     }
   }catch(_){}
+}
+
+function getYoutubeId(url){
+  if(!url) return null;
+  const m=String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+}
+
+function buildVideoPlayerHtml(url, title="Video"){
+  const cleanUrl=String(url||"").trim();
+  if(!cleanUrl) return `<div class="notice">URL video belum tersedia.</div>`;
+  const ytId=getYoutubeId(cleanUrl);
+  if(ytId){
+    return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin-bottom:14px;background:#000">
+      <iframe style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" src="https://www.youtube.com/embed/${esc(ytId)}?autoplay=1&rel=0" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>`;
+  }
+  return `<video controls autoplay playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;margin-bottom:14px;background:#000" src="${esc(cleanUrl)}"></video>`;
+}
+
+function loadLocalEventRsvps(){
+  try{
+    const raw=localStorage.getItem(EVENT_RSVP_STORAGE_KEY);
+    const parsed=JSON.parse(raw||"[]");
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(_){
+    return [];
+  }
+}
+
+function saveLocalEventRsvp(entry){
+  const list=loadLocalEventRsvps();
+  const idx=list.findIndex(x=>x.content_id===entry.content_id && x.institution_id===entry.institution_id);
+  if(idx>=0) list[idx]=entry;
+  else list.unshift(entry);
+  localStorage.setItem(EVENT_RSVP_STORAGE_KEY, JSON.stringify(list));
+  return list;
+}
+
+async function loadEventResponses(){
+  const localList=loadLocalEventRsvps();
+  let dbList=[];
+  try{
+    const {data,error}=await db
+      .from("event_attendances")
+      .select("*")
+      .order("updated_at",{ascending:false})
+      .limit(500);
+    if(!error && Array.isArray(data)) dbList=data;
+  }catch(_){}
+
+  const merged=[];
+  const seen=new Set();
+  [...dbList, ...localList].forEach(item=>{
+    const key=`${item.content_id || item.event_id || ""}_${item.institution_id || ""}`;
+    if(!seen.has(key)){
+      seen.add(key);
+      merged.push(item);
+    }
+  });
+  cache.eventResponses=merged;
+}
+
+function getEventResponseForCurrentInstitution(eventId){
+  return cache.eventResponses.find(r=>
+    (r.content_id===eventId || r.event_id===eventId) &&
+    r.institution_id===institution?.id
+  ) || null;
+}
+
+async function submitEventRsvp(eventId, eventTitle, status, reason=""){
+  const payload={
+    content_id:eventId,
+    event_title:eventTitle,
+    institution_id:institution.id,
+    institution_name:institution.name,
+    responder_user_id:currentUser.id,
+    responder_name:currentProfile?.full_name || currentUser.email || "Admin Lembaga",
+    attendance_status:status, // "hadir" | "tidak_bisa_hadir"
+    reason:status==="tidak_bisa_hadir" ? String(reason||"").trim() : "",
+    updated_at:new Date().toISOString()
+  };
+
+  let savedToDb=false;
+  try{
+    const {data,error}=await db
+      .from("event_attendances")
+      .upsert(payload,{onConflict:"content_id,institution_id"})
+      .select("*")
+      .maybeSingle();
+    if(!error){
+      savedToDb=true;
+      if(data) Object.assign(payload, data);
+    }
+  }catch(_){}
+
+  saveLocalEventRsvp(payload);
+  await loadEventResponses();
+  return { payload, savedToDb };
+}
+
+function openVideoModal(id){
+  const item=cache.portalContents.find(x=>x.id===id);
+  if(!item) return;
+  openModal(item.title || "Putar Video",`
+    ${buildVideoPlayerHtml(item.media_url, item.title)}
+    ${item.category?`<span class="badge info" style="margin-bottom:8px">${esc(item.category)}</span>`:""}
+    ${item.subtitle?`<p style="font-weight:700;color:#1e293b;margin:6px 0">${esc(item.subtitle)}</p>`:""}
+    <p style="line-height:1.7;color:#475569;white-space:pre-line">${esc(item.body||"")}</p>
+    ${item.media_url?`<div style="margin-top:12px"><a href="${esc(item.media_url)}" target="_blank" rel="noopener" class="btn light small"><i data-lucide="external-link" class="ico"></i> Buka Tautan Video</a></div>`:""}
+  `,null);
+  $("modalActions").style.display="none";
+  renderIcons();
+}
+
+function openEventDetailModal(id){
+  const item=cache.portalContents.find(x=>x.id===id);
+  if(!item) return;
+  const currentRsvp=getEventResponseForCurrentInstitution(item.id);
+  const currentStatus=currentRsvp?.attendance_status || "";
+  const currentReason=currentRsvp?.reason || "";
+
+  const photoHtml=item.media_url
+    ? `<img src="${esc(item.media_url)}" alt="${esc(item.title)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:14px">`
+    : "";
+
+  const dateText=item.event_date
+    ? new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"})
+    : "Segera diinformasikan";
+
+  const statusBanner=currentStatus==="hadir"
+    ? `<div class="badge" style="padding:6px 12px;font-size:12px">Status Anda saat ini: Hadir</div>`
+    : currentStatus==="tidak_bisa_hadir"
+      ? `<div class="badge warn" style="padding:6px 12px;font-size:12px">Status Anda saat ini: Tidak Bisa Hadir${currentReason?` — "${esc(currentReason)}"`:""}</div>`
+      : `<div class="badge off" style="padding:6px 12px;font-size:12px">Belum konfirmasi kehadiran</div>`;
+
+  openModal(item.title || "Detail Event",`
+    ${photoHtml}
+    <div class="notice" style="margin-bottom:12px">
+      <div><b>Jadwal:</b> ${esc(dateText)}</div>
+      <div><b>Lokasi:</b> ${esc(item.event_location||"Online / Lembaga")}</div>
+      ${item.category?`<div><b>Kategori:</b> ${esc(item.category)}</div>`:""}
+    </div>
+    ${item.subtitle?`<p style="font-weight:700;color:#1e293b;margin:0 0 8px">${esc(item.subtitle)}</p>`:""}
+    <p style="line-height:1.7;color:#334155;white-space:pre-line;margin:0">${esc(item.body||"Deskripsi event belum ditambahkan.")}</p>
+
+    <div class="rsvp-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="color:var(--navy);font-size:14px">Konfirmasi Kehadiran Lembaga</strong>
+        ${statusBanner}
+      </div>
+      <div class="hint" style="margin:6px 0 0">Respon kehadiran akan tercatat dan dapat dilihat oleh Super Admin.</div>
+
+      <div class="rsvp-choice-row">
+        <button type="button" class="btn green" id="btnRsvpHadir"><i data-lucide="check-circle-2" class="ico"></i> Hadir</button>
+        <button type="button" class="btn danger" id="btnRsvpTidakHadir"><i data-lucide="x-circle" class="ico"></i> Tidak Bisa Hadir</button>
+      </div>
+
+      <div id="rsvpReasonWrap" class="${currentStatus==='tidak_bisa_hadir'?'':'hidden'}" style="margin-top:12px">
+        <div class="field" style="margin:0 0 10px">
+          <label for="rsvpReasonInput">Alasan Tidak Bisa Hadir *</label>
+          <textarea id="rsvpReasonInput" rows="3" placeholder="Tuliskan alasan tidak bisa hadir...">${esc(currentReason)}</textarea>
+        </div>
+        <button type="button" class="btn gold" id="btnSimpanTidakHadir"><i data-lucide="send" class="ico"></i> Kirim Status Tidak Bisa Hadir</button>
+      </div>
+      <div id="rsvpFeedback" style="margin-top:10px;font-size:13px"></div>
+    </div>
+  `,null);
+  $("modalActions").style.display="none";
+  renderIcons();
+
+  const feedbackEl=$("rsvpFeedback");
+  const reasonWrap=$("rsvpReasonWrap");
+  const reasonInput=$("rsvpReasonInput");
+
+  $("btnRsvpHadir").addEventListener("click", async ()=>{
+    reasonWrap.classList.add("hidden");
+    showError("modalError","");
+    feedbackEl.className="muted";
+    feedbackEl.textContent="Menyimpan status Hadir...";
+    try{
+      const {savedToDb}=await submitEventRsvp(item.id, item.title, "hadir", "");
+      feedbackEl.className="success";
+      feedbackEl.textContent=savedToDb
+        ? "Konfirmasi HADIR berhasil dikirim ke database Super Admin."
+        : "Konfirmasi HADIR tersimpan lokal (buat tabel event_attendances di Supabase agar tersinkron lintas perangkat).";
+      if(activePage==="dashboard") renderDashboard();
+    }catch(e){
+      feedbackEl.className="error";
+      feedbackEl.textContent=errText(e);
+    }
+  });
+
+  $("btnRsvpTidakHadir").addEventListener("click", ()=>{
+    reasonWrap.classList.remove("hidden");
+    reasonInput.focus();
+  });
+
+  $("btnSimpanTidakHadir").addEventListener("click", async ()=>{
+    const alasan=reasonInput.value.trim();
+    if(!alasan){
+      feedbackEl.className="error";
+      feedbackEl.textContent="Kolom alasan tidak bisa hadir wajib diisi.";
+      reasonInput.focus();
+      return;
+    }
+    feedbackEl.className="muted";
+    feedbackEl.textContent="Menyimpan status Tidak Bisa Hadir...";
+    try{
+      const {savedToDb}=await submitEventRsvp(item.id, item.title, "tidak_bisa_hadir", alasan);
+      feedbackEl.className="success";
+      feedbackEl.textContent=savedToDb
+        ? "Konfirmasi TIDAK BISA HADIR beserta alasan berhasil dikirim ke Super Admin."
+        : "Konfirmasi TIDAK BISA HADIR beserta alasan tersimpan lokal.";
+      if(activePage==="dashboard") renderDashboard();
+    }catch(e){
+      feedbackEl.className="error";
+      feedbackEl.textContent=errText(e);
+    }
+  });
+}
+
+function openPortalContentDetail(id){
+  const item=cache.portalContents.find(x=>x.id===id);
+  if(!item) return;
+  if(item.content_type==="video") return openVideoModal(id);
+  if(item.content_type==="event") return openEventDetailModal(id);
+
+  let mediaHtml="";
+  if(item.media_url){
+    mediaHtml=`<img style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="${esc(item.media_url)}">`;
+  }
+  openModal(item.title,`${mediaHtml}<p style="line-height:1.7;color:#334155;white-space:pre-line">${esc(item.body||item.subtitle||"")}</p>`,null);
+  $("modalActions").style.display="none";
 }
 
 function formatWaNumber(phone){
@@ -720,14 +958,10 @@ async function resolveInstitution(){
   const result=await db.from("institutions").select("id,name,code,address,phone,email,is_active,logo_url").eq("id",institutionMember.institution_id).single();
   if(result.error) throw result.error;
   institution=result.data;
-  if(institution?.name){
-    localStorage.setItem(LAST_INSTITUTION_NAME_KEY, institution.name);
-  }
   if(!institution.is_active) throw new Error("Lembaga sedang nonaktif. Hubungi Super Admin.");
 }
 function applyInstitutionBranding(){
  const name=institution?.name||"Lembaga";
- applyLoginInstitutionLabel(name);
  $("institutionName").textContent=name+" • Kode: "+(institution?.code||"-");
  $("sideInstitutionName").textContent=name;
  const logo=$("institutionLogo");
@@ -778,8 +1012,8 @@ async function initSession(){
   if(error) throw error;
   if(!session){showLogin();return;}
   currentUser=session.user;
-  const profile=await getProfile(currentUser.id);
-  if(!profile.is_active) throw new Error("Profil akun sedang nonaktif.");
+  currentProfile=await getProfile(currentUser.id);
+  if(!currentProfile.is_active) throw new Error("Profil akun sedang nonaktif.");
   await resolveInstitution();
   applyInstitutionBranding();
   showApp(); await loadAll(); renderPage("dashboard");
@@ -795,7 +1029,9 @@ async function loadInstitutionWarnings(){
 }
 async function loadAll(){
   const inst=institution.id;
+  await loadSuperAdminLogo();
   await loadMentorAttendancesForInstitution();
+  await loadEventResponses();
   const requests=await Promise.all([
     db.from("students").select("*").eq("institution_id",inst).order("full_name"),
     db.from("classes").select("*").eq("institution_id",inst).order("name"),
@@ -858,25 +1094,6 @@ function renderPage(page){
   if(page==="attendance") renderAttendanceMentorsList();
   if(page==="guardians") renderGuardians();
   renderIcons();
-}
-
-function openPortalContentDetail(id){
-  const item=cache.portalContents.find(x=>x.id===id);
-  if(!item) return;
-  let mediaHtml="";
-  if(item.media_url){
-    if(item.content_type==="video" && /youtube\.com|youtu\.be/i.test(item.media_url)){
-      const vid=item.media_url.match(/(?:v=|youtu\.be\/)([^&?/]+)/)?.[1];
-      if(vid) mediaHtml=`<iframe style="width:100%;height:260px;border:0;border-radius:12px;margin-bottom:12px" src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe>`;
-    }else if(item.content_type==="video"){
-      mediaHtml=`<video controls style="width:100%;max-height:280px;border-radius:12px;margin-bottom:12px" src="${esc(item.media_url)}"></video>`;
-    }else{
-      mediaHtml=`<img style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px" src="${esc(item.media_url)}">`;
-    }
-  }
-  const eventMeta=item.content_type==="event"?`<div class="notice"><b>Jadwal:</b> ${item.event_date?new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"}):"Segera diinformasikan"}<br><b>Lokasi:</b> ${esc(item.event_location||"Online / Lembaga")}</div>`:"";
-  openModal(item.title,`${mediaHtml}${eventMeta}<p style="line-height:1.7;color:#334155;white-space:pre-line">${esc(item.body||item.subtitle||"")}</p>`,null);
-  $("modalActions").style.display="none";
 }
 
 function formatCapaianAkhir(r){
@@ -947,21 +1164,107 @@ function exportMonthlyAchievementsExcel(){
   XLSX.writeFile(wb, `Rekap_Capaian_1_Bulan_${safeInst}_${stamp}.xlsx`);
 }
 
+function renderVideoSectionHtml(videos){
+  if(!videos.length) return "";
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Konten Video Pusat</h2>
+          <p class="muted" style="margin:4px 0 0">Klik kartu video untuk memutar langsung.</p>
+        </div>
+        <span class="badge info">${videos.length} Video</span>
+      </div>
+      <div class="content-showcase">
+        ${videos.map(v=>{
+          const ytId=getYoutubeId(v.media_url);
+          const thumbUrl = v.thumbnail_url || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+          return `
+            <article class="media-card" onclick="openVideoModal('${v.id}')">
+              <div class="media-cover" style="${thumbUrl?`background-image:url('${esc(thumbUrl)}')`:''}">
+                <span class="media-pill">VIDEO</span>
+                <span class="play-badge"><i data-lucide="play" class="ico" style="width:14px;height:14px"></i> Putar Video</span>
+              </div>
+              <div class="media-body">
+                <div>
+                  <h4>${esc(v.title)}</h4>
+                  <p>${esc(v.subtitle||(v.body||"").slice(0,90)||"Klik untuk memutar video.")}</p>
+                </div>
+                <div class="media-foot">
+                  <span>${esc(v.category||"MADEENA QURAN")}</span>
+                  <span>Play →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
+function renderEventSectionHtml(events){
+  if(!events.length) return "";
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Event &amp; Agenda Pusat</h2>
+          <p class="muted" style="margin:4px 0 0">Klik event untuk melihat foto, deskripsi, dan konfirmasi kehadiran (Hadir / Tidak Bisa Hadir).</p>
+        </div>
+        <span class="badge">${events.length} Event</span>
+      </div>
+      <div class="content-showcase">
+        ${events.map(ev=>{
+          const rsvp=getEventResponseForCurrentInstitution(ev.id);
+          const rsvpBadge = rsvp?.attendance_status === "hadir"
+            ? `<span class="badge">Hadir</span>`
+            : rsvp?.attendance_status === "tidak_bisa_hadir"
+              ? `<span class="badge warn">Tidak Bisa Hadir</span>`
+              : `<span class="badge off">Belum Konfirmasi</span>`;
+          const dateLabel=ev.event_date
+            ? new Date(ev.event_date).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})
+            : "Jadwal menyusul";
+          return `
+            <article class="media-card" onclick="openEventDetailModal('${ev.id}')">
+              <div class="media-cover" style="${ev.media_url?`background-image:url('${esc(ev.media_url)}')`:''}">
+                <span class="media-pill">EVENT</span>
+                <strong style="font-size:12px">${esc(ev.event_location||"Agenda Pusat")}</strong>
+              </div>
+              <div class="media-body">
+                <div>
+                  <h4>${esc(ev.title)}</h4>
+                  <p>${esc(ev.subtitle||(ev.body||"").slice(0,95)||"Klik untuk melihat detail event & konfirmasi kehadiran.")}</p>
+                </div>
+                <div class="media-foot">
+                  <span>${esc(dateLabel)}</span>
+                  ${rsvpBadge}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
 async function renderDashboard(){
   const warningsHtml=await loadInstitutionWarnings();
   const banners=cache.portalContents.filter(x=>x.content_type==="banner");
   const topBanner=banners[0];
   const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${topBanner.media_url?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
 
-  const showcaseItems=cache.portalContents.filter(x=>["video","article","event","photo"].includes(x.content_type)).slice(0,6);
-  const typeBadges={video:"Video",article:"Artikel",event:"Event",photo:"Galeri Foto"};
-  const showcaseHtml=showcaseItems.length?`
+  const videos=cache.portalContents.filter(x=>x.content_type==="video");
+  const events=cache.portalContents.filter(x=>x.content_type==="event");
+
+  const otherItems=cache.portalContents.filter(x=>["article","photo"].includes(x.content_type)).slice(0,6);
+  const typeBadges={article:"Artikel",photo:"Galeri Foto"};
+  const otherHtml=otherItems.length?`
     <div class="panel">
-      <div class="panel-head"><h2>Konten, Video, Artikel &amp; Event Pusat</h2><span class="muted">Publikasi Madeena Quran</span></div>
+      <div class="panel-head"><h2>Artikel &amp; Galeri Pusat</h2><span class="muted">Publikasi Madeena Quran</span></div>
       <div class="content-showcase">
-        ${showcaseItems.map(item=>`
+        ${otherItems.map(item=>`
           <article class="media-card" onclick="openPortalContentDetail('${item.id}')">
-            <div class="media-cover" style="${item.media_url && !/youtube|mp4|webm/i.test(item.media_url)?`background-image:url('${esc(item.media_url)}')`:''}">
+            <div class="media-cover" style="${item.media_url?`background-image:url('${esc(item.media_url)}')`:''}">
               <span class="media-pill">${esc(typeBadges[item.content_type]||item.content_type)}</span>
               <strong style="font-size:12px">${esc(item.category||"MADEENA")}</strong>
             </div>
@@ -971,7 +1274,7 @@ async function renderDashboard(){
                 <p>${esc(item.subtitle||(item.body||"").slice(0,85)||"Klik untuk melihat detail.")}</p>
               </div>
               <div class="media-foot">
-                <span>${item.content_type==="event"&&item.event_date?new Date(item.event_date).toLocaleDateString("id-ID"):new Date(item.created_at).toLocaleDateString("id-ID")}</span>
+                <span>${new Date(item.created_at).toLocaleDateString("id-ID")}</span>
                 <span>Buka →</span>
               </div>
             </div>
@@ -983,6 +1286,8 @@ async function renderDashboard(){
   $("pageContent").innerHTML=`
     ${warningsHtml}
     ${bannerHtml}
+    ${renderVideoSectionHtml(videos)}
+    ${renderEventSectionHtml(events)}
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -995,7 +1300,7 @@ async function renderDashboard(){
       </div>
     </div>
     <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
-    ${showcaseHtml}
+    ${otherHtml}
     <div class="panel"><div class="panel-head"><h2>Informasi Lembaga</h2></div>
       <p><b>${esc(institution.name)}</b></p><p class="muted">Kode: ${esc(institution.code)}</p>
       <p class="muted">${esc(institution.address||"Alamat belum diisi")}</p><p class="muted">${esc(institution.phone||"Nomor telepon belum diisi")} · ${esc(institution.email||"Email belum diisi")}</p>
@@ -1489,8 +1794,8 @@ async function newGuardianLink(){
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>renderPage(b.dataset.page)));
 document.querySelectorAll(".mobile-bottom-nav button").forEach(b=>b.addEventListener("click",()=>renderPage(b.dataset.page)));
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;showError("loginError","");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;currentUser=data.user;await resolveInstitution();applyInstitutionBranding();showApp();await loadAll();renderPage("dashboard");}catch(e){await db.auth.signOut();showLogin();showError("loginError",errText(e));}finally{$("loginBtn").disabled=false;}});
-const doLogoutLembaga=async()=>{await db.auth.signOut();currentUser=null;institution=null;showLogin();};
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;showError("loginError","");try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;currentUser=data.user;currentProfile=await getProfile(currentUser.id);if(!currentProfile.is_active)throw new Error("Profil akun sedang nonaktif.");await resolveInstitution();applyInstitutionBranding();showApp();await loadAll();renderPage("dashboard");}catch(e){await db.auth.signOut();showLogin();showError("loginError",errText(e));}finally{$("loginBtn").disabled=false;}});
+const doLogoutLembaga=async()=>{await db.auth.signOut();currentUser=null;currentProfile=null;institution=null;showLogin();};
 $("logoutBtn").addEventListener("click",doLogoutLembaga);
 $("mobileLogoutBtn").addEventListener("click",doLogoutLembaga);
 $("refreshBtn").addEventListener("click",async()=>{try{await loadAll();renderPage(activePage);}catch(e){alert(errText(e));}});
