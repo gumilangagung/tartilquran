@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3;--sky:#e8f2fc;--gold:#eab308;--bg:#f3f6fa;--ink:#132942;--muted:#64788d;--line:#dce6f0;--white:#fff;--red:#b43e38}
+:root{--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3;--sky:#e8f2fc;--gold:#eab308;--bg:#f3f6fa;--ink:#132942;--muted:#64788d;--line:#dce6f0;--white:#fff;--red:#b43e38;--green:#15803d;--greenbg:#dcfce7}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit}
@@ -78,6 +78,7 @@ table{width:100%;border-collapse:collapse;min-width:620px}
 th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #e9eff5;font-size:13px;vertical-align:middle}
 th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 .status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#e3f1fc;color:#145da0;font-size:11px;font-weight:700}
+.status.ok{background:var(--greenbg);color:var(--green)}
 .status.off{background:#fcebea;color:#b43e38}
 .status.warn{background:#fef5e7;color:#b9770e}
 .badge-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:#e8f2fc;color:var(--blue);font-size:11px;font-weight:700;text-transform:uppercase}
@@ -97,20 +98,26 @@ th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transfor
 .info-card h3{font-size:15px;margin-bottom:7px;display:flex;align-items:center;gap:8px;color:var(--blue)}
 .info-card p{font-size:13px;color:var(--muted);line-height:1.6}
 .modal-backdrop{position:fixed;inset:0;background:#091d38b3;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
-.modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px #0004}
+.modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:580px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px #0004}
 .modal h3{margin-bottom:6px;font-size:18px;color:var(--blue)}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 .secondary{background:#e8eef5;color:#253f5c}
 .toast{position:fixed;right:20px;bottom:20px;padding:13px 18px;border-radius:11px;background:var(--blue);color:white;z-index:30;box-shadow:0 8px 25px #0003;font-size:13px;font-weight:600;max-width:min(420px,calc(100vw - 40px))}
 .thumb-mini{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f7fafe}
 .thumb-mini.square{aspect-ratio:1/1}
 .attendee-list{display:grid;gap:8px;margin-top:14px}
-.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#f8fbfe;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.attendee-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#f8fbfe;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .attendee-item b{font-size:13px;color:var(--ink)}
 .attendee-item small{display:block;font-size:11px;color:var(--muted)}
-.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--sky);color:var(--blue)}
+.role-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--sky);color:var(--blue);white-space:nowrap}
+.role-tag.mentor{background:#fef3c7;color:#92400e}
+.role-tag.parent{background:#dcfce7;color:#166534}
+.role-tag.institution_admin{background:#e0e7ff;color:#3730a3}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bank-box{background:#f6fafe;border:1px solid #d5e6f7;padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.45}
 .bank-box b{color:var(--blue);font-family:monospace;font-size:13px}
+.rsvp-summary-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rsvp-filter-btn{border:1px solid var(--line);background:#f8fbfe;color:var(--ink);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700}
+.rsvp-filter-btn.active{background:var(--blue2);color:#fff;border-color:var(--blue2)}
 
 /* Fullscreen Preview Modal (Artikel, Video Shorts TikTok-style, Quotes, Event) */
 .fs-overlay{position:fixed;inset:0;background:#081220f2;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;padding:16px}
@@ -208,7 +215,7 @@ th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transfor
         <div class="page-head">
           <div>
             <h1>Artikel, Banner, Video Shorts, Foto Quotes &amp; Event</h1>
-            <p class="muted">Kelola seluruh konten portal untuk Dashboard Lembaga, Pembimbing, dan Orang Tua beserta simulasi pratinjau penuh.</p>
+            <p class="muted">Kelola seluruh konten portal untuk Dashboard Lembaga, Pembimbing, dan Orang Tua beserta simulasi pratinjau penuh &amp; rekap kehadiran event.</p>
           </div>
           <button class="btn" id="addContentBtn"><i data-lucide="plus" class="ico"></i> Buat Konten / Event</button>
         </div>
@@ -324,7 +331,7 @@ th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transfor
   <div class="modal">
     <h3 id="contentModalTitle">Buat Konten Baru</h3>
     <p class="muted" id="contentModalHint">Pilih jenis konten untuk menyesuaikan kolom input.</p>
-    <form id="contentForm">
+    <form id="contentForm" novalidate>
       <div class="field">
         <label for="cType">Jenis Konten *</label>
         <select id="cType" required>
@@ -404,13 +411,22 @@ th{background:#f5f9fd;color:#4f6882;font-weight:700;font-size:11px;text-transfor
   </div>
 </div>
 
-<!-- Modal Daftar RSVP Event -->
+<!-- Modal Daftar RSVP Event (Lembaga Pembimbing & Orang Tua) -->
 <div id="rsvpModal" class="modal-backdrop hidden">
   <div class="modal">
     <h3 id="rsvpModalTitle">Daftar Kehadiran Event</h3>
     <p class="muted" id="rsvpModalSub">-</p>
+    <div class="rsvp-summary-bar" id="rsvpFilterBar">
+      <button type="button" class="rsvp-filter-btn active" data-rsvp-filter="all" id="rsvpFilterAll">Semua (0)</button>
+      <button type="button" class="rsvp-filter-btn" data-rsvp-filter="attending" id="rsvpFilterYes">Hadir (0)</button>
+      <button type="button" class="rsvp-filter-btn" data-rsvp-filter="not_attending" id="rsvpFilterNo">Tidak Hadir (0)</button>
+      <button type="button" class="rsvp-filter-btn" data-rsvp-role="institution_admin" id="rsvpRoleInst">Lembaga (0)</button>
+      <button type="button" class="rsvp-filter-btn" data-rsvp-role="mentor" id="rsvpRoleMentor">Pembimbing (0)</button>
+      <button type="button" class="rsvp-filter-btn" data-rsvp-role="parent" id="rsvpRoleParent">Orang Tua (0)</button>
+    </div>
     <div id="rsvpAttendeeList" class="attendee-list"></div>
     <div class="modal-actions">
+      <button type="button" class="small-btn" id="refreshRsvpBtn"><i data-lucide="refresh-cw" class="ico"></i> Muat Ulang RSVP</button>
       <button type="button" class="btn secondary" id="closeRsvpModal">Tutup</button>
     </div>
   </div>
@@ -437,11 +453,19 @@ let brandLogoUrl = localStorage.getItem(BRAND_LOGO_STORAGE_KEY) || "";
 let institutionsCache = [];
 let contentsCache = [];
 let rsvpsCache = [];
+let profilesMapCache = new Map();
+let membersMapCache = new Map();
+let guardiansMapCache = new Map();
 let usersCache = [];
 let mentorsCache = [];
 let studentGuardianCache = [];
 let editingInstitutionId = null;
 let editingContentId = null;
+
+// State Modal RSVP
+let activeRsvpEvent = null;
+let activeRsvpStatusFilter = "all";
+let activeRsvpRoleFilter = "all";
 
 // State untuk Video Shorts Player
 let activeShortIndex = 0;
@@ -450,11 +474,37 @@ let touchStartY = 0;
 
 function renderIcons(){ if(window.lucide) lucide.createIcons(); }
 
+function escapeHtml(str){
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function extractYouTubeId(url){
   if(!url) return null;
-  const regExp = /(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-  const match = String(url).match(regExp);
-  return match ? match[1] : null;
+  const cleaned = String(url).trim();
+  const patterns = [
+    /(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/|v\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /[?&]v=([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for(const pat of patterns){
+    const match = cleaned.match(pat);
+    if(match && match[1]) return match[1];
+  }
+  return null;
+}
+
+function normalizeUrl(raw){
+  if(!raw) return null;
+  const trimmed = String(raw).trim();
+  if(!trimmed) return null;
+  if(/^https?:\/\//i.test(trimmed)) return trimmed;
+  if(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(trimmed)) return "https://" + trimmed;
+  return trimmed;
 }
 
 function formatRupiah(amount){
@@ -713,8 +763,26 @@ function statusBadge(active){
   return span;
 }
 function roleLabel(role){
-  return ({institution_admin:"Admin Lembaga",mentor:"Pembimbing",parent:"Orang Tua"})[role]||role||"Pengguna";
+  const r = String(role || "").toLowerCase();
+  if(r.includes("institution") || r.includes("lembaga")) return "Lembaga / Admin";
+  if(r.includes("mentor") || r.includes("pembimbing")) return "Pembimbing";
+  if(r.includes("parent") || r.includes("wali") || r.includes("guardian") || r.includes("orang")) return "Orang Tua / Wali";
+  return role || "Pengguna";
 }
+function normalizeRoleKey(role){
+  const r = String(role || "").toLowerCase();
+  if(r.includes("institution") || r.includes("lembaga")) return "institution_admin";
+  if(r.includes("mentor") || r.includes("pembimbing")) return "mentor";
+  if(r.includes("parent") || r.includes("wali") || r.includes("guardian") || r.includes("orang")) return "parent";
+  return r || "user";
+}
+function normalizeAttendanceStatus(raw){
+  const s = String(raw || "").toLowerCase().trim();
+  if(["attending", "hadir", "present", "yes", "ikut", "konfirmasi_hadir"].includes(s)) return "attending";
+  if(["not_attending", "tidak_hadir", "tidak bisa hadir", "absent", "no", "berhalangan", "izin"].includes(s)) return "not_attending";
+  return s || "attending";
+}
+
 function setPage(page){
   const names={
     dashboard:"Dashboard Super Admin",
@@ -855,43 +923,268 @@ async function loadDashboard(){
 
 /* ============================================================================
    KONTEN PORTAL (1. Artikel, 2. Banner, 3. Video Shorts, 4. Quotes 1:1, 5. Event)
+   + INTEGRASI KEHADIRAN EVENT (LEMBAGA PEMBIMBING & ORANG TUA)
    ============================================================================ */
+async function enrichAndNormalizeRsvps(rawRsvps){
+  if(!Array.isArray(rawRsvps) || !rawRsvps.length) return [];
+
+  // Muat data pendukung (profiles, institutions, institution_members, student_guardians, students) jika belum ada
+  const [profRes, instRes, memRes, guardRes, studRes] = await Promise.all([
+    db.from("profiles").select("*").limit(1000),
+    institutionsCache.length ? Promise.resolve({data: institutionsCache}) : db.from("institutions").select("*").limit(500),
+    db.from("institution_members").select("*").limit(1000),
+    db.from("student_guardians").select("*").limit(1000),
+    db.from("students").select("*").limit(1000)
+  ]);
+
+  const profMap = new Map((profRes.data || []).map(p => [p.id, p]));
+  const instMap = new Map((instRes.data || []).map(i => [i.id, i.name || i.institution_name || "Lembaga"]));
+  const studMap = new Map((studRes.data || []).map(s => [s.id, s]));
+
+  const memByUser = new Map();
+  (memRes.data || []).forEach(m => {
+    if(m.user_id && !memByUser.has(m.user_id)) memByUser.set(m.user_id, m);
+  });
+
+  const guardByUser = new Map();
+  (guardRes.data || []).forEach(g => {
+    const uid = g.guardian_user_id || g.user_id;
+    if(uid && !guardByUser.has(uid)) guardByUser.set(uid, g);
+  });
+
+  profilesMapCache = profMap;
+  membersMapCache = memByUser;
+  guardiansMapCache = guardByUser;
+
+  return rawRsvps.map(r => {
+    const userId = r.user_id || r.respondent_id || r.profile_id || r.guardian_user_id || null;
+    const prof = (userId && profMap.get(userId)) || {};
+    const mem = (userId && memByUser.get(userId)) || null;
+    const guard = (userId && guardByUser.get(userId)) || null;
+
+    // Tentukan peran secara akurat (Lembaga / Pembimbing / Orang Tua)
+    let rawRole = r.respondent_role || r.role || r.user_role || prof.platform_role || prof.role || "";
+    if(!rawRole){
+      if(mem){
+        rawRole = mem.role === "institution_admin" || mem.role === "admin" ? "institution_admin" : "mentor";
+      } else if(guard){
+        rawRole = "parent";
+      }
+    }
+    const roleKey = normalizeRoleKey(rawRole);
+
+    // Nama & email responden
+    const respondentName =
+      r.respondent_name ||
+      r.full_name ||
+      r.name ||
+      prof.full_name ||
+      prof.name ||
+      prof.email ||
+      r.respondent_email ||
+      r.email ||
+      (userId ? `Pengguna (${String(userId).slice(0,8)})` : "Peserta");
+
+    const respondentEmail = r.respondent_email || r.email || prof.email || prof.phone || "";
+
+    // Info lembaga / pembimbing / santri wali
+    const instId = r.institution_id || mem?.institution_id || (guard?.student_id ? studMap.get(guard.student_id)?.institution_id : null);
+    const instName = r.institution_name || (instId ? instMap.get(instId) : null) || "";
+
+    let extraContext = "";
+    if(roleKey === "mentor" || roleKey === "institution_admin"){
+      extraContext = instName ? `Lembaga: ${instName}` : "";
+    } else if(roleKey === "parent"){
+      const student = guard?.student_id ? studMap.get(guard.student_id) : null;
+      const stName = r.student_name || student?.full_name || "";
+      const parts = [];
+      if(stName) parts.push(`Wali Santri: ${stName}`);
+      if(instName) parts.push(instName);
+      extraContext = parts.join(" • ");
+    } else if(instName){
+      extraContext = `Lembaga: ${instName}`;
+    }
+
+    const statusNorm = normalizeAttendanceStatus(r.attendance_status ?? r.status ?? r.rsvp_status ?? r.is_attending);
+    const noteText = r.note || r.reason || r.absent_reason || r.keterangan || "";
+    const eventId = r.event_id || r.content_id || r.portal_content_id;
+
+    return {
+      ...r,
+      event_id: eventId,
+      user_id: userId,
+      respondent_name: respondentName,
+      respondent_email: respondentEmail,
+      respondent_role: roleKey,
+      role_label: roleLabel(roleKey),
+      extra_context: extraContext,
+      attendance_status: statusNorm,
+      note: noteText,
+      created_at: r.created_at || r.updated_at || null
+    };
+  });
+}
+
+async function fetchRsvpsFromAnyTable(){
+  // Coba baca dari tabel utama event_rsvps, lalu fallback ke nama tabel alternatif bila ada
+  const candidateTables = ["event_rsvps", "event_attendance", "event_confirmations", "portal_event_rsvps"];
+  let collected = [];
+  let lastErr = null;
+
+  for(const tbl of candidateTables){
+    try{
+      const {data, error} = await db.from(tbl).select("*").order("created_at", {ascending:false}).limit(1000);
+      if(!error && Array.isArray(data)){
+        if(data.length > 0){
+          collected = data;
+          break;
+        }
+        if(!collected.length) collected = data;
+      } else if(error && !String(error.message||"").toLowerCase().includes("does not exist") && !String(error.message||"").toLowerCase().includes("schema cache")){
+        lastErr = error;
+      }
+    }catch(e){
+      lastErr = e;
+    }
+  }
+
+  // Coba juga edge function super-admin jika tersedia
+  if(!collected.length){
+    const fnRes = await callSuperAdmin("list_event_rsvps");
+    if(Array.isArray(fnRes?.rsvps) && fnRes.rsvps.length){
+      collected = fnRes.rsvps;
+    }
+  }
+
+  return { rows: await enrichAndNormalizeRsvps(collected), error: collected.length ? null : lastErr };
+}
+
 async function loadContents(){
   $("contentMessage").textContent="Memuat konten dan data kehadiran event...";
   try{
     const [cRes, rRes] = await Promise.all([
       db.from("portal_contents").select("*").neq("content_type","branding").order("created_at",{ascending:false}),
-      db.from("event_rsvps").select("*")
+      fetchRsvpsFromAnyTable()
     ]);
     if(cRes.error) throw cRes.error;
     contentsCache = cRes.data || [];
-    rsvpsCache = rRes.error ? [] : (rRes.data || []);
+    rsvpsCache = rRes.rows || [];
     renderContents();
+    if(activeRsvpEvent && !$("rsvpModal").classList.contains("hidden")){
+      const updatedEvent = contentsCache.find(c => c.id === activeRsvpEvent.id) || activeRsvpEvent;
+      activeRsvpEvent = updatedEvent;
+      renderRsvpModalList();
+    }
   }catch(e){
     $("contentMessage").textContent="Gagal memuat data: "+e.message;
   }
 }
 
-function openRsvpModal(eventItem, filterStatus){
-  const list = rsvpsCache.filter(r => r.event_id === eventItem.id && r.attendance_status === filterStatus);
-  const labelStatus = filterStatus === "attending" ? "Hadir" : "Tidak Bisa Hadir";
-  $("rsvpModalTitle").textContent = `${labelStatus} (${list.length})`;
-  $("rsvpModalSub").textContent = `Event: ${eventItem.title}`;
+function updateRsvpFilterButtons(eventRsvps){
+  const allCount = eventRsvps.length;
+  const yesCount = eventRsvps.filter(r => r.attendance_status === "attending").length;
+  const noCount = eventRsvps.filter(r => r.attendance_status === "not_attending").length;
+  const instCount = eventRsvps.filter(r => r.respondent_role === "institution_admin").length;
+  const mentorCount = eventRsvps.filter(r => r.respondent_role === "mentor").length;
+  const parentCount = eventRsvps.filter(r => r.respondent_role === "parent").length;
+
+  $("rsvpFilterAll").textContent = `Semua (${allCount})`;
+  $("rsvpFilterYes").textContent = `Hadir (${yesCount})`;
+  $("rsvpFilterNo").textContent = `Tidak Hadir (${noCount})`;
+  $("rsvpRoleInst").textContent = `Lembaga (${instCount})`;
+  $("rsvpRoleMentor").textContent = `Pembimbing (${mentorCount})`;
+  $("rsvpRoleParent").textContent = `Orang Tua (${parentCount})`;
+
+  document.querySelectorAll("#rsvpFilterBar .rsvp-filter-btn[data-rsvp-filter]").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.rsvpFilter === activeRsvpStatusFilter);
+  });
+  document.querySelectorAll("#rsvpFilterBar .rsvp-filter-btn[data-rsvp-role]").forEach(btn=>{
+    const isActive = activeRsvpRoleFilter === btn.dataset.rsvpRole;
+    btn.style.outline = isActive ? "2px solid var(--blue)" : "none";
+    btn.style.background = isActive ? "var(--sky)" : "#f8fbfe";
+  });
+}
+
+function renderRsvpModalList(){
+  if(!activeRsvpEvent) return;
+  const eventList = rsvpsCache.filter(r => String(r.event_id) === String(activeRsvpEvent.id));
+  updateRsvpFilterButtons(eventList);
+
+  const filtered = eventList.filter(r => {
+    const matchStatus = activeRsvpStatusFilter === "all" || r.attendance_status === activeRsvpStatusFilter;
+    const matchRole = activeRsvpRoleFilter === "all" || r.respondent_role === activeRsvpRoleFilter;
+    return matchStatus && matchRole;
+  });
+
   const wrap = $("rsvpAttendeeList");
   wrap.replaceChildren();
-  if(!list.length){
-    wrap.innerHTML = `<div class="empty">Belum ada akun yang menyatakan ${labelStatus.toLowerCase()} pada event ini.</div>`;
-  }else{
-    list.forEach(item=>{
-      const div=document.createElement("div");
-      div.className="attendee-item";
-      const reasonText = item.note ? `<div style="margin-top:4px;color:#b43e38;font-weight:600">Alasan: ${item.note}</div>` : "";
-      div.innerHTML=`<div><b>${item.respondent_name}</b><small>${item.respondent_email||"-"}</small>${reasonText}</div><span class="role-tag">${roleLabel(item.respondent_role)}</span>`;
-      wrap.append(div);
-    });
+
+  if(!filtered.length){
+    wrap.innerHTML = `<div class="empty">Belum ada data kehadiran (Lembaga, Pembimbing, maupun Orang Tua) yang tercatat untuk filter ini.</div>`;
+    return;
   }
-  $("rsvpModal").classList.remove("hidden");
+
+  filtered.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="attendee-item";
+    const isAttending = item.attendance_status === "attending";
+    const statusBadgeHtml = isAttending
+      ? `<span class="status ok" style="margin-left:6px">✓ Hadir</span>`
+      : `<span class="status off" style="margin-left:6px">✕ Tidak Hadir</span>`;
+    const reasonText = item.note
+      ? `<div style="margin-top:4px;color:#b43e38;font-weight:600;font-size:12px">Catatan / Alasan: ${escapeHtml(item.note)}</div>`
+      : "";
+    const ctxText = item.extra_context
+      ? `<small style="color:var(--blue);font-weight:600;margin-top:2px">${escapeHtml(item.extra_context)}</small>`
+      : "";
+    const timeText = item.created_at
+      ? `<small style="margin-top:2px">Tercatat: ${new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</small>`
+      : "";
+
+    div.innerHTML = `
+      <div>
+        <div><b>${escapeHtml(item.respondent_name)}</b>${statusBadgeHtml}</div>
+        <small>${escapeHtml(item.respondent_email || "-")}</small>
+        ${ctxText}
+        ${reasonText}
+        ${timeText}
+      </div>
+      <span class="role-tag ${escapeHtml(item.respondent_role)}">${escapeHtml(item.role_label)}</span>
+    `;
+    wrap.append(div);
+  });
 }
+
+function openRsvpModal(eventItem, filterStatus = "all", roleFilter = "all"){
+  activeRsvpEvent = eventItem;
+  activeRsvpStatusFilter = filterStatus;
+  activeRsvpRoleFilter = roleFilter;
+  $("rsvpModalTitle").textContent = `Rekap Kehadiran Event — ${eventItem.title || "Event"}`;
+  $("rsvpModalSub").textContent = `Pelaksanaan: ${eventItem.event_date ? new Date(eventItem.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"}) : "-"} • Lokasi: ${eventItem.event_location || "-"}`;
+  renderRsvpModalList();
+  $("rsvpModal").classList.remove("hidden");
+  renderIcons();
+}
+
+document.querySelectorAll("#rsvpFilterBar .rsvp-filter-btn[data-rsvp-filter]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    activeRsvpStatusFilter = btn.dataset.rsvpFilter;
+    renderRsvpModalList();
+  });
+});
+document.querySelectorAll("#rsvpFilterBar .rsvp-filter-btn[data-rsvp-role]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    activeRsvpRoleFilter = activeRsvpRoleFilter === btn.dataset.rsvpRole ? "all" : btn.dataset.rsvpRole;
+    renderRsvpModalList();
+  });
+});
+$("refreshRsvpBtn").addEventListener("click", async ()=>{
+  const rRes = await fetchRsvpsFromAnyTable();
+  rsvpsCache = rRes.rows || [];
+  renderContents();
+  renderRsvpModalList();
+  toast("Data kehadiran event diperbarui.");
+});
 $("closeRsvpModal").addEventListener("click",()=>$("rsvpModal").classList.add("hidden"));
 $("rsvpModal").addEventListener("click",e=>{if(e.target===$("rsvpModal"))$("rsvpModal").classList.add("hidden");});
 
@@ -904,10 +1197,10 @@ function openFullscreenPreview(item){
     const card = document.createElement("div");
     card.className = "fs-article-card";
     card.innerHTML = `
-      ${item.media_url ? `<img src="${item.media_url}" alt="${item.title}">` : ""}
+      ${item.media_url ? `<img src="${escapeHtml(item.media_url)}" alt="${escapeHtml(item.title)}">` : ""}
       <span class="badge-type" style="margin-bottom:10px">ARTIKEL LENGKAP</span>
-      <h2>${item.title || "Artikel"}</h2>
-      <div class="article-body">${item.description || ""}</div>
+      <h2>${escapeHtml(item.title || "Artikel")}</h2>
+      <div class="article-body">${escapeHtml(item.description || "")}</div>
     `;
     body.append(card);
   } else if(item.content_type === "quote"){
@@ -935,25 +1228,25 @@ function openFullscreenPreview(item){
     const card = document.createElement("div");
     card.className = "fs-article-card";
     card.innerHTML = `
-      ${item.media_url ? `<img src="${item.media_url}" alt="${item.title}">` : ""}
+      ${item.media_url ? `<img src="${escapeHtml(item.media_url)}" alt="${escapeHtml(item.title)}">` : ""}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
         <span class="badge-type">EVENT</span>
         <span class="status ${isClosed ? "off" : ""}">${isClosed ? "Pendaftaran Ditutup" : "Pendaftaran Dibuka"}</span>
-        <span class="status warn">${formatRupiah(item.event_fee)}</span>
+        <span class="status warn">${escapeHtml(formatRupiah(item.event_fee))}</span>
       </div>
-      <h2>${item.title || "Event"}</h2>
+      <h2>${escapeHtml(item.title || "Event")}</h2>
       <div class="notice" style="margin:12px 0">
-        <div><b>📅 Pelaksanaan:</b> ${item.event_date ? new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"}) : "-"}</div>
-        <div><b>📍 Lokasi:</b> ${item.event_location || "-"}</div>
-        <div><b>⏳ Batas Pendaftaran:</b> ${item.registration_deadline ? new Date(item.registration_deadline).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "Tidak dibatasi"}</div>
-        <div><b>💰 Biaya (IDR):</b> ${formatRupiah(item.event_fee)}</div>
+        <div><b>📅 Pelaksanaan:</b> ${item.event_date ? escapeHtml(new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"})) : "-"}</div>
+        <div><b>📍 Lokasi:</b> ${escapeHtml(item.event_location || "-")}</div>
+        <div><b>⏳ Batas Pendaftaran:</b> ${item.registration_deadline ? escapeHtml(new Date(item.registration_deadline).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})) : "Tidak dibatasi"}</div>
+        <div><b>💰 Biaya (IDR):</b> ${escapeHtml(formatRupiah(item.event_fee))}</div>
       </div>
-      <div class="article-body" style="margin-bottom:18px">${item.description || ""}</div>
+      <div class="article-body" style="margin-bottom:18px">${escapeHtml(item.description || "")}</div>
       <div style="border-top:1px solid var(--line);padding-top:14px">
-        <b style="display:block;margin-bottom:8px;color:var(--blue)">Tampilan Konfirmasi Kehadiran di Dashboard Lembaga, Pembimbing &amp; Orang Tua:</b>
+        <b style="display:block;margin-bottom:8px;color:var(--blue)">Konfirmasi Kehadiran di Dashboard Lembaga, Pembimbing &amp; Orang Tua:</b>
         <div class="toolbar">
-          <button type="button" class="btn" ${isClosed ? "disabled" : ""} onclick="toast('Simulasi: Konfirmasi HADIR dipilih')">✅ Hadir</button>
-          <button type="button" class="btn secondary" ${isClosed ? "disabled" : ""} onclick="toast('Simulasi: Form Alasan Tidak Bisa Hadir muncul')">❌ Tidak Bisa Hadir (Isi Alasan)</button>
+          <button type="button" class="btn" ${isClosed ? "disabled" : ""} onclick="toast('Konfirmasi HADIR dicatat melalui portal pengguna/lembaga/wali')">✅ Hadir</button>
+          <button type="button" class="btn secondary" ${isClosed ? "disabled" : ""} onclick="toast('Form Alasan Tidak Bisa Hadir tersedia di portal pengguna')">❌ Tidak Bisa Hadir (Isi Alasan)</button>
         </div>
       </div>
     `;
@@ -976,21 +1269,20 @@ function renderShortPlayer(videoList){
   const stage = document.createElement("div");
   stage.className = "shorts-stage";
 
-  // Embed tanpa kontrol, tanpa branding, loop otomatis, dan cropping atas-bawah untuk menyembunyikan atribut YouTube
   const embedSrc = ytId
     ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&loop=1&playlist=${ytId}&playsinline=1&enablejsapi=1`
     : "";
 
   stage.innerHTML = `
     <div class="shorts-iframe-crop">
-      ${embedSrc ? `<iframe id="ytShortFrame" src="${embedSrc}" allow="autoplay; encrypted-media" allowfullscreen></iframe>` : `<div style="color:white;padding:40px;text-align:center">Link YouTube Shorts tidak valid</div>`}
+      ${embedSrc ? `<iframe id="ytShortFrame" src="${embedSrc}" allow="autoplay; encrypted-media" allowfullscreen></iframe>` : `<div style="color:white;padding:40px;text-align:center">Link YouTube Shorts tidak valid<br><small style="opacity:.75">${escapeHtml(currentVideo.media_url || "")}</small></div>`}
     </div>
     <div class="shorts-shield" id="shortsTouchShield"></div>
     <div class="shorts-play-indicator" id="shortsPlayIcon"><i data-lucide="pause" style="width:30px;height:30px"></i></div>
     <div class="shorts-info">
       <span class="badge-type" style="background:#ffffff26;color:white;margin-bottom:6px">VIDEO ${activeShortIndex + 1} / ${videoList.length}</span>
-      <h4>${currentVideo.title || "Video"}</h4>
-      <p>${currentVideo.description || ""}</p>
+      <h4>${escapeHtml(currentVideo.title || "Video")}</h4>
+      <p>${escapeHtml(currentVideo.description || "")}</p>
     </div>
     <div class="shorts-nav">
       <button type="button" class="shorts-nav-btn" id="shortPrevBtn" title="Video Sebelumnya"><i data-lucide="chevron-up" class="ico"></i></button>
@@ -1001,12 +1293,11 @@ function renderShortPlayer(videoList){
   body.append(stage);
   renderIcons();
 
-  // Klik untuk Play / Pause video asli aplikasi
   const shield = $("shortsTouchShield");
   const playIcon = $("shortsPlayIcon");
   shield.addEventListener("click", ()=>{
     const iframe = $("ytShortFrame");
-    if(!iframe) return;
+    if(!iframe || !iframe.contentWindow) return;
     if(isShortPlaying){
       iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
       isShortPlaying = false;
@@ -1022,7 +1313,6 @@ function renderShortPlayer(videoList){
     renderIcons();
   });
 
-  // Geser ke atas (Swipe Up / Scroll Wheel) untuk lanjut ke konten berikutnya seperti TikTok / IG Reels
   const goNextShort = ()=>{
     if(videoList.length <= 1) return;
     activeShortIndex = (activeShortIndex + 1) % videoList.length;
@@ -1040,8 +1330,8 @@ function renderShortPlayer(videoList){
   shield.addEventListener("touchstart", e=>{ touchStartY = e.touches[0].clientY; }, {passive:true});
   shield.addEventListener("touchend", e=>{
     const diff = touchStartY - e.changedTouches[0].clientY;
-    if(diff > 45) goNextShort(); // Swipe ke atas -> video berikutnya
-    else if(diff < -45) goPrevShort(); // Swipe ke bawah -> video sebelumnya
+    if(diff > 45) goNextShort();
+    else if(diff < -45) goPrevShort();
   });
 
   let wheelLock = false;
@@ -1093,6 +1383,7 @@ function renderContents(){
       img.alt=item.title || "Media";
       img.style.cursor="pointer";
       img.title="Klik untuk pratinjau penuh";
+      img.onerror = ()=>{ img.style.display="none"; };
       img.onclick=()=>openFullscreenPreview(item);
       tdMedia.append(img);
     }else{
@@ -1100,46 +1391,58 @@ function renderContents(){
     }
 
     const tdType=document.createElement("td");
-    tdType.innerHTML=`<span class="badge-type">${typeLabels[item.content_type]||item.content_type}</span>`;
+    tdType.innerHTML=`<span class="badge-type">${escapeHtml(typeLabels[item.content_type]||item.content_type)}</span>`;
 
     const tdTitle=document.createElement("td");
     const titleDisplay = item.content_type==="quote" ? "(Foto Quotes 1:1)" : (item.title || "-");
     const descPreview = String(item.description||"").length>100 ? String(item.description).slice(0,100)+"..." : (item.description||"");
-    tdTitle.innerHTML=`<b>${titleDisplay}</b>${descPreview ? `<div class="muted">${descPreview}</div>` : ""}`;
+    tdTitle.innerHTML=`<b>${escapeHtml(titleDisplay)}</b>${descPreview ? `<div class="muted">${escapeHtml(descPreview)}</div>` : ""}`;
 
     const tdExtra=document.createElement("td");
     if(item.content_type==="event"){
       const isClosed = item.is_registration_closed === true || (item.registration_deadline && new Date(item.registration_deadline) < new Date());
-      const yesCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="attending").length;
-      const noCount=rsvpsCache.filter(r=>r.event_id===item.id && r.attendance_status==="not_attending").length;
+      const evRsvps = rsvpsCache.filter(r => String(r.event_id) === String(item.id));
+      const yesCount = evRsvps.filter(r => r.attendance_status === "attending").length;
+      const noCount = evRsvps.filter(r => r.attendance_status === "not_attending").length;
+      const yesInstOrMentor = evRsvps.filter(r => r.attendance_status === "attending" && (r.respondent_role === "institution_admin" || r.respondent_role === "mentor")).length;
+      const yesParent = evRsvps.filter(r => r.attendance_status === "attending" && r.respondent_role === "parent").length;
 
       const infoDiv = document.createElement("div");
       infoDiv.style.fontSize = "12px";
       infoDiv.style.marginBottom = "6px";
       infoDiv.innerHTML = `
-        <div>📅 <b>Pelaksanaan:</b> ${item.event_date ? new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "-"}</div>
-        <div>📍 <b>Lokasi:</b> ${item.event_location || "-"} | 💰 <b>${formatRupiah(item.event_fee)}</b></div>
-        <div>⏳ <b>Batas Daftar:</b> ${item.registration_deadline ? new Date(item.registration_deadline).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "-"}</div>
+        <div>📅 <b>Pelaksanaan:</b> ${item.event_date ? escapeHtml(new Date(item.event_date).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})) : "-"}</div>
+        <div>📍 <b>Lokasi:</b> ${escapeHtml(item.event_location || "-")} | 💰 <b>${escapeHtml(formatRupiah(item.event_fee))}</b></div>
+        <div>⏳ <b>Batas Daftar:</b> ${item.registration_deadline ? escapeHtml(new Date(item.registration_deadline).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})) : "-"}</div>
+        <div class="muted" style="font-size:11px;margin-top:2px">Hadir: Lembaga/Pembimbing (${yesInstOrMentor}) • Orang Tua (${yesParent})</div>
         <div style="margin-top:3px"><span class="status ${isClosed?"off":""}">${isClosed?"Pendaftaran Ditutup":"Pendaftaran Dibuka"}</span></div>
       `;
 
       const btnYes=document.createElement("button");
       btnYes.type="button";btnYes.className="rsvp-pill yes";
       btnYes.textContent=`Hadir: ${yesCount}`;
-      btnYes.onclick=()=>openRsvpModal(item,"attending");
+      btnYes.onclick=()=>openRsvpModal(item,"attending","all");
 
       const btnNo=document.createElement("button");
       btnNo.type="button";btnNo.className="rsvp-pill no";
       btnNo.textContent=`Tidak Hadir: ${noCount}`;
-      btnNo.onclick=()=>openRsvpModal(item,"not_attending");
+      btnNo.onclick=()=>openRsvpModal(item,"not_attending","all");
 
-      tdExtra.append(infoDiv, btnYes, btnNo);
+      const btnAll=document.createElement("button");
+      btnAll.type="button";btnAll.className="action";
+      btnAll.textContent=`Detail (${evRsvps.length})`;
+      btnAll.onclick=()=>openRsvpModal(item,"all","all");
+
+      tdExtra.append(infoDiv, btnYes, btnNo, btnAll);
     } else if(item.content_type==="banner"){
       tdExtra.innerHTML = item.target_link
-        ? `<a href="${item.target_link}" target="_blank" rel="noopener" style="color:var(--blue2);font-weight:600;word-break:break-all">🔗 ${item.target_link}</a>`
+        ? `<a href="${escapeHtml(item.target_link)}" target="_blank" rel="noopener" style="color:var(--blue2);font-weight:600;word-break:break-all">🔗 ${escapeHtml(item.target_link)}</a>`
         : `<span class="muted">Tanpa link tautan</span>`;
     } else if(item.content_type==="video"){
-      tdExtra.innerHTML = `<span class="muted">YouTube Shorts (Autoplay &amp; Swipe Up Fullscreen)</span>`;
+      const validYt = Boolean(extractYouTubeId(item.media_url));
+      tdExtra.innerHTML = validYt
+        ? `<span class="status ok">YouTube Shorts Valid</span><div class="muted" style="font-size:11px;margin-top:3px">Autoplay &amp; Swipe Up Fullscreen</div>`
+        : `<span class="status warn">Cek Link YouTube</span>`;
     } else if(item.content_type==="quote"){
       tdExtra.innerHTML = `<span class="muted">Slide Rasio 1:1 (Klik untuk Fullscreen)</span>`;
     } else {
@@ -1168,7 +1471,6 @@ $("refreshContents").addEventListener("click",loadContents);
 function updateContentFormFields(){
   const type = $("cType").value;
 
-  // Reset visibilitas & required
   $("cTitleWrap").classList.remove("hidden");
   $("cPhotoWrap").classList.remove("hidden");
   $("cMediaUrlWrap").classList.remove("hidden");
@@ -1176,22 +1478,21 @@ function updateContentFormFields(){
   $("cEventFieldsWrap").classList.add("hidden");
   $("cDescWrap").classList.remove("hidden");
 
-  $("cTitle").required = false;
-  $("cDescription").required = false;
-  $("cEventDate").required = false;
-  $("cEventLocation").required = false;
+  $("cMediaUrl").type = "text";
+  $("cMediaUrl").placeholder = "https://...";
 
   if(type === "article"){
     $("contentModalHint").textContent = "1. Artikel: Input Foto, Judul, dan Deskripsi Artikel lengkap (tampil fullscreen saat diklik).";
     $("cTitleLabel").textContent = "Judul Artikel *";
-    $("cTitle").required = true;
+    $("cTitle").placeholder = "Contoh: Keutamaan Muraja'ah Setiap Hari";
     $("cPhotoLabel").textContent = "Upload Foto Artikel (Maks 10 MB)";
     $("cMediaUrlLabel").textContent = "Atau URL Foto Artikel (Opsional)";
     $("cDescLabel").textContent = "Deskripsi Artikel Lengkap *";
-    $("cDescription").required = true;
+    $("cDescription").placeholder = "Tulis isi artikel lengkap...";
   } else if(type === "banner"){
     $("contentModalHint").textContent = "2. Banner: Input Foto Banner dan Link tujuan ketika banner diklik.";
     $("cTitleLabel").textContent = "Nama / Judul Banner (Internal Admin)";
+    $("cTitle").placeholder = "Contoh: Banner Program Tahfidz Ramadhan";
     $("cPhotoLabel").textContent = "Upload Foto Banner (Maks 10 MB) *";
     $("cMediaUrlLabel").textContent = "Atau URL Foto Banner";
     $("cTargetLinkWrap").classList.remove("hidden");
@@ -1199,12 +1500,12 @@ function updateContentFormFields(){
   } else if(type === "video"){
     $("contentModalHint").textContent = "3. Video: Input Judul, Deskripsi Singkat, dan Link YouTube Shorts.";
     $("cTitleLabel").textContent = "Judul Video *";
-    $("cTitle").required = true;
+    $("cTitle").placeholder = "Contoh: Adab Tilawah & Makhraj Huruf";
     $("cPhotoWrap").classList.add("hidden");
-    $("cMediaUrlLabel").textContent = "Link YouTube Shorts * (Contoh: https://youtube.com/shorts/...)";
-    $("cMediaUrl").placeholder = "https://www.youtube.com/shorts/...";
+    $("cMediaUrlLabel").textContent = "Link YouTube Shorts * (Contoh: https://youtube.com/shorts/... atau https://youtu.be/...)";
+    $("cMediaUrl").placeholder = "https://www.youtube.com/shorts/xxxxxxxxxxx";
     $("cDescLabel").textContent = "Deskripsi Singkat Video *";
-    $("cDescription").required = true;
+    $("cDescription").placeholder = "Tulis deskripsi singkat video...";
   } else if(type === "quote"){
     $("contentModalHint").textContent = "4. Foto Quotes: Cukup upload Foto rasio 1:1 (tampil sebagai slide di dashboard).";
     $("cTitleWrap").classList.add("hidden");
@@ -1214,27 +1515,33 @@ function updateContentFormFields(){
   } else if(type === "event"){
     $("contentModalHint").textContent = "5. Event: Input Foto, Judul, Deskripsi, Jadwal, Lokasi, Biaya (IDR), dan Batas Pendaftaran.";
     $("cTitleLabel").textContent = "Judul Event *";
-    $("cTitle").required = true;
+    $("cTitle").placeholder = "Contoh: Wisuda Akbar & Seminar Parenting Qur'ani";
     $("cPhotoLabel").textContent = "Upload Foto / Poster Event (Maks 10 MB)";
     $("cMediaUrlLabel").textContent = "Atau URL Foto Event";
     $("cEventFieldsWrap").classList.remove("hidden");
-    $("cEventDate").required = true;
-    $("cEventLocation").required = true;
     $("cDescLabel").textContent = "Deskripsi Event *";
-    $("cDescription").required = true;
+    $("cDescription").placeholder = "Tulis detail agenda dan informasi event...";
   }
 }
 $("cType").addEventListener("change", updateContentFormFields);
+
+function toLocalDatetimeInputValue(isoStr){
+  if(!isoStr) return "";
+  const d = new Date(isoStr);
+  if(Number.isNaN(d.getTime())) return "";
+  const offsetMs = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offsetMs).toISOString().slice(0,16);
+}
 
 function openContentModal(item=null){
   editingContentId=item?.id||null;
   $("contentModalTitle").textContent=item?"Edit Konten":"Buat Konten Baru";
   $("cType").value=item?.content_type||"article";
   $("cTitle").value=item?.title||"";
-  $("cEventDate").value=item?.event_date?new Date(item.event_date).toISOString().slice(0,16):"";
+  $("cEventDate").value=toLocalDatetimeInputValue(item?.event_date);
   $("cEventLocation").value=item?.event_location||"";
   $("cEventFee").value=item?.event_fee ?? "";
-  $("cRegDeadline").value=item?.registration_deadline?new Date(item.registration_deadline).toISOString().slice(0,16):"";
+  $("cRegDeadline").value=toLocalDatetimeInputValue(item?.registration_deadline);
   $("cRegClosed").checked=item?.is_registration_closed === true;
   $("cTargetLink").value=item?.target_link||"";
   $("cPhotoFile").value="";
@@ -1242,49 +1549,86 @@ function openContentModal(item=null){
   $("cDescription").value=item?.description||"";
   $("cPublished").checked=item?item.is_published!==false:true;
   $("contentModalMessage").textContent="";
+  $("contentModalMessage").className="message";
   updateContentFormFields();
   $("contentModal").classList.remove("hidden");
+  renderIcons();
 }
 $("addContentBtn").addEventListener("click",()=>openContentModal());
 $("cancelContentModal").addEventListener("click",()=>$("contentModal").classList.add("hidden"));
 $("contentModal").addEventListener("click",e=>{if(e.target===$("contentModal"))$("contentModal").classList.add("hidden");});
 
+async function uploadMediaFileToStorage(file, folder){
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const filePath=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const buckets = ["portal-media", "public", "media"];
+  let lastErr = null;
+  for(const b of buckets){
+    const {error:upErr}=await db.storage.from(b).upload(filePath,file,{upsert:true,contentType:file.type});
+    if(!upErr){
+      const {data:pub}=db.storage.from(b).getPublicUrl(filePath);
+      return pub.publicUrl;
+    }
+    lastErr = upErr;
+  }
+  throw new Error("Upload foto gagal: "+(lastErr?.message || "Bucket storage tidak dapat diakses"));
+}
+
 $("contentForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const btn=$("saveContentBtn");btn.disabled=true;btn.textContent="Menyimpan...";
+  const btn=$("saveContentBtn");
+  btn.disabled=true;
+  const origBtnText = btn.textContent;
+  btn.textContent="Menyimpan...";
   $("contentModalMessage").textContent="";
+  $("contentModalMessage").className="message";
+
   try{
     const type = $("cType").value;
-    let mediaUrl=$("cMediaUrl").value.trim()||null;
-    const file=$("cPhotoFile").files?.[0];
+    let mediaUrl = normalizeUrl($("cMediaUrl").value);
+    const file = $("cPhotoFile").files?.[0];
+    const titleVal = $("cTitle").value.trim();
+    const descVal = $("cDescription").value.trim();
 
-    if(file){
+    if(type === "article"){
+      if(!titleVal) throw new Error("Judul artikel wajib diisi.");
+      if(!descVal) throw new Error("Deskripsi artikel wajib diisi.");
+    } else if(type === "video"){
+      if(!titleVal) throw new Error("Judul video wajib diisi.");
+      if(!descVal) throw new Error("Deskripsi singkat video wajib diisi.");
+    } else if(type === "event"){
+      if(!titleVal) throw new Error("Judul event wajib diisi.");
+      if(!$("cEventDate").value) throw new Error("Tanggal & waktu pelaksanaan event wajib diisi.");
+      if(!$("cEventLocation").value.trim()) throw new Error("Lokasi event wajib diisi.");
+      if(!descVal) throw new Error("Deskripsi event wajib diisi.");
+    }
+
+    if(file && type !== "video"){
       if(file.size>10*1024*1024) throw new Error("Ukuran foto maksimal 10 MB.");
-      const ext=file.name.split(".").pop()||"jpg";
-      const filePath=`${type}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-      const {error:upErr}=await db.storage.from("portal-media").upload(filePath,file,{upsert:true,contentType:file.type});
-      if(upErr) throw new Error("Upload foto gagal: "+upErr.message);
-      const {data:pub}=db.storage.from("portal-media").getPublicUrl(filePath);
-      mediaUrl=pub.publicUrl;
+      mediaUrl = await uploadMediaFileToStorage(file, type);
     }
 
     if((type==="banner" || type==="quote") && !mediaUrl){
       throw new Error("Silakan upload foto atau masukkan URL foto terlebih dahulu.");
     }
-    if(type==="video" && !extractYouTubeId(mediaUrl)){
-      throw new Error("Masukkan link YouTube Shorts yang valid.");
+
+    if(type==="video"){
+      if(!mediaUrl) throw new Error("Link YouTube Shorts wajib diisi.");
+      if(!extractYouTubeId(mediaUrl)){
+        throw new Error("Link YouTube Shorts tidak dikenali. Gunakan format seperti https://youtube.com/shorts/ID atau https://youtu.be/ID");
+      }
     }
 
     const defaultTitle = type === "quote"
       ? ("Foto Quotes " + new Date().toLocaleDateString("id-ID"))
-      : (type === "banner" ? ($("cTitle").value.trim() || "Banner Portal") : $("cTitle").value.trim());
+      : (type === "banner" ? (titleVal || "Banner Portal") : titleVal);
 
-    const payload={
+    const payload = {
       content_type: type,
       title: defaultTitle,
-      description: (type==="banner" || type==="quote") ? null : ($("cDescription").value.trim() || null),
+      description: (type==="banner" || type==="quote") ? null : (descVal || null),
       media_url: mediaUrl,
-      target_link: type==="banner" ? ($("cTargetLink").value.trim() || null) : null,
+      target_link: type==="banner" ? normalizeUrl($("cTargetLink").value) : null,
       event_date: type==="event" && $("cEventDate").value ? new Date($("cEventDate").value).toISOString() : null,
       event_location: type==="event" ? ($("cEventLocation").value.trim() || null) : null,
       event_fee: type==="event" ? Number($("cEventFee").value || 0) : 0,
@@ -1293,10 +1637,20 @@ $("contentForm").addEventListener("submit",async e=>{
       is_published: $("cPublished").checked
     };
 
-    const res=editingContentId
-      ? await db.from("portal_contents").update(payload).eq("id",editingContentId)
-      : await db.from("portal_contents").insert({...payload,created_by:currentUser.id});
-    if(res.error) throw res.error;
+    let res;
+    if(editingContentId){
+      res = await db.from("portal_contents").update(payload).eq("id",editingContentId);
+    } else {
+      const insertObj = currentUser?.id ? {...payload, created_by:currentUser.id} : payload;
+      res = await db.from("portal_contents").insert(insertObj);
+      // Fallback jika kolom created_by tidak ada atau ditolak
+      if(res.error && String(res.error.message||"").toLowerCase().includes("created_by")){
+        res = await db.from("portal_contents").insert(payload);
+      }
+    }
+
+    if(res.error) throw new Error(res.error.message || "Gagal menyimpan ke tabel portal_contents");
+
     $("contentModal").classList.add("hidden");
     toast(editingContentId?"Konten berhasil diperbarui.":"Konten baru berhasil disimpan.");
     await loadContents();
@@ -1304,7 +1658,8 @@ $("contentForm").addEventListener("submit",async e=>{
     $("contentModalMessage").textContent="Gagal menyimpan: "+err.message;
     $("contentModalMessage").className="message error";
   }finally{
-    btn.disabled=false;btn.textContent="Simpan";
+    btn.disabled=false;
+    btn.textContent=origBtnText;
   }
 });
 
@@ -1476,7 +1831,6 @@ async function loadMentors(){
     if(ids.length){
       const p=await db.from("profiles").select("*").in("id",ids);
       if(!p.error) profiles=p.data||[];
-      // Coba ambil dari edge function super-admin & langsung dari tabel mentor_payment_details sebagai cadangan
       const payment=await callSuperAdmin("list_mentor_payment_details",{user_ids:ids});
       paymentDetails=payment?.details||[];
       if(!paymentDetails.length){
@@ -1488,7 +1842,6 @@ async function loadMentors(){
     mentorsCache=(members||[]).map(m=>{
       const prof = profiles.find(p=>p.id===m.user_id)||{};
       const pay = paymentMap.get(m.user_id)||{};
-      // Gabungkan jika data bank tersimpan di tabel mentor_payment_details ATAU langsung di kolom profiles
       const mergedPayment = {
         bank_name: pay.bank_name || prof.bank_name || "",
         bank_branch: pay.bank_branch || prof.bank_branch || "",
@@ -1517,7 +1870,6 @@ function renderMentors(){
     const p=m.profile||{}, pay=m.payment||{};
     const tr=document.createElement("tr");
 
-    // Kolom Nama & Lembaga
     const nameCell=document.createElement("td");
     const nameWrap=document.createElement("div");nameWrap.style.display="flex";nameWrap.style.alignItems="center";nameWrap.style.gap="9px";
     if(p.avatar_url){
@@ -1526,27 +1878,24 @@ function renderMentors(){
       nameWrap.append(img);
     }
     const nameInfo=document.createElement("div");
-    nameInfo.innerHTML=`<b>${p.full_name||"Nama belum diisi"}</b><div class="muted" style="font-size:12px">${m.institution_name}</div>`;
+    nameInfo.innerHTML=`<b>${escapeHtml(p.full_name||"Nama belum diisi")}</b><div class="muted" style="font-size:12px">${escapeHtml(m.institution_name)}</div>`;
     nameWrap.append(nameInfo);
     nameCell.append(nameWrap);
 
-    // Kolom Kontak
     const contactCell=document.createElement("td");
-    contactCell.innerHTML=`<div>${p.email||"Email belum tersedia"}</div><div class="muted" style="font-size:12px">${p.phone||"HP belum diisi"}</div>`;
+    contactCell.innerHTML=`<div>${escapeHtml(p.email||"Email belum tersedia")}</div><div class="muted" style="font-size:12px">${escapeHtml(p.phone||"HP belum diisi")}</div>`;
 
-    // Kolom Alamat & Pekerjaan
     const addrCell=document.createElement("td");
-    addrCell.innerHTML=`<div>${p.address||"-"}</div><div class="muted" style="font-size:12px">${p.occupation||""}</div>`;
+    addrCell.innerHTML=`<div>${escapeHtml(p.address||"-")}</div><div class="muted" style="font-size:12px">${escapeHtml(p.occupation||"")}</div>`;
 
-    // Kolom Info Rekening Pembimbing (Lengkap & Jelas)
     const bankCell=document.createElement("td");
     if(pay.bank_name || pay.account_number){
       const bankTitle = [pay.bank_name, pay.bank_branch].filter(Boolean).join(" • ");
       bankCell.innerHTML=`
         <div class="bank-box">
-          <div>🏦 <b>${bankTitle || "Bank"}</b></div>
-          <div>No. Rek: <b>${pay.account_number || "-"}</b></div>
-          <div>a.n. ${pay.account_name || p.full_name || "-"}</div>
+          <div>🏦 <b>${escapeHtml(bankTitle || "Bank")}</b></div>
+          <div>No. Rek: <b>${escapeHtml(pay.account_number || "-")}</b></div>
+          <div>a.n. ${escapeHtml(pay.account_name || p.full_name || "-")}</div>
         </div>
       `;
     } else {
