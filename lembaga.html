@@ -1226,7 +1226,8 @@ async function copyUuidText(uuid){
   try{
     if(navigator.clipboard && window.isSecureContext){
       await navigator.clipboard.writeText(val);
-      alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
+      alert("UUID Akun Orang Tua berhasil disalin:
+"+val);
       return;
     }
   }catch(_){}
@@ -1236,7 +1237,8 @@ async function copyUuidText(uuid){
   ta.select();
   document.execCommand("copy");
   document.body.removeChild(ta);
-  alert("UUID Akun Orang Tua berhasil disalin:\n"+val);
+  alert("UUID Akun Orang Tua berhasil disalin:
+"+val);
 }
 
 function uuidChipHtml(uuid){
@@ -1724,10 +1726,22 @@ function downloadStudentImportTemplate(){
   XLSX.writeFile(wb,"Template_Import_Siswa.xlsx");
 }
 
+function normalizeExcelRowKeys(row){
+  const out = {};
+  Object.keys(row || {}).forEach(k => {
+    const cleanKey = String(k || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "_");
+    out[cleanKey] = row[k];
+  });
+  return out;
+}
+
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Profil Siswa</b>.
+      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Baris dengan kode siswa yang sudah terdaftar akan dilewati otomatis tanpa menampilkan error.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -1742,63 +1756,77 @@ function openImportStudentsModal(){
     if(!rawRows.length) throw new Error("File Excel kosong atau tidak memiliki baris data.");
 
     let insertedCount=0;
+    let skippedCount=0;
 
-    for(const r of rawRows){
+    for(const rawItem of rawRows){
+      const r=normalizeExcelRowKeys(rawItem);
       const fullName=String(r.nama_lengkap ?? r.full_name ?? r.nama ?? "").trim();
-      if(!fullName) continue;
-
-      const rawGender=String(r.jenis_kelamin ?? r.gender ?? "").trim().toLowerCase();
-      const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f") ? "female" : "male";
-
-      const studentCode=String(r.kode_siswa ?? r.student_code ?? r.nis ?? "").trim() || null;
-      const nickname=String(r.nama_panggilan ?? r.nickname ?? r.panggilan ?? "").trim() || null;
-      const birthDate=parseExcelDate(r.tanggal_lahir ?? r.birth_date);
-      const enrollDate=parseExcelDate(r.tanggal_masuk ?? r.enrollment_date) || new Date().toISOString().slice(0,10);
-      const address=String(r.alamat ?? r.address ?? "").trim() || null;
-      const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
-
-      const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
-      const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
-
-      const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
-      const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
-      const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
-
-      const {data:created,error}=await db.from("students").insert({
-        institution_id:institution.id,
-        full_name:fullName,
-        student_code:studentCode,
-        nickname,
-        gender,
-        birth_date:birthDate,
-        enrollment_date:enrollDate,
-        address,
-        notes,
-        is_active:true
-      }).select("id").single();
-      if(error) throw new Error(`Baris "${fullName}" gagal disimpan: ${error.message}`);
-
-      if(matchedClass?.id){
-        await db.from("class_members").insert({
-          class_id:matchedClass.id,
-          student_id:created.id,
-          is_active:true,
-          joined_at:new Date().toISOString().slice(0,10)
-        });
+      if(!fullName){
+        skippedCount++;
+        continue;
       }
-      if(targetProgId){
-        await db.from("student_programs").insert({
-          student_id:created.id,
-          program_id:targetProgId,
-          started_at:new Date().toISOString().slice(0,10),
-          status:"active"
-        });
+
+      try{
+        const rawGender=String(r.jenis_kelamin ?? r.gender ?? "").trim().toLowerCase();
+        const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f") ? "female" : "male";
+
+        const rawCode=String(r.kode_siswa ?? r.student_code ?? r.nis ?? "").trim();
+        const studentCode=rawCode || null;
+        const nickname=String(r.nama_panggilan ?? r.nickname ?? r.panggilan ?? "").trim() || null;
+        const birthDate=parseExcelDate(r.tanggal_lahir ?? r.birth_date);
+        const enrollDate=parseExcelDate(r.tanggal_masuk ?? r.enrollment_date) || new Date().toISOString().slice(0,10);
+        const address=String(r.alamat ?? r.address ?? "").trim() || null;
+        const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
+
+        const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
+        const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
+
+        const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
+        const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
+        const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
+
+        const {data:created,error}=await db.from("students").insert({
+          institution_id:institution.id,
+          full_name:fullName,
+          student_code:studentCode,
+          nickname,
+          gender,
+          birth_date:birthDate,
+          enrollment_date:enrollDate,
+          address,
+          notes,
+          is_active:true
+        }).select("id").single();
+
+        if(error){
+          skippedCount++;
+          continue;
+        }
+
+        if(matchedClass?.id){
+          await db.from("class_members").insert({
+            class_id:matchedClass.id,
+            student_id:created.id,
+            is_active:true,
+            joined_at:new Date().toISOString().slice(0,10)
+          });
+        }
+        if(targetProgId){
+          await db.from("student_programs").insert({
+            student_id:created.id,
+            program_id:targetProgId,
+            started_at:new Date().toISOString().slice(0,10),
+            status:"active"
+          });
+        }
+        insertedCount++;
+      }catch(_){
+        skippedCount++;
+        continue;
       }
-      insertedCount++;
     }
 
-    if(!insertedCount) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
-    alert(`Berhasil mengimpor ${insertedCount} data siswa beserta kelas dan programnya.`);
+    alert(`Proses import selesai. Berhasil mengimpor ${insertedCount} data siswa${skippedCount ? ` (${skippedCount} baris dilewati)` : ""}.`);
   });
   renderIcons();
 }
