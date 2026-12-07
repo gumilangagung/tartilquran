@@ -1328,53 +1328,86 @@ async function loadInstitutionWarnings(){
 }
 async function loadAll(){
   const inst=institution.id;
-  await loadSuperAdminLogo();
-  await loadMentorAttendancesForInstitution();
-  await loadEventResponses();
   const requests=await Promise.all([
     db.from("students").select("*").eq("institution_id",inst).order("full_name"),
     db.from("classes").select("*").eq("institution_id",inst).order("name"),
     db.from("programs").select("*").eq("institution_id",inst).order("name"),
     db.from("institution_members").select("id,user_id,role,is_active").eq("institution_id",inst).eq("role","mentor"),
-    db.from("portal_contents").select("*").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false})
+    db.from("portal_contents").select("*").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
+    loadMentorAttendancesForInstitution(),
+    loadEventResponses(),
+    loadSuperAdminLogo()
   ]);
   for(let i=0;i<4;i++) if(requests[i].error) throw requests[i].error;
   cache.students=requests[0].data||[]; cache.classes=requests[1].data||[]; cache.programs=requests[2].data||[];
   cache.portalContents=requests[4].data||[];
 
   const studentIdsForLinks=cache.students.map(s=>s.id);
+  const mentorMembers=requests[3].data||[];
+  const ids=mentorMembers.map(x=>x.user_id);
+  const classIds=cache.classes.map(c=>c.id);
+
+  const secondaryTasks=[];
   if(studentIdsForLinks.length){
-    const [cm,sp,lr]=await Promise.all([
+    secondaryTasks.push(
       db.from("class_members").select("id,student_id,class_id,is_active").in("student_id",studentIdsForLinks).eq("is_active",true),
       db.from("student_programs").select("id,student_id,program_id,status").in("student_id",studentIdsForLinks),
-      db.from("mentor_learning_records").select("id,student_id,class_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").in("student_id",studentIdsForLinks).order("assessment_date",{ascending:false}).order("created_at",{ascending:false}).limit(3000)
-    ]);
+      db.from("mentor_learning_records").select("id,student_id,class_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").in("student_id",studentIdsForLinks).order("assessment_date",{ascending:false}).order("created_at",{ascending:false}).limit(3000),
+      db.from("student_guardians").select("*").in("student_id",studentIdsForLinks)
+    );
+  } else {
+    cache.classMembers=[]; cache.studentPrograms=[]; cache.learningRecords=[]; cache.guardians=[];
+  }
+  if(ids.length){
+    secondaryTasks.push(db.from("profiles").select("id,full_name,phone,email,address,occupation,avatar_url,is_active").in("id",ids));
+  }
+  if(classIds.length){
+    secondaryTasks.push(db.from("class_mentors").select("id,class_id,mentor_user_id,is_active,assigned_at").in("class_id",classIds));
+  } else {
+    cache.mentorAssignments=[];
+  }
+
+  const secRes=await Promise.all(secondaryTasks);
+  let idx=0;
+  if(studentIdsForLinks.length){
+    const cm=secRes[idx++], sp=secRes[idx++], lr=secRes[idx++], g=secRes[idx++];
     if(cm.error) throw cm.error;
     if(sp.error) throw sp.error;
     if(lr.error) throw lr.error;
+    if(g.error) throw g.error;
     cache.classMembers=cm.data||[];
     cache.studentPrograms=sp.data||[];
     cache.learningRecords=lr.data||[];
-  } else {
-    cache.classMembers=[]; cache.studentPrograms=[]; cache.learningRecords=[];
-  }
-  const mentorMembers=requests[3].data||[];
-  const ids=mentorMembers.map(x=>x.user_id);
-  let profiles=[];
-  if(ids.length){const p=await db.from("profiles").select("id,full_name,phone,email,address,occupation,avatar_url,is_active").in("id",ids);if(p.error)throw p.error;profiles=p.data||[];}
-  cache.mentors=mentorMembers.map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{full_name:"Profil tidak ditemukan"}}));
-  const classIds=cache.classes.map(c=>c.id);
-  if(classIds.length){const a=await db.from("class_mentors").select("id,class_id,mentor_user_id,is_active,assigned_at").in("class_id",classIds);if(a.error)throw a.error;cache.mentorAssignments=a.data||[];}else cache.mentorAssignments=[];
-  cache.mentorPayments=[];
-  if(ids.length){const pay=await db.functions.invoke("super-admin",{body:{action:"list_mentor_payment_details",user_ids:ids,institution_id:institution.id}});if(!pay.error&&!pay.data?.error)cache.mentorPayments=pay.data?.details||[];}
-  const studentIds=cache.students.map(s=>s.id);
-  if(studentIds.length){
-    const g=await db.from("student_guardians").select("*").in("student_id",studentIds);
-    if(g.error) throw g.error;
-    const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];let gp=[];
-    if(gids.length){const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);if(p.error)throw p.error;gp=p.data||[];}
+    const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];
+    let gp=[];
+    if(gids.length){
+      const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);
+      if(p.error) throw p.error;
+      gp=p.data||[];
+    }
     cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{id:x.guardian_user_id,full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
-  }else cache.guardians=[];
+  }
+
+  let profiles=[];
+  if(ids.length){
+    const p=secRes[idx++];
+    if(p.error) throw p.error;
+    profiles=p.data||[];
+  }
+  cache.mentors=mentorMembers.map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{full_name:"Profil tidak ditemukan"}}));
+
+  if(classIds.length){
+    const a=secRes[idx++];
+    if(a.error) throw a.error;
+    cache.mentorAssignments=a.data||[];
+  }
+
+  cache.mentorPayments=[];
+  if(ids.length){
+    db.functions.invoke("super-admin",{body:{action:"list_mentor_payment_details",user_ids:ids,institution_id:institution.id}})
+      .then(pay=>{ if(!pay.error&&!pay.data?.error) cache.mentorPayments=pay.data?.details||[]; })
+      .catch(()=>{});
+  }
 }
 
 function statCard(label,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`}
@@ -1540,8 +1573,7 @@ function renderEventSectionHtml(events){
     </div>`;
 }
 
-async function renderDashboard(){
-  const warningsHtml=await loadInstitutionWarnings();
+function renderDashboard(){
   const banners=cache.portalContents.filter(x=>x.content_type==="banner");
   const topBanner=banners[0];
   const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${isValidLogoUrl(topBanner.media_url)?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
@@ -1577,10 +1609,8 @@ async function renderDashboard(){
     </div>`:"";
 
   $("pageContent").innerHTML=`
-    ${warningsHtml}
+    <div id="institutionWarningsSlot"></div>
     ${bannerHtml}
-    ${renderVideoSectionHtml(videos)}
-    ${renderEventSectionHtml(events)}
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -1593,6 +1623,8 @@ async function renderDashboard(){
       </div>
     </div>
     <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
+    ${renderVideoSectionHtml(videos)}
+    ${renderEventSectionHtml(events)}
     ${otherHtml}
     <div class="panel"><div class="panel-head"><h2>Informasi Lembaga</h2></div>
       <p><b>${esc(institution.name)}</b></p><p class="muted">Kode: ${esc(institution.code)}</p>
@@ -1602,6 +1634,14 @@ async function renderDashboard(){
       ${cache.learningRecords.slice(0,8).map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee"><div><b>${esc(cache.students.find(s=>s.id===r.student_id)?.full_name||"Santri")}</b><div class="muted">${esc(learningUnitLabel(r))}</div><div class="muted">${esc(r.assessment_date||"")}</div></div><div class="badge ${['ulang','perbaiki','perlu_ulang'].includes(r.status)?'off':''}">${esc(learningStatusLabel(r.status))}</div></div>`).join("")||'<p class="muted">Belum ada catatan penilaian dari pembimbing.</p>'}
     </div>`;
   renderIcons();
+
+  loadInstitutionWarnings().then(warningsHtml=>{
+    const slot=$("institutionWarningsSlot");
+    if(slot && warningsHtml && activePage==="dashboard"){
+      slot.innerHTML=warningsHtml;
+      renderIcons();
+    }
+  }).catch(()=>{});
 }
 
 function learningStatusLabel(status){return ({lanjut:"Lanjut",perbaiki:"Perbaiki",ulang:"Ulang",lancar:"Lancar",perlu_ulang:"Perlu diulang",hafal:"Hafal",murojaah:"Murojaah",belum_setor:"Belum disetor"})[status]||status||"Belum dinilai";}
@@ -2148,8 +2188,12 @@ async function deleteClassPermanent(id){
  const c=cache.classes.find(x=>x.id===id);if(!c)return;
  if(!confirm(`HAPUS PERMANEN kelas ${c.name}?`))return;
  try{
-  for(const table of ["mentor_learning_records","class_members","class_mentors"]){await db.from(table).delete().eq("class_id",id);}
-  const {error}=await db.from("classes").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
+  for(const table of ["mentor_learning_records","class_members","class_mentors"]){
+   const {error:relErr}=await db.from(table).delete().eq("class_id",id);
+   if(relErr) throw relErr;
+  }
+  const {error}=await db.from("classes").delete().eq("id",id).eq("institution_id",institution.id);
+  if(error)throw error;
   await loadAll();renderPage("classes");
  }catch(e){alert("Penghapusan kelas gagal: "+errText(e));}
 }
@@ -2157,7 +2201,17 @@ async function deleteProgramPermanent(id){
  const p=cache.programs.find(x=>x.id===id);if(!p)return;
  if(!confirm(`HAPUS PERMANEN program ${p.name}?`))return;
  try{
-  const {error}=await db.from("programs").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
+  await db.from("student_programs").delete().eq("program_id",id);
+  const {data:linkedClasses}=await db.from("classes").select("id").eq("program_id",id).eq("institution_id",institution.id);
+  const linkedClassIds=(linkedClasses||[]).map(x=>x.id);
+  if(linkedClassIds.length){
+   for(const table of ["mentor_learning_records","class_members","class_mentors"]){
+    await db.from(table).delete().in("class_id",linkedClassIds);
+   }
+   await db.from("classes").delete().in("id",linkedClassIds).eq("institution_id",institution.id);
+  }
+  const {error}=await db.from("programs").delete().eq("id",id).eq("institution_id",institution.id);
+  if(error)throw error;
   await loadAll();renderPage("programs");
  }catch(e){alert("Penghapusan program gagal: "+errText(e));}
 }
