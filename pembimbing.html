@@ -462,8 +462,74 @@ let activeShortId='', shortPaused=false, shortMuted=false;
 let mentorAttendances=[], studentRaports=[], studentSchoolClasses={}, activePreviewRaport=null;
 let eventRsvps={}, activeEventObj=null, selectedEventRsvpChoice='';
 
+let institutionResetMarker = '';
+
 function storageKey(prefix){return `attartil_${institution?.id||'inst'}_${user?.id||'u'}_${prefix}`;}
 function fallbackStorageKey(prefix){return `attartil_global_${prefix}`;}
+function resetMarkerStorageKey(){return `attartil_reset_marker_${institution?.id||'inst'}_${user?.id||'u'}`;}
+
+function clearScopedLocalData(){
+ mentorAttendances = [];
+ studentRaports = [];
+ studentSchoolClasses = {};
+ eventRsvps = {};
+ records = [];
+ assignedClasses = [];
+ classMembers = [];
+ assignedStudents = [];
+ entryState = {
+  tahfidz:{classId:'',studentId:'',juz:'',surah:'',juzData:null},
+  tahsin:{mode:'iqro',classId:'',studentId:'',bookCode:'',juz:'',surah:'',juzData:null}
+ };
+ try{
+  const keysToRemove = [];
+  for(let i=0;i<localStorage.length;i++){
+   const k = localStorage.key(i);
+   if(!k) continue;
+   if(k.startsWith('attartil_')){
+    keysToRemove.push(k);
+   }
+  }
+  keysToRemove.forEach(k=>localStorage.removeItem(k));
+ }catch(_){}
+}
+
+function extractResetMarkerFromInstitution(instRow, regInst){
+ const candidates = [
+  instRow?.reset_at,
+  instRow?.last_reset_at,
+  instRow?.data_reset_at,
+  instRow?.reset_version,
+  instRow?.reset_count,
+  regInst?.reset_at,
+  regInst?.last_reset_at,
+  regInst?.reset_version
+ ];
+ for(const c of candidates){
+  if(c !== null && c !== undefined && String(c).trim() !== ''){
+   return String(c).trim();
+  }
+ }
+ return '';
+}
+
+async function checkAndApplyInstitutionReset(){
+ if(!institution?.id || !user?.id) return false;
+ const markerKey = resetMarkerStorageKey();
+ const prevMarker = (localStorage.getItem(markerKey) || '').trim();
+ const currentMarker = (institutionResetMarker || '').trim();
+
+ // Jika lembaga baru di-reset (marker baru muncul atau berubah), bersihkan cache lokal & data lama
+ if(currentMarker && currentMarker !== prevMarker){
+  clearScopedLocalData();
+  localStorage.setItem(markerKey, currentMarker);
+  return true;
+ }
+
+ // Jika belum ada marker reset eksplisit di DB tapi data lembaga/kelas/santri kosong setelah reset,
+ // pastikan tidak menampilkan data stale dari cache lokal lama
+ return false;
+}
 
 function mergeRaportsList(primaryList, secondaryList){
  const map=new Map();
@@ -517,13 +583,34 @@ function saveLocalExtras(){
  }catch(_){}
 }
 
-async function syncRaportsFromSupabase(){
+async function syncAttendancesFromSupabase(){
+ if(!user?.id || !institution?.id) return;
  try{
-  let q = db.from('student_raports').select('*').order('created_at',{ascending:false}).limit(500);
-  if(institution?.id) q = q.eq('institution_id', institution.id);
-  const {data,error} = await q;
+  const {data, error} = await db
+   .from('mentor_attendances')
+   .select('*')
+   .eq('institution_id', institution.id)
+   .eq('mentor_user_id', user.id)
+   .order('created_at', {ascending: false})
+   .limit(200);
   if(!error && Array.isArray(data)){
-   studentRaports = mergeRaportsList(data, studentRaports);
+   mentorAttendances = data.filter(isOwnAttendance);
+   saveLocalExtras();
+  }
+ }catch(_){}
+}
+
+async function syncRaportsFromSupabase(){
+ if(!institution?.id) return;
+ try{
+  const {data,error} = await db
+   .from('student_raports')
+   .select('*')
+   .eq('institution_id', institution.id)
+   .order('created_at',{ascending:false})
+   .limit(500);
+  if(!error && Array.isArray(data)){
+   studentRaports = data;
    saveLocalExtras();
   }
  }catch(_){}
@@ -537,15 +624,17 @@ async function syncEventRsvpsFromSupabase(){
    .select('*')
    .eq('mentor_user_id', user.id);
   if(!error && Array.isArray(data)){
+   const freshMap = {};
    data.forEach(row=>{
     if(row.event_id){
-     eventRsvps[String(row.event_id)] = {
+     freshMap[String(row.event_id)] = {
       status: row.status,
       reason: row.reason || '',
       updated_at: row.updated_at || row.created_at || new Date().toISOString()
      };
     }
    });
+   eventRsvps = freshMap;
    saveLocalExtras();
   }
  }catch(_){}
@@ -630,7 +719,6 @@ $('toggleShortsMute').addEventListener('click',()=>{
  $('toggleShortsMute').textContent=shortMuted?'🔇 Bisukan':'🔊 Suara';
 });
 
-/* Modal Detail Event + Konfirmasi Hadir / Tidak Bisa Hadir + Alasan (tersimpan ke Supabase & lokal untuk Super Admin) */
 function syncEventRsvpButtons(){
  const btnH = $('btnEventHadir');
  const btnT = $('btnEventTidakHadir');
@@ -992,28 +1080,33 @@ function renderAbsenPage(){
 }
 
 async function establish(){
- loadLocalExtras();
  await loadSuperAdminPhoto();
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
- loadLocalExtras();
- mentorAttendances = (mentorAttendances || []).filter(isOwnAttendance);
+
  const p=await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',user.id).maybeSingle();if(p.error)throw p.error;if(!p.data)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');profile=p.data;if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
+
  const registeredResult=await db.rpc('get_my_registered_institution');
  if(registeredResult.error)throw new Error('Gagal mengambil lembaga pendaftar: '+registeredResult.error.message);
  const registeredInstitution=Array.isArray(registeredResult.data)?registeredResult.data[0]:registeredResult.data;
  if(!registeredInstitution?.institution_id)throw new Error('Lembaga yang mendaftarkan akun ini belum ditemukan. Hubungi Admin Lembaga.');
+
  institution={
   id:registeredInstitution.institution_id,
   name:registeredInstitution.institution_name,
   logo_url:registeredInstitution.institution_logo_url||null,
   city:registeredInstitution.institution_city||registeredInstitution.city||'Sukabumi'
  };
+
+ institutionResetMarker = extractResetMarkerFromInstitution(null, registeredInstitution);
+
  try{
-  const {data: instRow} = await db.from('institutions').select('id,name,logo_url,address').eq('id', institution.id).maybeSingle();
+  const {data: instRow} = await db.from('institutions').select('*').eq('id', institution.id).maybeSingle();
   if(instRow){
    if(instRow.logo_url) institution.logo_url = instRow.logo_url;
    if(instRow.name) institution.name = instRow.name;
+   const rowMarker = extractResetMarkerFromInstitution(instRow, registeredInstitution);
+   if(rowMarker) institutionResetMarker = rowMarker;
   }
  }catch(_){}
 
@@ -1021,9 +1114,32 @@ async function establish(){
  if(activeResult.error)throw activeResult.error;
  if(!activeResult.data)throw new Error('Keanggotaan Anda pada '+(institution.name||'lembaga pendaftar')+' tidak aktif atau tidak ditemukan.');
  membership=activeResult.data;
- loadLocalExtras();
- await Promise.all([syncRaportsFromSupabase(), syncEventRsvpsFromSupabase(), loadAssignedData(), loadMediaAndEvents(), loadOwnPaymentDetails(), loadIqroCatalog()]);
- $('mentorName').textContent=profile.full_name||'Pembimbing';applyInstitutionBranding();$('todayLabel').textContent=dateLabel();showAvatar();showApp();render('home');
+
+ const wasReset = await checkAndApplyInstitutionReset();
+ if(!wasReset){
+  loadLocalExtras();
+  mentorAttendances = (mentorAttendances || []).filter(isOwnAttendance);
+ }
+
+ await Promise.all([
+  syncAttendancesFromSupabase(),
+  syncRaportsFromSupabase(),
+  syncEventRsvpsFromSupabase(),
+  loadAssignedData(),
+  loadMediaAndEvents(),
+  loadOwnPaymentDetails(),
+  loadIqroCatalog()
+ ]);
+
+ $('mentorName').textContent=profile.full_name||'Pembimbing';
+ applyInstitutionBranding();
+ $('todayLabel').textContent=dateLabel();
+ showAvatar();
+ showApp();
+ render('home');
+ if(wasReset){
+  notify('Data lembaga telah di-reset. Data dashboard pembimbing ikut disegarkan.');
+ }
 }
 async function loadIqroCatalog(){
  try{const {data,error}=await db.from('iqro_book_catalog').select('book_code,book_name,page_count,sort_order').eq('is_active',true).order('sort_order');if(error)throw error;if(data?.length)iqroCatalog=data.map(x=>({code:x.book_code,name:x.book_name,pages:Number(x.page_count)}));}
@@ -1031,19 +1147,50 @@ async function loadIqroCatalog(){
 }
 async function loadAssignedData(){
  const a=await db.from('class_mentors').select('id,class_id,mentor_user_id,is_active').eq('mentor_user_id',user.id).eq('is_active',true);if(a.error)throw a.error;
- const classIds=[...new Set((a.data||[]).map(x=>x.class_id))];if(!classIds.length){assignedClasses=[];classMembers=[];assignedStudents=[];programLookupReady=true;records=[];recordTableReady=true;return;}
+ const classIds=[...new Set((a.data||[]).map(x=>x.class_id))];
+ if(!classIds.length){
+  assignedClasses=[];classMembers=[];assignedStudents=[];programLookupReady=true;records=[];recordTableReady=true;
+  return;
+ }
  const [c,cm]=await Promise.all([
   db.from('classes').select('id,name,academic_year,institution_id,program_id,is_active').in('id',classIds).eq('institution_id',membership.institution_id).eq('is_active',true).order('name'),
   db.from('class_members').select('id,class_id,student_id,is_active').in('class_id',classIds).eq('is_active',true)
  ]);
- if(c.error)throw c.error;if(cm.error)throw cm.error;assignedClasses=c.data||[];classMembers=cm.data||[];
+ if(c.error)throw c.error;if(cm.error)throw cm.error;
+ assignedClasses=c.data||[];
+ classMembers=cm.data||[];
+ const validClassIds = new Set(assignedClasses.map(x=>x.id));
+ classMembers = classMembers.filter(m=>validClassIds.has(m.class_id));
+
  const studentIds=[...new Set(classMembers.map(x=>x.student_id))];
- if(studentIds.length){const s=await db.from('students').select('id,full_name,is_active,institution_id').in('id',studentIds).eq('is_active',true).eq('institution_id',membership.institution_id).order('full_name');if(s.error)throw s.error;assignedStudents=s.data||[];}else assignedStudents=[];
- const pids=[...new Set(assignedClasses.map(x=>x.program_id).filter(Boolean))];programMap=new Map();
- if(pids.length){const p=await db.from('programs').select('id,name,program_type,is_active').in('id',pids).eq('is_active',true);if(p.error)throw p.error;(p.data||[]).forEach(x=>programMap.set(x.id,x));}
+ if(studentIds.length){
+  const s=await db.from('students').select('id,full_name,is_active,institution_id').in('id',studentIds).eq('is_active',true).eq('institution_id',membership.institution_id).order('full_name');
+  if(s.error)throw s.error;
+  assignedStudents=s.data||[];
+ }else assignedStudents=[];
+
+ const pids=[...new Set(assignedClasses.map(x=>x.program_id).filter(Boolean))];
+ programMap=new Map();
+ if(pids.length){
+  const p=await db.from('programs').select('id,name,program_type,is_active').in('id',pids).eq('is_active',true);
+  if(p.error)throw p.error;
+  (p.data||[]).forEach(x=>programMap.set(x.id,x));
+ }
  programLookupReady=true;
- const r=await db.from('mentor_learning_records').select('id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,page_end_number,block_number,status,notes,assessment_date,created_at').eq('mentor_user_id',user.id).order('assessment_date',{ascending:false}).order('created_at',{ascending:false}).limit(3000);
- if(r.error){recordTableReady=false;records=[];}else{recordTableReady=true;records=r.data||[];}
+
+ const validStudentIds = new Set(assignedStudents.map(s=>s.id));
+ const r=await db.from('mentor_learning_records')
+  .select('id,institution_id,class_id,student_id,mentor_user_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,page_end_number,block_number,status,notes,assessment_date,created_at')
+  .eq('institution_id',membership.institution_id)
+  .eq('mentor_user_id',user.id)
+  .order('assessment_date',{ascending:false})
+  .order('created_at',{ascending:false})
+  .limit(3000);
+ if(r.error){recordTableReady=false;records=[];}
+ else{
+  recordTableReady=true;
+  records=(r.data||[]).filter(rec=>validClassIds.has(rec.class_id) && validStudentIds.has(rec.student_id));
+ }
 }
 
 async function loadMediaAndEvents(){
@@ -1144,7 +1291,6 @@ function renderHome(){
   </div>`;
  }).join('');
 
- /* Event di Beranda: hanya foto dan judul saja; saat diklik buka modal foto + judul + deskripsi + Hadir / Tidak Bisa Hadir */
  const homeEventsHtml = mediaEvents.length ? `<div class="home-event-grid">${mediaEvents.map((ev,idx)=>{
   const photoUrl = getEventPhotoUrl(ev);
   const rsvp = eventRsvps[String(ev.id || ev.title || '')];
@@ -1922,7 +2068,34 @@ async function uploadProfilePhoto(e){
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;user=data.user;await establish();}catch(e){await db.auth.signOut();showLogin(err(e));}finally{$('loginBtn').disabled=false;}});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.page)));
-$('refreshBtn').addEventListener('click',async()=>{try{await loadSuperAdminPhoto();await syncRaportsFromSupabase();await syncEventRsvpsFromSupabase();await loadAssignedData();await loadMediaAndEvents();await loadOwnPaymentDetails();$('todayLabel').textContent=dateLabel();showAvatar();applyInstitutionBranding();render(activePage);notify('Data berhasil dimuat ulang.');}catch(e){notify('Gagal memuat ulang: '+err(e));}});
+$('refreshBtn').addEventListener('click',async()=>{
+ try{
+  if(institution?.id){
+   try{
+    const {data: instRow} = await db.from('institutions').select('*').eq('id', institution.id).maybeSingle();
+    if(instRow){
+     const m = extractResetMarkerFromInstitution(instRow, null);
+     if(m) institutionResetMarker = m;
+    }
+   }catch(_){}
+  }
+  const wasReset = await checkAndApplyInstitutionReset();
+  await loadSuperAdminPhoto();
+  await syncAttendancesFromSupabase();
+  await syncRaportsFromSupabase();
+  await syncEventRsvpsFromSupabase();
+  await loadAssignedData();
+  await loadMediaAndEvents();
+  await loadOwnPaymentDetails();
+  $('todayLabel').textContent=dateLabel();
+  showAvatar();
+  applyInstitutionBranding();
+  render(activePage);
+  notify(wasReset ? 'Reset lembaga terdeteksi. Data pembimbing diperbarui.' : 'Data berhasil dimuat ulang.');
+ }catch(e){
+  notify('Gagal memuat ulang: '+err(e));
+ }
+});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();user=null;profile=null;membership=null;showLogin('Anda sudah keluar dari akun.');});
 (async()=>{try{await establish();}catch(e){showLogin(err(e));}})();
 </script>
