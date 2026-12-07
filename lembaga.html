@@ -56,6 +56,12 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .filter-btn.active{background:var(--navy);color:#fff}
 
+/* Session Inline Row Styling */
+.sesi-row-list{display:flex;flex-direction:column;gap:6px}
+.sesi-row-item{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px}
+.sesi-row-item.is-badal{background:#fffbeb;border-color:#fde68a}
+.sesi-time-pill{display:inline-flex;align-items:center;gap:4px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+
 /* Banner, Short Video 9:16 & Event Showcase */
 .promo-banner{background:linear-gradient(125deg,#102942,#1e4d78 60%,#2c6b9e);border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .promo-banner small{font-size:10px;letter-spacing:.12em;font-weight:800;color:#f3d286;text-transform:uppercase}
@@ -73,7 +79,7 @@ input:focus,select:focus,textarea:focus{border-color:#537a9e;box-shadow:0 0 0 3p
 .short-bottom-meta h4{margin:0 0 4px;font-size:14px;line-height:1.35;color:#fff}
 .short-bottom-meta p{margin:0;font-size:11.5px;color:#e2e8f0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Pure Fullscreen Video Stage (No Buttons, No YouTube Link/Logo/Shorts Chrome, Swipe Only) */
+/* Pure Fullscreen Video Stage */
 .fullscreen-video-overlay{
   position:fixed;
   inset:0;
@@ -869,9 +875,27 @@ function formatHariTanggalIndo(dateStr){
   if(isNaN(d.getTime())) return dateStr;
   return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 }
+
+function formatTimeWIB(raw){
+  if(!raw) return "";
+  const s=String(raw).trim();
+  if(!s) return "";
+  // Sudah format HH:MM atau HH:MM:SS
+  const hhmm=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if(hhmm){
+    return `${hhmm[1].padStart(2,"0")}:${hhmm[2]} WIB`;
+  }
+  // ISO timestamp atau datetime
+  const d=new Date(s);
+  if(!isNaN(d.getTime())){
+    const h=String(d.getHours()).padStart(2,"0");
+    const m=String(d.getMinutes()).padStart(2,"0");
+    return `${h}:${m} WIB`;
+  }
+  return s;
+}
+
 function parseSessionBreakdown(att){
-  // Supports 4 to 5 sessions per day (default 4, expands to 5 if session 5 is mentioned/present).
-  // Checks structured fields first, then notes tags, then fallback to att.status.
   let rawSessions = att?.sessions || att?.session_details || att?.badal_sessions || null;
   if(typeof rawSessions === "string"){
     try{ rawSessions = JSON.parse(rawSessions); }catch(_){ rawSessions = null; }
@@ -881,13 +905,17 @@ function parseSessionBreakdown(att){
   const defaultBadalPhone = att?.replacement_phone || "";
   const defaultBadalGender = att?.replacement_gender || "male";
   const baseStatus = att?.status === "hadir" ? "hadir" : "badal";
+  const fallbackCreatedTime = formatTimeWIB(att?.input_time || att?.check_in_time || att?.updated_at || att?.created_at || "");
 
   let count = 4;
   if(Array.isArray(rawSessions) && rawSessions.length){
-    count = Math.max(4, Math.min(6, rawSessions.length));
+    count = Math.max(1, Math.min(8, rawSessions.length));
   } else {
     const notesStr = String(att?.notes || "");
-    if(/sesi\s*5/i.test(notesStr)) count = 5;
+    const sesiMatches = [...notesStr.matchAll(/sesi\s*(\d+)/gi)].map(m=>Number(m[1]));
+    if(sesiMatches.length){
+      count = Math.max(4, Math.min(8, Math.max(...sesiMatches)));
+    }
   }
 
   const sessions = [];
@@ -900,6 +928,7 @@ function parseSessionBreakdown(att){
     let badalName = (baseStatus === "badal") ? defaultBadalName : "";
     let badalPhone = (baseStatus === "badal") ? defaultBadalPhone : "";
     let badalGender = (baseStatus === "badal") ? defaultBadalGender : "male";
+    let inputTime = "";
 
     if(foundObj && typeof foundObj === "object"){
       const stRaw = String(foundObj.status || foundObj.state || "").toLowerCase();
@@ -911,9 +940,11 @@ function parseSessionBreakdown(att){
       }
       if(foundObj.replacement_phone || foundObj.badal_phone) badalPhone = String(foundObj.replacement_phone || foundObj.badal_phone).trim();
       if(foundObj.replacement_gender || foundObj.badal_gender) badalGender = String(foundObj.replacement_gender || foundObj.badal_gender).trim();
+      const rawSessionTime = foundObj.input_time || foundObj.time || foundObj.jam || foundObj.recorded_at || foundObj.timestamp || foundObj.created_at || "";
+      inputTime = formatTimeWIB(rawSessionTime);
     } else {
       const notesStr = String(att?.notes || "");
-      const tagMatch = notesStr.match(new RegExp(`sesi\s*${i}\s*[:\-]?\s*(hadir|badal(?:\s*[-–:]\s*([^\],;\n]+))?)`, "i"));
+      const tagMatch = notesStr.match(new RegExp(`sesi\\s*${i}\\s*[:\\-]?\\s*(hadir|badal(?:\\s*[-–:]\\s*([^\\],;\\n]+))?)(?:\\s*\\(([^)]+)\\))?`, "i"));
       if(tagMatch){
         const fullTag = tagMatch[1].toLowerCase();
         if(fullTag.startsWith("badal")){
@@ -924,12 +955,21 @@ function parseSessionBreakdown(att){
           status = "hadir";
           badalName = "";
         }
+        if(tagMatch[3]){
+          const tMatch = tagMatch[3].match(/(\d{1,2}[:.]\d{2})/);
+          if(tMatch) inputTime = formatTimeWIB(tMatch[1].replace(".",":"));
+        }
       }
+    }
+
+    if(!inputTime && fallbackCreatedTime){
+      inputTime = fallbackCreatedTime;
     }
 
     sessions.push({
       session: i,
       status,
+      inputTime,
       badalName: status === "badal" ? badalName : "",
       badalPhone: status === "badal" ? badalPhone : "",
       badalGender: status === "badal" ? badalGender : "male"
@@ -941,17 +981,28 @@ function parseSessionBreakdown(att){
 
 function summarizeSessionBreakdown(att){
   const sessions = parseSessionBreakdown(att);
-  const hadirList = sessions.filter(s=>s.status==="hadir").map(s=>s.session);
+  const hadirList = sessions.filter(s=>s.status==="hadir");
   const badalList = sessions.filter(s=>s.status!=="hadir");
 
+  const unifiedParts = sessions.map(s=>{
+    const jamStr = s.inputTime ? ` [${s.inputTime}]` : "";
+    if(s.status === "hadir"){
+      return `Sesi ${s.session}: Hadir${jamStr}`;
+    }
+    const sapa = s.badalGender === "female" ? "Ustadzah" : "Ustadz";
+    const nama = s.badalName ? `${sapa} ${s.badalName}` : "Belum diisi";
+    const hp = s.badalPhone ? ` (${s.badalPhone})` : "";
+    return `Sesi ${s.session}: Badal oleh ${nama}${hp}${jamStr}`;
+  });
+
   const hadirText = hadirList.length
-    ? `Sesi ${hadirList.join(", ")} Hadir`
+    ? `Sesi ${hadirList.map(x=>x.session).join(", ")} Hadir`
     : "Tidak ada sesi Hadir";
 
   const badalText = badalList.length
     ? badalList.map(b=>{
         const who = b.badalName
-          ? `${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}`
+          ? `${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}${b.badalPhone?` (${b.badalPhone})`:""}`
           : "Badal belum diisi";
         return `Sesi ${b.session} Badal (${who})`;
       }).join(" · ")
@@ -961,7 +1012,7 @@ function summarizeSessionBreakdown(att){
     sessions,
     hadirCount: hadirList.length,
     badalCount: badalList.length,
-    summaryText: `${hadirText} · ${badalText}`,
+    summaryText: unifiedParts.join(" | "),
     hadirText,
     badalText
   };
@@ -1016,8 +1067,94 @@ async function loadMentorAttendancesForInstitution(){
   cache.mentorAttendances=merged.sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
 }
 
+function normalizePersonKey(str){
+  return String(str||"").trim().toLowerCase().replace(/\s+/g," ");
+}
+
 function getMentorAttendanceRecords(mentorUserId){
-  return cache.mentorAttendances.filter(a=>a.mentor_user_id===mentorUserId);
+  const targetId = String(mentorUserId || "").trim();
+  const mentorObj = cache.mentors.find(x => String(x.user_id || "").trim() === targetId);
+  const targetNameNorm = normalizePersonKey(mentorObj?.profile?.full_name || "");
+
+  // Isolasi ketat: hanya memunculkan laporan milik pembimbing yang dipilih (tidak tercampur pembimbing lain)
+  return cache.mentorAttendances.filter(a => {
+    if(a.institution_id && institution?.id && String(a.institution_id) !== String(institution.id)){
+      return false;
+    }
+    const recUid = String(a.mentor_user_id || a.user_id || "").trim();
+    if(recUid){
+      return recUid === targetId;
+    }
+    if(targetNameNorm && a.mentor_name){
+      return normalizePersonKey(a.mentor_name) === targetNameNorm;
+    }
+    return false;
+  });
+}
+
+function mergeSameDateMentorRecords(records){
+  // Menggabungkan entri hadir dan badal pada tanggal yang sama menjadi 1 baris per tanggal
+  const byDate = {};
+  records.forEach(rec => {
+    const dt = String(rec.attendance_date || "").trim() || "tanpa-tanggal";
+    if(!byDate[dt]){
+      byDate[dt] = {
+        ...rec,
+        _mergedIds: rec.id ? [rec.id] : [],
+        _mergedSessions: parseSessionBreakdown(rec).map(s=>({...s})),
+        _notesList: stripSessionMarkersFromNotes(rec.notes) ? [stripSessionMarkersFromNotes(rec.notes)] : [],
+        _classNames: rec.class_name ? [rec.class_name] : []
+      };
+      return;
+    }
+
+    const target = byDate[dt];
+    if(rec.id && !target._mergedIds.includes(rec.id)) target._mergedIds.push(rec.id);
+    if(rec.class_name && !target._classNames.includes(rec.class_name)) target._classNames.push(rec.class_name);
+    const noteClean = stripSessionMarkersFromNotes(rec.notes);
+    if(noteClean && !target._notesList.includes(noteClean)) target._notesList.push(noteClean);
+
+    const incomingSessions = parseSessionBreakdown(rec);
+    incomingSessions.forEach(inc => {
+      const existingIdx = target._mergedSessions.findIndex(x => x.session === inc.session);
+      if(existingIdx === -1){
+        target._mergedSessions.push({...inc});
+      } else {
+        const cur = target._mergedSessions[existingIdx];
+        // Prioritaskan data sesi yang memiliki detail badal spesifik atau jam input lebih spesifik
+        if(inc.status === "badal" && inc.badalName){
+          target._mergedSessions[existingIdx] = {...inc, inputTime: inc.inputTime || cur.inputTime};
+        } else if(cur.status === "badal" && cur.badalName){
+          if(!cur.inputTime && inc.inputTime) cur.inputTime = inc.inputTime;
+        } else if(inc.status === "hadir" && cur.status !== "hadir" && !cur.badalName){
+          target._mergedSessions[existingIdx] = {...inc, inputTime: inc.inputTime || cur.inputTime};
+        } else if(!cur.inputTime && inc.inputTime){
+          cur.inputTime = inc.inputTime;
+        }
+      }
+    });
+  });
+
+  return Object.values(byDate).map(item => {
+    const sortedSessions = item._mergedSessions.sort((a,b)=>a.session - b.session);
+    const firstBadal = sortedSessions.find(s => s.status !== "hadir" && s.badalName) || sortedSessions.find(s => s.status !== "hadir");
+    return {
+      ...item,
+      class_name: item._classNames.join(", ") || item.class_name || "-",
+      replacement_name: firstBadal?.badalName || item.replacement_name || "",
+      replacement_phone: firstBadal?.badalPhone || item.replacement_phone || "",
+      replacement_gender: firstBadal?.badalGender || item.replacement_gender || "male",
+      sessions: sortedSessions.map(s=>({
+        session: s.session,
+        status: s.status,
+        input_time: s.inputTime,
+        replacement_name: s.badalName,
+        replacement_phone: s.badalPhone,
+        replacement_gender: s.badalGender
+      })),
+      notes: item._notesList.join(" · ")
+    };
+  }).sort((a,b)=>String(b.attendance_date||"").localeCompare(String(a.attendance_date||"")));
 }
 
 function filterAttendanceByMode(records, mode){
@@ -1035,106 +1172,80 @@ function setAttendanceFilter(mode){
   renderMentorAttendanceHistory(selectedAttendanceMentorId);
 }
 
-function openSessionAttendanceModal(mentorUserId, existingId=null){
+async function resetMentorAttendanceData(mentorUserId){
   const m=cache.mentors.find(x=>x.user_id===mentorUserId);
   const mentorName=m?.profile?.full_name || "Pembimbing";
-  const mentorGender=m?.profile?.gender || "male";
-  const existing = existingId ? cache.mentorAttendances.find(x=>x.id===existingId) : null;
-  const initialSessions = existing ? parseSessionBreakdown(existing) : [1,2,3,4,5].map(n=>({
-    session:n,
-    status:n<=4?"hadir":"badal",
-    badalName:"",
-    badalPhone:"",
-    badalGender:"male"
-  }));
+  const recs=getMentorAttendanceRecords(mentorUserId);
+  if(!recs.length){
+    alert(`Belum ada data absensi untuk ${mentorName} yang perlu direset.`);
+    return;
+  }
+  if(!confirm(`RESET ABSENSI PEMBIMBING?\n\nSeluruh riwayat absensi milik ${mentorName} (${recs.length} data) pada lembaga ${institution?.name||""} akan dihapus/direset dari nol.\n\nLanjutkan reset?`)){
+    return;
+  }
 
-  const sessionRowsHtml = initialSessions.map(s=>`
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <b>Sesi ${s.session}</b>
-        <select id="ses_status_${s.session}" style="max-width:190px">
-          <option value="hadir" ${s.status==="hadir"?"selected":""}>Hadir (Pembimbing)</option>
-          <option value="badal" ${s.status!=="hadir"?"selected":""}>Badal (Digantikan)</option>
-        </select>
-      </div>
-      <div class="modal-grid" id="ses_badal_box_${s.session}" style="margin-top:8px;${s.status==="hadir"?"display:none":""}">
-        ${field(`ses_bname_${s.session}`,"Nama Pengganti / Badal","text",s.badalName,false,'placeholder="Contoh: Ahmad"')}
-        ${field(`ses_bphone_${s.session}`,"No. WA Pengganti","text",s.badalPhone,false,'placeholder="08..."')}
-        ${selectField(`ses_bgender_${s.session}`,"Sapaan Pengganti",[{value:"male",label:"Ustadz"},{value:"female",label:"Ustadzah"}],s.badalGender,false)}
-      </div>
-    </div>
-  `).join("");
+  try{
+    // Hapus dari database Supabase untuk pembimbing & lembaga ini saja
+    await db.from("mentor_attendances")
+      .delete()
+      .eq("institution_id", institution.id)
+      .eq("mentor_user_id", mentorUserId);
 
-  openModal(`${existing?"Edit":"Input"} Absensi Per Sesi · ${mentorName}`,`
-    <div class="notice">Atur status per sesi (misalnya Sesi 1–3 Hadir dan Sesi 4–5 Badal, atau Sesi 1 Hadir dan Sesi 2–5 Badal).</div>
-    <div class="modal-grid">
-      ${field("att_date","Tanggal Absensi","date",existing?.attendance_date || new Date().toISOString().slice(0,10),true)}
-      ${field("att_class","Kelas / Keterangan Sesi","text",existing?.class_name || "",false,'placeholder="Contoh: Sesi 1-5"')}
-    </div>
-    ${sessionRowsHtml}
-    <div class="field"><label>Catatan Tambahan</label><textarea id="att_notes" rows="2">${esc(stripSessionMarkersFromNotes(existing?.notes||""))}</textarea></div>
-  `, async ()=>{
-    const attDate = val("att_date");
-    if(!attDate) throw new Error("Pilih tanggal absensi.");
-    const parsedSessions = [];
-    for(let i=1;i<=initialSessions.length;i++){
-      const st = $(`ses_status_${i}`)?.value || "hadir";
-      parsedSessions.push({
-        session: i,
-        status: st,
-        replacement_name: st==="badal" ? ($(`ses_bname_${i}`)?.value?.trim() || "") : "",
-        replacement_phone: st==="badal" ? ($(`ses_bphone_${i}`)?.value?.trim() || "") : "",
-        replacement_gender: st==="badal" ? ($(`ses_bgender_${i}`)?.value || "male") : "male"
-      });
+    // Hapus juga dari localStorage terkait pembimbing tersebut
+    const exactKey = `attartil_${institution.id}_${mentorUserId}_attendances`;
+    localStorage.removeItem(exactKey);
+    for(let i=localStorage.length-1;i>=0;i--){
+      const k=localStorage.key(i)||"";
+      if(k.startsWith(`attartil_${institution.id}_`) && k.endsWith("_attendances")){
+        try{
+          const arr=JSON.parse(localStorage.getItem(k)||"[]");
+          if(Array.isArray(arr)){
+            const filtered=arr.filter(item=>String(item.mentor_user_id||"")!==String(mentorUserId));
+            if(filtered.length) localStorage.setItem(k, JSON.stringify(filtered));
+            else localStorage.removeItem(k);
+          }
+        }catch(_){}
+      }
     }
-    const anyBadal = parsedSessions.some(x=>x.status==="badal");
-    const firstBadal = parsedSessions.find(x=>x.status==="badal" && x.replacement_name) || parsedSessions.find(x=>x.status==="badal");
-    const overallStatus = parsedSessions.every(x=>x.status==="hadir") ? "hadir" : "tidak_hadir";
-    const sessionTag = `[Rincian Sesi: ${parsedSessions.map(x=>`Sesi ${x.session}: ${x.status==="hadir"?"Hadir":`Badal${x.replacement_name?` - ${x.replacement_name}`:""}`}`).join(", ")}]`;
-    const cleanUserNotes = stripSessionMarkersFromNotes(val("att_notes")||"");
-    const finalNotes = cleanUserNotes ? `${sessionTag}
-${cleanUserNotes}` : sessionTag;
 
-    const payload = {
-      id: existing?.id || `att_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
-      institution_id: institution.id,
-      institution_name: institution.name,
-      mentor_user_id: mentorUserId,
-      mentor_name: mentorName,
-      mentor_gender: mentorGender,
-      attendance_date: attDate,
-      class_name: val("att_class") || "",
-      status: overallStatus,
-      replacement_name: anyBadal ? (firstBadal?.replacement_name || "") : "",
-      replacement_phone: anyBadal ? (firstBadal?.replacement_phone || "") : "",
-      replacement_gender: anyBadal ? (firstBadal?.replacement_gender || "male") : "male",
-      sessions: parsedSessions,
-      notes: finalNotes,
-      updated_at: new Date().toISOString(),
-      created_at: existing?.created_at || new Date().toISOString()
-    };
-
-    try{
-      await db.from("mentor_attendances").upsert(payload);
-    }catch(_){}
-
-    const storageKey = `attartil_${institution.id}_${mentorUserId}_attendances`;
-    let localArr = [];
-    try{ localArr = JSON.parse(localStorage.getItem(storageKey)||"[]"); }catch(_){ localArr = []; }
-    const idx = localArr.findIndex(x=>x.id===payload.id);
-    if(idx>=0) localArr[idx]=payload; else localArr.unshift(payload);
-    localStorage.setItem(storageKey, JSON.stringify(localArr));
-  });
-
-  initialSessions.forEach(s=>{
-    const sel = $(`ses_status_${s.session}`);
-    const box = $(`ses_badal_box_${s.session}`);
-    if(sel && box){
-      sel.addEventListener("change", ()=>{
-        box.style.display = sel.value === "badal" ? "grid" : "none";
-      });
+    await loadMentorAttendancesForInstitution();
+    if(selectedAttendanceMentorId === mentorUserId){
+      renderMentorAttendanceHistory(mentorUserId);
+    } else {
+      renderAttendanceMentorsList();
     }
-  });
+    alert(`Absensi pembimbing ${mentorName} berhasil direset.`);
+  }catch(e){
+    alert("Gagal mereset absensi pembimbing: " + errText(e));
+  }
+}
+
+async function resetAllInstitutionAttendances(){
+  if(!cache.mentorAttendances.length){
+    alert("Belum ada data absensi pembimbing pada lembaga ini.");
+    return;
+  }
+  if(!confirm(`RESET SEMUA ABSENSI LEMBAGA?\n\nSeluruh data absensi semua pembimbing di ${institution?.name||"lembaga ini"} (${cache.mentorAttendances.length} data) akan dihapus/direset menjadi 0.\n\nLanjutkan reset semua?`)){
+    return;
+  }
+  try{
+    await db.from("mentor_attendances")
+      .delete()
+      .eq("institution_id", institution.id);
+
+    for(let i=localStorage.length-1;i>=0;i--){
+      const k=localStorage.key(i)||"";
+      if(k.startsWith(`attartil_${institution.id}_`) && k.endsWith("_attendances")){
+        localStorage.removeItem(k);
+      }
+    }
+
+    await loadMentorAttendancesForInstitution();
+    renderAttendanceMentorsList();
+    alert("Seluruh data absensi pembimbing pada lembaga ini berhasil direset.");
+  }catch(e){
+    alert("Gagal mereset semua absensi: " + errText(e));
+  }
 }
 
 function exportAllAttendanceExcel(){
@@ -1142,33 +1253,43 @@ function exportAllAttendanceExcel(){
     alert("Library Excel (XLSX) belum termuat. Periksa koneksi internet lalu coba lagi.");
     return;
   }
-  const rows=cache.mentorAttendances.map((att,idx)=>{
-    const m=cache.mentors.find(x=>x.user_id===att.mentor_user_id);
-    const mentorName=att.mentor_name || m?.profile?.full_name || "Pembimbing";
-    const sum=summarizeSessionBreakdown(att);
-    const badalDetail=sum.sessions.filter(s=>s.status!=="hadir").map(s=>`Sesi ${s.session}: ${s.badalName?`${s.badalGender==="female"?"Ustadzah":"Ustadz"} ${s.badalName}`:"Belum diisi"}`).join("; ") || "-";
-    return {
-      "No": idx+1,
-      "Lembaga": institution?.name || "-",
-      "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
-      "Tanggal": att.attendance_date || "-",
-      "Kelas": att.class_name || "-",
-      "Nama Pembimbing": mentorName,
-      "Rekap Sesi": sum.summaryText,
-      "Jumlah Sesi Hadir": sum.hadirCount,
-      "Jumlah Sesi Badal": sum.badalCount,
-      "Rincian Badal Per Sesi": badalDetail,
-      "Kontak Pengganti": att.replacement_phone || "-",
-      "Keterangan": stripSessionMarkersFromNotes(att.notes) || "-"
-    };
+  const rows=[];
+  let rowNum=1;
+  cache.mentors.forEach(m=>{
+    const mentorName=m.profile?.full_name || "Pembimbing";
+    const mergedRecs=mergeSameDateMentorRecords(getMentorAttendanceRecords(m.user_id));
+    mergedRecs.forEach(att=>{
+      const sum=summarizeSessionBreakdown(att);
+      const rincianSesiSatuBaris=sum.sessions.map(s=>{
+        const jam = s.inputTime ? ` (${s.inputTime})` : "";
+        if(s.status==="hadir") return `Sesi ${s.session}: Hadir${jam}`;
+        const sapa = s.badalGender==="female"?"Ustadzah":"Ustadz";
+        const nama = s.badalName ? `${sapa} ${s.badalName}` : "Belum diisi";
+        const hp = s.badalPhone ? ` - No. ${s.badalPhone}` : "";
+        return `Sesi ${s.session}: Tidak Hadir / Badal (${nama}${hp})${jam}`;
+      }).join(" | ");
+
+      rows.push({
+        "No": rowNum++,
+        "Lembaga": institution?.name || "-",
+        "Nama Pembimbing": mentorName,
+        "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
+        "Tanggal": att.attendance_date || "-",
+        "Kelas": att.class_name || "-",
+        "Laporan Sesi (Hadir & Badal + Jam Absen)": rincianSesiSatuBaris,
+        "Total Sesi Hadir": sum.hadirCount,
+        "Total Sesi Badal": sum.badalCount,
+        "Keterangan": stripSessionMarkersFromNotes(att.notes) || "-"
+      });
+    });
   });
 
   const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{
-    "No":1,"Lembaga":institution?.name||"-","Hari / Tanggal":"-","Tanggal":"-","Kelas":"-","Nama Pembimbing":"-","Rekap Sesi":"-","Jumlah Sesi Hadir":0,"Jumlah Sesi Badal":0,"Rincian Badal Per Sesi":"-","Kontak Pengganti":"-","Keterangan":"Belum ada data"
+    "No":1,"Lembaga":institution?.name||"-","Nama Pembimbing":"-","Hari / Tanggal":"-","Tanggal":"-","Kelas":"-","Laporan Sesi (Hadir & Badal + Jam Absen)":"-","Total Sesi Hadir":0,"Total Sesi Badal":0,"Keterangan":"Belum ada data"
   }]);
-  ws["!cols"]=[{wch:5},{wch:22},{wch:26},{wch:13},{wch:16},{wch:22},{wch:36},{wch:16},{wch:16},{wch:28},{wch:16},{wch:28}];
+  ws["!cols"]=[{wch:5},{wch:22},{wch:22},{wch:26},{wch:13},{wch:16},{wch:65},{wch:16},{wch:16},{wch:28}];
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Absensi Pembimbing");
+  XLSX.utils.book_append_sheet(wb, ws, "Laporan Absensi Pembimbing");
   const safeInst=(institution?.name||"Lembaga").replace(/[^a-zA-Z0-9_-]+/g,"_");
   const stamp=new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb, `Laporan_Absensi_Pembimbing_${safeInst}_${stamp}.xlsx`);
@@ -1181,7 +1302,7 @@ function exportMentorAttendanceHistoryExcel(mentorUserId){
   }
   const m=cache.mentors.find(x=>x.user_id===mentorUserId);
   const mentorName=m?.profile?.full_name || "Pembimbing";
-  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  const allRecs=mergeSameDateMentorRecords(getMentorAttendanceRecords(mentorUserId));
   const filterLabels={
     current_month:"1_Bulan_Berjalan",
     year:"Setahun",
@@ -1200,7 +1321,10 @@ function exportMentorAttendanceHistoryExcel(mentorUserId){
       grouped[ym].sesiHadir+=sum.hadirCount;
       grouped[ym].sesiBadal+=sum.badalCount;
       sum.sessions.filter(s=>s.status!=="hadir").forEach(b=>{
-        grouped[ym].badalList.push(`Sesi ${b.session}: ${b.badalName?`${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}`:"Belum diisi"} (${formatHariTanggalIndo(r.attendance_date)})`);
+        const nama = b.badalName ? `${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}` : "Belum diisi";
+        const hp = b.badalPhone ? ` (${b.badalPhone})` : "";
+        const jam = b.inputTime ? ` [${b.inputTime}]` : "";
+        grouped[ym].badalList.push(`Sesi ${b.session}: ${nama}${hp}${jam} - ${formatHariTanggalIndo(r.attendance_date)}`);
       });
     });
     rows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map((g,idx)=>{
@@ -1214,7 +1338,7 @@ function exportMentorAttendanceHistoryExcel(mentorUserId){
         "Bulan": labelMonth,
         "Total Sesi Hadir": g.sesiHadir,
         "Total Sesi Badal": g.sesiBadal,
-        "Rincian Badal / Pengganti": g.badalList.length ? g.badalList.join("; ") : "Tidak ada badal"
+        "Rincian Badal / Pengganti & Jam Absen": g.badalList.length ? g.badalList.join("; ") : "Tidak ada badal"
       };
     });
   } else {
@@ -1223,7 +1347,15 @@ function exportMentorAttendanceHistoryExcel(mentorUserId){
       : allRecs;
     rows=filtered.map((att,idx)=>{
       const sum=summarizeSessionBreakdown(att);
-      const badalDetail=sum.sessions.filter(s=>s.status!=="hadir").map(s=>`Sesi ${s.session}: ${s.badalName?`${s.badalGender==="female"?"Ustadzah":"Ustadz"} ${s.badalName}`:"Badal belum diisi"}`).join("; ") || "-";
+      const rincianSatuBaris=sum.sessions.map(s=>{
+        const jam = s.inputTime ? ` (${s.inputTime})` : "";
+        if(s.status==="hadir") return `Sesi ${s.session}: Hadir${jam}`;
+        const sapa = s.badalGender==="female"?"Ustadzah":"Ustadz";
+        const nama = s.badalName ? `${sapa} ${s.badalName}` : "Belum diisi";
+        const hp = s.badalPhone ? ` - No. ${s.badalPhone}` : "";
+        return `Sesi ${s.session}: Tidak Hadir / Badal (${nama}${hp})${jam}`;
+      }).join(" | ");
+
       return {
         "No": idx+1,
         "Nama Pembimbing": mentorName,
@@ -1231,11 +1363,9 @@ function exportMentorAttendanceHistoryExcel(mentorUserId){
         "Hari / Tanggal": formatHariTanggalIndo(att.attendance_date),
         "Tanggal": att.attendance_date || "-",
         "Kelas": att.class_name || "-",
-        "Rekap Sesi": sum.summaryText,
+        "Laporan Sesi (Hadir & Badal + Jam Absen)": rincianSatuBaris,
         "Sesi Hadir": sum.hadirCount,
         "Sesi Badal": sum.badalCount,
-        "Badal / Pengganti": badalDetail,
-        "Kontak Pengganti": att.replacement_phone || "-",
         "Keterangan": stripSessionMarkersFromNotes(att.notes) || "-"
       };
     });
@@ -1253,7 +1383,7 @@ function renderAttendanceMentorsList(){
   const list=cache.mentors;
   const rows=list.map(m=>{
     const p=m.profile||{};
-    const recs=getMentorAttendanceRecords(m.user_id);
+    const recs=mergeSameDateMentorRecords(getMentorAttendanceRecords(m.user_id));
     const now=new Date();
     const ymNow=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
     const monthRecs=recs.filter(r=>String(r.attendance_date||"").startsWith(ymNow));
@@ -1263,12 +1393,19 @@ function renderAttendanceMentorsList(){
       hadirSesi+=sum.hadirCount;
       badalSesi+=sum.badalCount;
     });
+    const latestRec = recs[0];
+    const latestTimeInfo = latestRec
+      ? `Terakhir: ${esc(latestRec.attendance_date||"-")}`
+      : "Belum ada absen";
     return `<tr>
-      <td><button class="link-name" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">${esc(p.full_name||"Pembimbing")}</button><div class="muted">${esc(p.phone||"-")}</div></td>
+      <td><button class="link-name" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">${esc(p.full_name||"Pembimbing")}</button><div class="muted">${esc(p.phone||"-")} · ${latestTimeInfo}</div></td>
       <td>${m.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td>
       <td><span class="badge">${hadirSesi} Sesi Hadir</span></td>
       <td>${badalSesi?`<span class="badge warn">${badalSesi} Sesi Badal</span>`:'<span class="muted">0 Sesi Badal</span>'}</td>
-      <td><div class="actions"><button class="btn gold small" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')">Lihat History Absensi</button><button class="btn light small" type="button" onclick="openSessionAttendanceModal('${m.user_id}')">+ Input Sesi</button></div></td>
+      <td><div class="actions">
+        <button class="btn gold small" type="button" onclick="openMentorAttendanceHistory('${m.user_id}')"><i data-lucide="file-text" class="ico"></i> Lihat Laporan</button>
+        <button class="btn danger small" type="button" onclick="resetMentorAttendanceData('${m.user_id}')"><i data-lucide="rotate-ccw" class="ico"></i> Reset Absen</button>
+      </div></td>
     </tr>`;
   }).join("");
 
@@ -1276,10 +1413,13 @@ function renderAttendanceMentorsList(){
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h2>Daftar Pembimbing (Klik untuk Riwayat Absensi)</h2>
-          <p class="muted" style="margin:4px 0 0">Mendukung rincian absensi per sesi (misalnya Sesi 1–3 Hadir dan Sesi 4–5 Badal, atau Sesi 1 Hadir dan Sesi 2–5 Badal).</p>
+          <h2>Laporan Absensi Pembimbing (Monitoring Lembaga)</h2>
+          <p class="muted" style="margin:4px 0 0">Halaman monitoring laporan absensi per pembimbing beserta jam input tiap sesi. Klik nama pembimbing untuk melihat riwayat khusus pembimbing tersebut.</p>
         </div>
-        <button class="btn green small" type="button" onclick="exportAllAttendanceExcel()"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Semua Absensi</button>
+        <div class="actions">
+          <button class="btn danger small" type="button" onclick="resetAllInstitutionAttendances()"><i data-lucide="rotate-ccw" class="ico"></i> Reset Semua Absen</button>
+          <button class="btn green small" type="button" onclick="exportAllAttendanceExcel()"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Semua Laporan</button>
+        </div>
       </div>
       <div class="table-wrap"><table>
         <thead><tr><th>Nama Pembimbing</th><th>Status</th><th>Sesi Hadir (Bulan Ini)</th><th>Sesi Badal (Bulan Ini)</th><th>Aksi</th></tr></thead>
@@ -1298,7 +1438,10 @@ function openMentorAttendanceHistory(mentorUserId){
 function renderMentorAttendanceHistory(mentorUserId){
   const m=cache.mentors.find(x=>x.user_id===mentorUserId);
   const mentorName=m?.profile?.full_name || "Pembimbing";
-  const allRecs=getMentorAttendanceRecords(mentorUserId);
+  // Hanya memunculkan riwayat milik 1 pembimbing yang dipilih saja (terisolasi per pembimbing)
+  const rawMentorRecs=getMentorAttendanceRecords(mentorUserId);
+  // Menggabungkan data Hadir & Badal pada tanggal yang sama ke dalam 1 baris laporan
+  const allRecs=mergeSameDateMentorRecords(rawMentorRecs);
   const filtered=(attendanceFilterMode==="year" || attendanceFilterMode==="day")
     ? filterAttendanceByMode(allRecs, attendanceFilterMode==="year" ? "year" : "current_month")
     : allRecs;
@@ -1322,7 +1465,10 @@ function renderMentorAttendanceHistory(mentorUserId){
       grouped[ym].hadir+=sum.hadirCount;
       grouped[ym].tidakHadir+=sum.badalCount;
       sum.sessions.filter(s=>s.status!=="hadir").forEach(b=>{
-        grouped[ym].badalList.push(`Sesi ${b.session}: ${b.badalName?`${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}`:"Belum diisi"} (${formatHariTanggalIndo(r.attendance_date)})`);
+        const nama = b.badalName ? `${b.badalGender==="female"?"Ustadzah":"Ustadz"} ${b.badalName}` : "Belum diisi";
+        const hp = b.badalPhone ? ` · No: ${b.badalPhone}` : "";
+        const jam = b.inputTime ? ` · Jam: ${b.inputTime}` : "";
+        grouped[ym].badalList.push(`Sesi ${b.session}: ${nama}${hp}${jam} (${formatHariTanggalIndo(r.attendance_date)})`);
       });
     });
     const monthRows=Object.values(grouped).sort((a,b)=>b.ym.localeCompare(a.ym)).map(g=>{
@@ -1337,34 +1483,51 @@ function renderMentorAttendanceHistory(mentorUserId){
       </tr>`;
     }).join("");
     bodyHtml=`<div class="table-wrap"><table>
-      <thead><tr><th>Bulan</th><th>Total Sesi Hadir</th><th>Total Sesi Badal</th><th>Data Badal / Pengganti</th></tr></thead>
-      <tbody>${monthRows||'<tr><td colspan="4" class="empty">Belum ada data absensi bulanan.</td></tr>'}</tbody>
+      <thead><tr><th>Bulan</th><th>Total Sesi Hadir</th><th>Total Sesi Badal</th><th>Rincian Badal / Pengganti &amp; Jam Absen</th></tr></thead>
+      <tbody>${monthRows||'<tr><td colspan="4" class="empty">Belum ada data absensi bulanan untuk pembimbing ini.</td></tr>'}</tbody>
     </table></div>`;
   } else {
     const listToShow = attendanceFilterMode==="day" ? currentMonthRecs : filtered;
     const rowsHtml=listToShow.map(att=>{
       const sum=summarizeSessionBreakdown(att);
-      const sessionBadgesHtml = sum.sessions.map(s=>{
+      // Satu baris per tanggal yang menampilkan seluruh sesi (Hadir & Badal beserta jam input, nama badal, dan no HP badal)
+      const unifiedSessionHtml = `<div class="sesi-row-list">` + sum.sessions.map(s=>{
         const isH = s.status === "hadir";
-        const pseudoAtt = {...att, replacement_name:s.badalName, replacement_phone:s.badalPhone, replacement_gender:s.badalGender, attendance_date:att.attendance_date};
-        const waUrl = !isH ? getReplacementWaUrl(pseudoAtt) : "";
-        const label = isH
-          ? `<span class="badge">Sesi ${s.session}: Hadir</span>`
-          : `<span class="badge warn">Sesi ${s.session}: Badal${s.badalName?` (${esc(s.badalGender==="female"?"Ustadzah":"Ustadz")} ${esc(s.badalName)})`:""}</span>${s.badalName?` <a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener" style="font-size:11px">WA</a>`:""}`;
-        return `<div style="margin-bottom:4px">${label}</div>`;
-      }).join("");
+        const jamBadge = s.inputTime
+          ? `<span class="sesi-time-pill"><i data-lucide="clock" style="width:12px;height:12px"></i> ${esc(s.inputTime)}</span>`
+          : `<span class="muted" style="font-size:11px">Jam belum tercatat</span>`;
+
+        if(isH){
+          return `<div class="sesi-row-item">
+            <span class="badge">Sesi ${s.session}: Hadir</span>
+            ${jamBadge}
+          </div>`;
+        }
+
+        const sapa = s.badalGender === "female" ? "Ustadzah" : "Ustadz";
+        const badalNamaText = s.badalName ? `${sapa} ${s.badalName}` : "Nama badal belum diisi";
+        const badalPhoneText = s.badalPhone ? `No: ${s.badalPhone}` : "No. HP belum diisi";
+        const pseudoAtt = {...att, mentor_name:mentorName, replacement_name:s.badalName, replacement_phone:s.badalPhone, replacement_gender:s.badalGender, attendance_date:att.attendance_date};
+        const waUrl = getReplacementWaUrl(pseudoAtt);
+
+        return `<div class="sesi-row-item is-badal">
+          <span class="badge warn">Sesi ${s.session}: Tidak Hadir / Badal</span>
+          <span><b>${esc(badalNamaText)}</b> (${esc(badalPhoneText)})</span>
+          ${jamBadge}
+          ${s.badalName ? `<a class="wa-link" href="${esc(waUrl)}" target="_blank" rel="noopener" style="font-size:11px">WA Badal</a>` : ""}
+        </div>`;
+      }).join("") + `</div>`;
 
       const cleanNote = stripSessionMarkersFromNotes(att.notes);
       return `<tr>
-        <td><b>${esc(formatHariTanggalIndo(att.attendance_date))}</b><div class="muted">${esc(att.class_name||"-")}</div></td>
-        <td>${sessionBadgesHtml}</td>
-        <td><div class="muted">${esc(sum.summaryText)}</div>${att.replacement_phone?`<div class="muted">Kontak: ${esc(att.replacement_phone)}</div>`:""}</td>
-        <td><div>${esc(cleanNote||"-")}</div><div style="margin-top:6px"><button class="btn light small" type="button" onclick="openSessionAttendanceModal('${esc(mentorUserId)}','${esc(att.id||"")}')">Ubah Sesi</button></div></td>
+        <td><b>${esc(formatHariTanggalIndo(att.attendance_date))}</b><div class="muted">Kelas: ${esc(att.class_name||"-")}</div></td>
+        <td>${unifiedSessionHtml}</td>
+        <td><div><span class="badge">${sum.hadirCount} Hadir</span> ${sum.badalCount?`<span class="badge warn">${sum.badalCount} Badal</span>`:""}</div><div class="muted" style="margin-top:6px">${esc(cleanNote||"-")}</div></td>
       </tr>`;
     }).join("");
     bodyHtml=`<div class="table-wrap"><table>
-      <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Rincian Per Sesi</th><th>Ringkasan Hadir &amp; Badal</th><th>Keterangan</th></tr></thead>
-      <tbody>${rowsHtml||'<tr><td colspan="4" class="empty">Belum ada riwayat absensi pada periode ini.</td></tr>'}</tbody>
+      <thead><tr><th>Hari / Tanggal &amp; Kelas</th><th>Laporan Sesi (Hadir, Badal, Nama &amp; No. Badal, Jam Input)</th><th>Ringkasan &amp; Keterangan</th></tr></thead>
+      <tbody>${rowsHtml||'<tr><td colspan="3" class="empty">Belum ada riwayat absensi untuk pembimbing ini pada periode yang dipilih.</td></tr>'}</tbody>
     </table></div>`;
   }
 
@@ -1379,11 +1542,11 @@ function renderMentorAttendanceHistory(mentorUserId){
     <div class="panel">
       <div class="panel-head">
         <div>
-          <h2>Riwayat Absensi: ${esc(mentorName)}</h2>
-          <div class="muted">Filter aktif: <b>${esc(filterLabels[attendanceFilterMode]||"1 Bulan Berjalan")}</b> · Bulan ini: <b>${hadirBln} Sesi Hadir</b>, <b>${badalBln} Sesi Badal</b></div>
+          <h2>Laporan Absensi: ${esc(mentorName)}</h2>
+          <div class="muted">Menampilkan khusus riwayat absensi <b>${esc(mentorName)}</b> · Filter: <b>${esc(filterLabels[attendanceFilterMode]||"1 Bulan Berjalan")}</b> · Bulan ini: <b>${hadirBln} Sesi Hadir</b>, <b>${badalBln} Sesi Badal</b></div>
         </div>
         <div class="actions">
-          <button class="btn gold small" type="button" onclick="openSessionAttendanceModal('${esc(mentorUserId)}')"><i data-lucide="plus" class="ico"></i> Input Absensi Sesi</button>
+          <button class="btn danger small" type="button" onclick="resetMentorAttendanceData('${esc(mentorUserId)}')"><i data-lucide="rotate-ccw" class="ico"></i> Reset Absen Pembimbing</button>
           <button class="btn green small" type="button" onclick="exportMentorAttendanceHistoryExcel('${esc(mentorUserId)}')"><i data-lucide="file-spreadsheet" class="ico"></i> Export Excel Riwayat</button>
           <button class="btn light small" type="button" onclick="renderAttendanceMentorsList()"><i data-lucide="arrow-left" class="ico"></i> Semua Pembimbing</button>
         </div>
