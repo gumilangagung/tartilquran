@@ -1786,13 +1786,14 @@ function parseExcelSheetRowsSmart(sheet){
 
   const nameAliases = new Set([
     "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
-    "santri","siswa","student_name","nama_peserta","peserta","nama_anak"
+    "santri","siswa","student_name","nama_peserta","peserta","nama_anak",
+    "nama_murid","murid"
   ]);
   let headerRowIdx = 0;
 
-  for(let i = 0; i < Math.min(matrix.length, 15); i++){
+  for(let i = 0; i < Math.min(matrix.length, 20); i++){
     const rowCells = (matrix[i] || []).map(c => normalizeExcelHeaderKey(c));
-    if(rowCells.some(c => nameAliases.has(c))){
+    if(rowCells.some(c => nameAliases.has(c) || c.includes("nama") || c.includes("name") || c.includes("santri") || c.includes("siswa"))){
       headerRowIdx = i;
       break;
     }
@@ -1825,10 +1826,27 @@ function pickRowField(r, keys){
   return "";
 }
 
+function extractStudentNameFromRow(r){
+  const direct = String(pickRowField(r, [
+    "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
+    "santri","siswa","student_name","nama_peserta","peserta","nama_anak",
+    "nama_murid","murid"
+  ])).trim();
+  if(direct) return direct;
+
+  for(const k of Object.keys(r || {})){
+    if(k.includes("nama") || k.includes("name") || k.includes("santri") || k.includes("siswa") || k.includes("murid")){
+      const v = String(r[k] ?? "").trim();
+      if(v) return v;
+    }
+  }
+  return "";
+}
+
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Baris dengan kode siswa yang sudah terdaftar di lembaga ini akan dilewati otomatis tanpa menampilkan error.
+      Semua data siswa di Excel akan diproses dan dimasukkan semuanya beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -1840,37 +1858,37 @@ function openImportStudentsModal(){
     const wb=XLSX.read(buf,{type:"array"});
     const firstSheet=wb.Sheets[wb.SheetNames[0]];
     const rows=parseExcelSheetRowsSmart(firstSheet);
-    if(!rows.length) throw new Error("File Excel kosong atau kolom nama siswa tidak ditemukan.");
+    if(!rows.length) throw new Error("File Excel kosong atau data siswa tidak ditemukan.");
 
-    const existingCodes = new Set(
+    const usedCodes = new Set(
       cache.students
         .map(s => String(s.student_code || "").trim().toLowerCase())
         .filter(Boolean)
     );
 
     let insertedCount=0;
-    let skippedCount=0;
+    let emptyCount=0;
     let errorMessages=[];
     const todayStr = new Date().toISOString().slice(0,10);
 
     for(let i=0; i<rows.length; i++){
       const r=rows[i];
-      const fullName=String(pickRowField(r, [
-        "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
-        "santri","siswa","student_name","nama_peserta","peserta","nama_anak"
-      ])).trim();
+      const fullName=extractStudentNameFromRow(r);
       if(!fullName){
-        skippedCount++;
-        continue;
-      }
-
-      const rawCode=String(pickRowField(r, ["kode_siswa","student_code","nis","nisn","kode","id_siswa","no_induk"])).trim();
-      if(rawCode && existingCodes.has(rawCode.toLowerCase())){
-        skippedCount++;
+        emptyCount++;
         continue;
       }
 
       try{
+        const rawCode=String(pickRowField(r, ["kode_siswa","student_code","nis","nisn","kode","id_siswa","no_induk"])).trim();
+        let studentCodeToUse = rawCode || null;
+        if(studentCodeToUse && usedCodes.has(studentCodeToUse.toLowerCase())){
+          studentCodeToUse = `${rawCode}-${i+1}`;
+        }
+        if(studentCodeToUse && usedCodes.has(studentCodeToUse.toLowerCase())){
+          studentCodeToUse = `${rawCode}-${Date.now().toString(36).slice(-4)}-${i+1}`;
+        }
+
         const rawGender=String(pickRowField(r, ["jenis_kelamin","gender","jk","kelamin","l_p"])).trim().toLowerCase();
         const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f" || rawGender==="wanita" || rawGender==="akhwat") ? "female" : "male";
 
@@ -1887,7 +1905,6 @@ function openImportStudentsModal(){
         const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null, i) : null;
         const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
 
-        let studentCodeToUse = rawCode || null;
         const basePayload = {
           institution_id:institution.id,
           full_name:fullName,
@@ -1904,31 +1921,12 @@ function openImportStudentsModal(){
         let insertRes = await db.from("students").insert(basePayload).select("id").single();
 
         if(insertRes.error){
-          const errMsg = String(insertRes.error.message || "").toLowerCase();
-          if(errMsg.includes("student_code") || errMsg.includes("unique") || errMsg.includes("duplicate")){
-            if(rawCode){
-              const alreadyInInst = cache.students.some(
-                s => String(s.student_code || "").trim().toLowerCase() === rawCode.toLowerCase()
-              );
-              if(alreadyInInst){
-                skippedCount++;
-                continue;
-              }
-              const uniqueCode = `${rawCode}-${Date.now().toString().slice(-4)}-${i+1}`;
-              insertRes = await db.from("students").insert({
-                ...basePayload,
-                student_code: uniqueCode
-              }).select("id").single();
-              if(!insertRes.error) studentCodeToUse = uniqueCode;
-            } else {
-              const autoCode = `SNT-${Date.now().toString().slice(-5)}-${i+1}`;
-              insertRes = await db.from("students").insert({
-                ...basePayload,
-                student_code: autoCode
-              }).select("id").single();
-              if(!insertRes.error) studentCodeToUse = autoCode;
-            }
-          }
+          const fallbackCode = `${rawCode || "SNT"}-${Date.now().toString(36).slice(-4)}-${i+1}`;
+          studentCodeToUse = fallbackCode;
+          insertRes = await db.from("students").insert({
+            ...basePayload,
+            student_code: fallbackCode
+          }).select("id").single();
         }
 
         if(insertRes.error || !insertRes.data?.id){
@@ -1950,7 +1948,7 @@ function openImportStudentsModal(){
           notes,
           is_active: true
         });
-        if(studentCodeToUse) existingCodes.add(studentCodeToUse.toLowerCase());
+        if(studentCodeToUse) usedCodes.add(studentCodeToUse.toLowerCase());
 
         if(matchedClass?.id){
           await db.from("class_members").insert({
@@ -1975,7 +1973,7 @@ function openImportStudentsModal(){
     }
 
     let summary = `Proses import selesai.\n• Berhasil masuk: ${insertedCount} siswa`;
-    if(skippedCount) summary += `\n• Dilewati (duplikat/kosong): ${skippedCount} baris`;
+    if(emptyCount) summary += `\n• Baris kosong: ${emptyCount} baris`;
     if(errorMessages.length) summary += `\n• Gagal: ${errorMessages.length} baris\n\nDetail:\n${errorMessages.slice(0,5).join("\n")}`;
     alert(summary);
   });
