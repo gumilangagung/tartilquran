@@ -749,10 +749,45 @@ $('saveEventRsvpBtn').addEventListener('click', async ()=>{
  notify(payload.status === 'hadir' ? 'Konfirmasi Hadir tersimpan untuk Super Admin.' : 'Konfirmasi Tidak Bisa Hadir & alasan tersimpan.');
 });
 
-function hasAttendedToday(){
- const t=today();
- return mentorAttendances.some(a=>String(a.attendance_date||'')===t);
+const ATTENDANCE_SESSIONS = [
+ { value: 'sesi_1', label: 'Sesi 1' },
+ { value: 'sesi_2', label: 'Sesi 2' },
+ { value: 'sesi_3', label: 'Sesi 3' },
+ { value: 'sesi_4', label: 'Sesi 4' }
+];
+
+function getSessionLabel(sessionVal){
+ const found = ATTENDANCE_SESSIONS.find(s => s.value === String(sessionVal || '').trim());
+ if(found) return found.label;
+ const m = String(sessionVal || '').match(/sesi[_\s-]*([1-4])/i);
+ return m ? `Sesi ${m[1]}` : (sessionVal || 'Sesi 1');
 }
+
+function getTodayAttendances(){
+ const t = today();
+ return mentorAttendances.filter(a => String(a.attendance_date || '') === t);
+}
+
+function getCompletedSessionsToday(){
+ const todayAtts = getTodayAttendances();
+ const done = new Set();
+ todayAtts.forEach(a => {
+  const raw = String(a.session_key || a.session || a.session_number || '').trim();
+  const match = ATTENDANCE_SESSIONS.find(s => s.value === raw || s.label.toLowerCase() === raw.toLowerCase() || String(s.value.replace('sesi_','')) === raw);
+  if(match) done.add(match.value);
+ });
+ return done;
+}
+
+function getAvailableSessionsToday(){
+ const done = getCompletedSessionsToday();
+ return ATTENDANCE_SESSIONS.filter(s => !done.has(s.value));
+}
+
+function hasAttendedToday(){
+ return getAvailableSessionsToday().length === 0;
+}
+
 function formatWaNumber(phone){
  let clean=String(phone||'').replace(/\D/g,'');
  if(!clean)return '';
@@ -770,7 +805,8 @@ function buildReplacementWaText(att){
  const namaPembimbing = att.mentor_name || (profile?.full_name || 'Pembimbing');
  const namaLembaga = institution?.name || 'Lembaga';
  const hariTgl = formatHariTanggalIndo(att.attendance_date);
- return `Assalamualaikum ${namaPengganti}, izin konfirmasi menggantikan ${namaPembimbing} untuk mengajar Al-Qur'an di lembaga ${namaLembaga} pada hari ${hariTgl}. Semoga sehat ya, dan mohon diinformasikan apabila ada kendala teknis. Jazakallahu khairan atas ketersediaannya.`;
+ const sesiTxt = getSessionLabel(att.session_key || att.session);
+ return `Assalamualaikum ${namaPengganti}, izin konfirmasi menggantikan ${namaPembimbing} untuk mengajar Al-Qur'an di lembaga ${namaLembaga} pada hari ${hariTgl} (${sesiTxt}). Semoga sehat ya, dan mohon diinformasikan apabila ada kendala teknis. Jazakallahu khairan atas ketersediaannya.`;
 }
 function getReplacementWaUrl(att){
  const phone=formatWaNumber(att.replacement_phone);
@@ -779,16 +815,25 @@ function getReplacementWaUrl(att){
 }
 
 function renderAbsenPage(){
- const lockedToday=hasAttendedToday();
+ const availableSessions = getAvailableSessionsToday();
+ const completedSessions = getCompletedSessionsToday();
+ const allSessionsDoneToday = availableSessions.length === 0;
+
+ const sessionStatusChips = ATTENDANCE_SESSIONS.map(s => {
+  const isDone = completedSessions.has(s.value);
+  return `<span class="pill ${isDone ? 'ok' : ''}">${esc(s.label)}: ${isDone ? 'Sudah Absen' : 'Tersedia'}</span>`;
+ }).join(' ');
+
  const listHtml = mentorAttendances.length ? mentorAttendances.map(att=>{
   const isHadir = att.status === 'hadir';
   const waUrl = !isHadir ? getReplacementWaUrl(att) : '';
+  const sesiLbl = getSessionLabel(att.session_key || att.session);
   return `<div class="history-item">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <b>${esc(formatHariTanggalIndo(att.attendance_date))} • ${esc(att.class_name||'Semua Kelas')}</b>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b>${esc(formatHariTanggalIndo(att.attendance_date))} • <span style="color:#1d63b8">${esc(sesiLbl)}</span> • ${esc(att.class_name||'Semua Kelas')}</b>
     <span class="pill ${isHadir?'':'warn'}">${isHadir?'Hadir':'Tidak Hadir (Digantikan)'}</span>
    </div>
-   <p>Pembimbing: <b>${esc(att.mentor_name)}</b></p>
+   <p>Pembimbing: <b>${esc(att.mentor_name)}</b> • Sesi: <b>${esc(sesiLbl)}</b></p>
    ${!isHadir ? `
     <p style="margin-top:6px;color:#162838">
      Digantikan oleh: <a href="${esc(waUrl)}" target="_blank" rel="noopener" style="color:#1d63b8;font-weight:800;text-decoration:underline">${esc(att.replacement_name)}</a>
@@ -800,13 +845,22 @@ function renderAbsenPage(){
   </div>`;
  }).join('') : '<div class="empty">Belum ada catatan absen kehadiran.</div>';
 
- shellPage('Absen Kehadiran','Catat kehadiran pertemuan. Setiap hari hanya bisa absen satu kali.',`
+ shellPage('Absen Kehadiran','Catat kehadiran pertemuan hingga 4 sesi per hari (Sesi 1–4). Setiap sesi hanya bisa diabsen satu kali per hari.',`
   <button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
-  ${lockedToday
-   ? `<div class="notice"><b>Absensi Hari Ini Sudah Tercatat (${esc(today())}).</b> Anda sudah absen hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
+  <div class="quick-panel">
+   <div class="panel-head"><h3>Status 4 Sesi Hari Ini (${esc(today())})</h3><span class="pill">${completedSessions.size} / 4 Sesi</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">${sessionStatusChips}</div>
+  </div>
+  ${allSessionsDoneToday
+   ? `<div class="notice"><b>Seluruh 4 Sesi Hari Ini (${esc(today())}) Sudah Tercatat.</b> Anda sudah absen untuk Sesi 1 sampai Sesi 4 hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
    : `<div class="form-card">
       <form id="absenForm">
        <div class="field"><label for="abDate">Tanggal Pertemuan (Terkunci)</label><input id="abDate" type="date" value="${today()}" readonly required></div>
+       <div class="field"><label for="abSession">Pilih Sesi (1 s.d. 4)</label>
+        <select id="abSession" required>
+         ${availableSessions.map(s=>`<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('')}
+        </select>
+       </div>
        <div class="field"><label for="abClass">Kelas / Kelompok</label>
         <select id="abClass">
          <option value="">Umum / Semua Kelas Amanah</option>
@@ -832,7 +886,7 @@ function renderAbsenPage(){
   <div class="history">${listHtml}</div>
  `);
 
- if(!lockedToday && $('absenForm')){
+ if(!allSessionsDoneToday && $('absenForm')){
   const statusSel=$('abStatus'), repBox=$('replacementFields');
   const syncRep=()=>{ repBox.classList.toggle('hidden', statusSel.value!=='tidak_hadir'); };
   statusSel.addEventListener('change',syncRep);
@@ -840,8 +894,14 @@ function renderAbsenPage(){
 
   $('absenForm').addEventListener('submit', async e=>{
    e.preventDefault();
-   if(hasAttendedToday()){
-    notify('Anda sudah absen hari ini. Tidak bisa absen lagi pada hari yang sama.');
+   const sessionVal = $('abSession').value;
+   const doneSet = getCompletedSessionsToday();
+   if(!sessionVal){
+    notify('Pilih sesi terlebih dahulu.');
+    return;
+   }
+   if(doneSet.has(sessionVal)){
+    notify(`${getSessionLabel(sessionVal)} hari ini sudah diabsen. Silakan pilih sesi lain.`);
     renderAbsenPage();
     return;
    }
@@ -855,7 +915,7 @@ function renderAbsenPage(){
    const clsId=$('abClass').value;
    const clsName=clsId ? classLabel(clsId) : (assignedClasses.map(c=>c.name).join(', ')||'Kelas');
    const item={
-    id: 'att_'+Date.now(),
+    id: 'att_'+Date.now()+'_'+sessionVal,
     institution_id: institution.id,
     institution_name: institution.name,
     mentor_user_id: user.id,
@@ -863,6 +923,8 @@ function renderAbsenPage(){
     class_id: clsId||null,
     class_name: clsName,
     attendance_date: today(),
+    session_key: sessionVal,
+    session_label: getSessionLabel(sessionVal),
     status,
     replacement_name: status==='tidak_hadir' ? repName : null,
     replacement_phone: status==='tidak_hadir' ? repPhone : null,
@@ -872,7 +934,7 @@ function renderAbsenPage(){
    mentorAttendances.unshift(item);
    saveLocalExtras();
    try{ await db.from('mentor_attendances').insert(item); }catch(_){}
-   notify('Absen kehadiran tersimpan.');
+   notify(`Absen ${getSessionLabel(sessionVal)} tersimpan.`);
    renderAbsenPage();
   });
  }
