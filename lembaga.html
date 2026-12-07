@@ -1635,10 +1635,10 @@ function inferProgramTypeFromText(text){
   if(t.includes("tahf")) return "tahfidz";
   if(t.includes("tahsin")) return "tahsin";
   if(t.includes("iqro")||t.includes("iqra")) return "iqro";
-  return "tahsin";
+  return "other";
 }
 
-async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
+async function ensureProgramByName(rawProgName, fallbackType="tahsin", seq=0){
   const clean=String(rawProgName||"").trim();
   if(!clean) return null;
   const norm=normalizeLookupName(clean);
@@ -1646,7 +1646,7 @@ async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
   if(found) return found;
 
   const baseCode=(clean.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_|_$/g,"")||"PROG").slice(0,12);
-  const code=`${baseCode}_${Math.floor(100+Math.random()*900)}`;
+  const code=`${baseCode}_${Date.now().toString(36).slice(-4)}_${seq+1}`;
   const {data:created,error}=await db.from("programs").insert({
     institution_id:institution.id,
     code,
@@ -1659,7 +1659,7 @@ async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
   return created;
 }
 
-async function ensureClassByName(rawClassName, programId=null){
+async function ensureClassByName(rawClassName, programId=null, seq=0){
   const clean=String(rawClassName||"").trim();
   if(!clean) return null;
   const norm=normalizeLookupName(clean);
@@ -1674,7 +1674,7 @@ async function ensureClassByName(rawClassName, programId=null){
 
   let targetProgId=programId;
   if(!targetProgId){
-    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin");
+    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin", seq);
     targetProgId=defaultProg?.id||null;
   }
 
@@ -1744,10 +1744,13 @@ function parseExcelSheetRowsSmart(sheet){
   const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
   if(!matrix || !matrix.length) return [];
 
-  const nameAliases = new Set(["nama_lengkap","full_name","nama","nama_siswa","nama_santri","santri","siswa"]);
+  const nameAliases = new Set([
+    "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
+    "santri","siswa","student_name","nama_peserta","peserta","nama_anak"
+  ]);
   let headerRowIdx = 0;
 
-  for(let i = 0; i < Math.min(matrix.length, 10); i++){
+  for(let i = 0; i < Math.min(matrix.length, 15); i++){
     const rowCells = (matrix[i] || []).map(c => normalizeExcelHeaderKey(c));
     if(rowCells.some(c => nameAliases.has(c))){
       headerRowIdx = i;
@@ -1785,7 +1788,7 @@ function pickRowField(r, keys){
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Baris dengan kode siswa yang sudah terdaftar akan dilewati otomatis tanpa menampilkan error.
+      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Baris dengan kode siswa yang sudah terdaftar di lembaga ini akan dilewati otomatis tanpa menampilkan error.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -1797,7 +1800,7 @@ function openImportStudentsModal(){
     const wb=XLSX.read(buf,{type:"array"});
     const firstSheet=wb.Sheets[wb.SheetNames[0]];
     const rows=parseExcelSheetRowsSmart(firstSheet);
-    if(!rows.length) throw new Error("File Excel kosong atau kolom 'nama_lengkap' tidak ditemukan.");
+    if(!rows.length) throw new Error("File Excel kosong atau kolom nama siswa tidak ditemukan.");
 
     const existingCodes = new Set(
       cache.students
@@ -1808,16 +1811,20 @@ function openImportStudentsModal(){
     let insertedCount=0;
     let skippedCount=0;
     let errorMessages=[];
+    const todayStr = new Date().toISOString().slice(0,10);
 
     for(let i=0; i<rows.length; i++){
       const r=rows[i];
-      const fullName=String(pickRowField(r, ["nama_lengkap","full_name","nama","nama_siswa","nama_santri","santri","siswa"])).trim();
+      const fullName=String(pickRowField(r, [
+        "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
+        "santri","siswa","student_name","nama_peserta","peserta","nama_anak"
+      ])).trim();
       if(!fullName){
         skippedCount++;
         continue;
       }
 
-      const rawCode=String(pickRowField(r, ["kode_siswa","student_code","nis","nisn","kode","id_siswa"])).trim();
+      const rawCode=String(pickRowField(r, ["kode_siswa","student_code","nis","nisn","kode","id_siswa","no_induk"])).trim();
       if(rawCode && existingCodes.has(rawCode.toLowerCase())){
         skippedCount++;
         continue;
@@ -1828,20 +1835,20 @@ function openImportStudentsModal(){
         const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f" || rawGender==="wanita" || rawGender==="akhwat") ? "female" : "male";
 
         const nickname=String(pickRowField(r, ["nama_panggilan","nickname","panggilan"])).trim() || null;
-        const birthDate=parseExcelDate(pickRowField(r, ["tanggal_lahir","birth_date","tgl_lahir"]));
-        const enrollDate=parseExcelDate(pickRowField(r, ["tanggal_masuk","enrollment_date","tgl_masuk"])) || new Date().toISOString().slice(0,10);
-        const address=String(pickRowField(r, ["alamat","address"])).trim() || null;
-        const notes=String(pickRowField(r, ["catatan","notes","keterangan"])).trim() || null;
+        const birthDate=parseExcelDate(pickRowField(r, ["tanggal_lahir","birth_date","tgl_lahir","lahir"]));
+        const enrollDate=parseExcelDate(pickRowField(r, ["tanggal_masuk","enrollment_date","tgl_masuk","masuk"])) || todayStr;
+        const address=String(pickRowField(r, ["alamat","address","domisili"])).trim() || null;
+        const notes=String(pickRowField(r, ["catatan","notes","keterangan","ket"])).trim() || null;
 
-        const rowClassName=String(pickRowField(r, ["nama_kelas","class_name","kelas"])).trim();
-        const rowProgName=String(pickRowField(r, ["nama_program","program_name","program"])).trim();
+        const rowClassName=String(pickRowField(r, ["nama_kelas","class_name","kelas","rombel"])).trim();
+        const rowProgName=String(pickRowField(r, ["nama_program","program_name","program","jenjang"])).trim();
 
-        const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
-        const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
+        const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName, i) : null;
+        const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null, i) : null;
         const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
 
         let studentCodeToUse = rawCode || null;
-        let insertRes = await db.from("students").insert({
+        const basePayload = {
           institution_id:institution.id,
           full_name:fullName,
           student_code:studentCodeToUse,
@@ -1852,28 +1859,35 @@ function openImportStudentsModal(){
           address,
           notes,
           is_active:true
-        }).select("id").single();
+        };
+
+        let insertRes = await db.from("students").insert(basePayload).select("id").single();
 
         if(insertRes.error){
           const errMsg = String(insertRes.error.message || "").toLowerCase();
           if(errMsg.includes("student_code") || errMsg.includes("unique") || errMsg.includes("duplicate")){
             if(rawCode){
-              skippedCount++;
-              continue;
+              const alreadyInInst = cache.students.some(
+                s => String(s.student_code || "").trim().toLowerCase() === rawCode.toLowerCase()
+              );
+              if(alreadyInInst){
+                skippedCount++;
+                continue;
+              }
+              const uniqueCode = `${rawCode}-${Date.now().toString().slice(-4)}-${i+1}`;
+              insertRes = await db.from("students").insert({
+                ...basePayload,
+                student_code: uniqueCode
+              }).select("id").single();
+              if(!insertRes.error) studentCodeToUse = uniqueCode;
+            } else {
+              const autoCode = `SNT-${Date.now().toString().slice(-5)}-${i+1}`;
+              insertRes = await db.from("students").insert({
+                ...basePayload,
+                student_code: autoCode
+              }).select("id").single();
+              if(!insertRes.error) studentCodeToUse = autoCode;
             }
-            const autoCode = `SNT-${Date.now().toString().slice(-5)}-${i+1}`;
-            insertRes = await db.from("students").insert({
-              institution_id:institution.id,
-              full_name:fullName,
-              student_code:autoCode,
-              nickname,
-              gender,
-              birth_date:birthDate,
-              enrollment_date:enrollDate,
-              address,
-              notes,
-              is_active:true
-            }).select("id").single();
           }
         }
 
@@ -1883,6 +1897,19 @@ function openImportStudentsModal(){
         }
 
         const createdId = insertRes.data.id;
+        cache.students.push({
+          id: createdId,
+          institution_id: institution.id,
+          full_name: fullName,
+          student_code: studentCodeToUse,
+          nickname,
+          gender,
+          birth_date: birthDate,
+          enrollment_date: enrollDate,
+          address,
+          notes,
+          is_active: true
+        });
         if(studentCodeToUse) existingCodes.add(studentCodeToUse.toLowerCase());
 
         if(matchedClass?.id){
@@ -1890,14 +1917,14 @@ function openImportStudentsModal(){
             class_id:matchedClass.id,
             student_id:createdId,
             is_active:true,
-            joined_at:new Date().toISOString().slice(0,10)
+            joined_at:todayStr
           });
         }
         if(targetProgId){
           await db.from("student_programs").insert({
             student_id:createdId,
             program_id:targetProgId,
-            started_at:new Date().toISOString().slice(0,10),
+            started_at:todayStr,
             status:"active"
           });
         }
