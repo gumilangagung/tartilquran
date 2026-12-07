@@ -1,3 +1,17 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YPI AT-TARTIL | Admin Lembaga</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102942;--navy2:#1b3e61;--gold:#c99b45;--bg:#f3f6fa;--ink:#1c2938;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#158058;--red:#c24141;--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
 .ico{width:17px;height:17px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
 .hidden{display:none!important}
 
@@ -1612,7 +1626,7 @@ function studentRow(s){
  const gender=s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":"-";
  const progress=cache.learningRecords.filter(r=>r.student_id===s.id);
  const progressText=`Iqro ${progress.filter(r=>r.learning_type==="iqro").length} · Tahsin ${progress.filter(r=>r.learning_type==="tahsin").length} · Tahfidz ${progress.filter(r=>r.learning_type==="tahfidz").length}`;
- return `<tr><td><button class="link-name" onclick="openStudentProfile('${s.id}')">${esc(s.full_name)}</button><div class="muted">${esc(s.student_code||"Tanpa kode")}</div></td><td>${esc(s.nickname||"-")}</td><td>${gender}</td><td>${esc(cls?.name||"-")}</td><td>${esc(prog?.name||"-")}</td><td><div class="muted">${progressText}</div><button class="btn gold small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button></td><td>${s.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editStudent('${s.id}')">Edit</button><button class="btn ${s.is_active?'light':'gold'} small" onclick="setStudentActive('${s.id}',${!s.is_active})">${s.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteStudentPermanent('${s.id}')">Hapus</button></div></td></tr>`;
+ return `<tr><td><button class="link-name" onclick="openStudentProfile('${s.id}')">${esc(s.full_name)}</button><div class="muted">${esc(s.student_code||"Tanpa kode")}</div></td><td>${esc(s.nickname||"-")}</td><td>${gender}</td><td>${esc(cls?.name||"-")}${extractSchoolClass(s.notes)?`<div class="muted">Sekolah: ${esc(extractSchoolClass(s.notes))}</div>`:""}</td><td>${esc(prog?.name||"-")}</td><td><div class="muted">${progressText}</div><button class="btn gold small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button></td><td>${s.is_active?'<span class="badge">Aktif</span>':'<span class="badge off">Nonaktif</span>'}</td><td><div class="actions"><button class="btn light small" onclick="editStudent('${s.id}')">Edit</button><button class="btn ${s.is_active?'light':'gold'} small" onclick="setStudentActive('${s.id}',${!s.is_active})">${s.is_active?'Nonaktifkan':'Aktifkan'}</button><button class="btn danger small" onclick="deleteStudentPermanent('${s.id}')">Hapus</button></div></td></tr>`;
 }
 function filterStudents(){const q=$("studentSearch").value.toLowerCase();$("studentRows").innerHTML=cache.students.filter(s=>(s.full_name+" "+(s.student_code||"")).toLowerCase().includes(q)).map(s=>studentRow(s)).join("")||'<tr><td colspan="8" class="empty">Tidak ditemukan.</td></tr>'}
 
@@ -1894,7 +1908,7 @@ function openStudentProfile(studentId){
    : `<span class="muted">Belum ada akun orang tua/wali terhubung</span>`;
  $("pageTitle").textContent="Profil Siswa";
  $("pageContent").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>${esc(s.full_name)}</h2><div class="muted">Profil siswa · ${esc(s.student_code||"Tanpa kode")}</div></div><div class="actions"><button class="btn gold small" onclick="editStudentClassAndProgram('${s.id}')"><i data-lucide="sliders" class="ico"></i> Atur Kelas &amp; Program</button><button class="btn light small" onclick="openStudentLearningProgress('${s.id}')">Lihat progres</button><button class="btn light small" onclick="renderPage('students')">Kembali</button></div></div>
- <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",s.notes)}</div>
+ <div class="profile-grid">${profileItem("Nama lengkap",s.full_name)}${profileItem("Nama panggilan",s.nickname)}${profileItem("Kode siswa",s.student_code)}${profileItem("Jenis kelamin",s.gender==="male"?"Laki-laki":s.gender==="female"?"Perempuan":s.gender)}${profileItem("Tanggal lahir",s.birth_date)}${profileItem("Tanggal masuk",s.enrollment_date)}${profileItem("Kelas di sekolah",extractSchoolClass(s.notes))}${profileItem("Alamat",s.address)}${profileItem("Status",s.is_active?"Aktif":"Nonaktif")}${profileItem("Catatan",extractCleanNotes(s.notes))}</div>
  <div class="profile-item" style="margin-top:12px"><small>UUID Akun Orang Tua / Wali</small>${guardianUuidHtml}</div>
  <h3>Kelas yang Diikuti</h3><p>${memberships.map(c=>`<span class="badge">${esc(c.name)}</span>`).join(" ")||"Belum masuk kelas"}</p><h3>Program Pembelajaran</h3><p>${programs.map(p=>`<span class="badge">${esc(p.name)}</span>`).join(" ")||"Belum ada program"}</p><h3>Orang Tua / Wali</h3><p>${guardians.map(g=>esc(g.profile?.full_name)+" ("+esc(g.relationship)+")").join(" · ")||"Belum terhubung"}</p><div class="notice">Total catatan pembelajaran: <b>${recs.length}</b>.</div></div>`;
  renderIcons();
@@ -1966,6 +1980,23 @@ function refreshStudentClassOptions(){
  if(!matching.length&&programId)showError("modalError","Belum ada kelas aktif yang terhubung ke program ini.");
  else showError("modalError","");
 }
+
+function extractSchoolClass(rawNotes){
+  const str=String(rawNotes||"");
+  const m=str.match(/^\[Kelas Sekolah:\s*([^\]]+)\]\s*(?:\r?\n)?/i);
+  return m ? m[1].trim() : "";
+}
+function extractCleanNotes(rawNotes){
+  const str=String(rawNotes||"");
+  return str.replace(/^\[Kelas Sekolah:\s*([^\]]+)\]\s*(?:\r?\n)?/i,"").trim();
+}
+function composeNotesWithSchoolClass(schoolClass, cleanNotes){
+  const sc=String(schoolClass||"").trim();
+  const cn=String(cleanNotes||"").trim();
+  if(sc && cn) return `[Kelas Sekolah: ${sc}]\n${cn}`;
+  if(sc) return `[Kelas Sekolah: ${sc}]`;
+  return cn || null;
+}
 function newStudent(){
  const activePrograms=activeProgramOptions();
  if(!activePrograms.length){alert("Program Iqro, Tahsin, atau Tahfidz belum tersedia. Buat program terlebih dahulu.");return;}
@@ -1977,6 +2008,7 @@ function newStudent(){
   ${selectField("s_gender","Jenis kelamin",[{value:"male",label:"Laki-laki"},{value:"female",label:"Perempuan"}],"",true)}
   ${field("s_birth","Tanggal lahir","date")}
   ${field("s_enroll","Tanggal masuk","date",new Date().toISOString().slice(0,10))}
+  ${field("s_school_class","Kelas di sekolah","text","",false,'placeholder="Contoh: Kelas 7 / 8A"')}
   ${selectField("s_program","Program pembelajaran",activePrograms,"",true)}
   ${selectField("s_class","Kelas",[],"",true)}
  </div>
@@ -1985,7 +2017,8 @@ function newStudent(){
  async()=>{
    const programId=val("s_program"),classId=val("s_class");
    if(!programId||!classId)throw new Error("Pilih program dan kelas yang sesuai.");
-   const payload={institution_id:institution.id,full_name:val("s_name"),student_code:val("s_code"),nickname:val("s_nick"),gender:val("s_gender"),birth_date:val("s_birth"),enrollment_date:val("s_enroll"),address:val("s_address"),notes:val("s_notes"),is_active:true};
+   const composedNotes=composeNotesWithSchoolClass(val("s_school_class"),val("s_notes"));
+   const payload={institution_id:institution.id,full_name:val("s_name"),student_code:val("s_code"),nickname:val("s_nick"),gender:val("s_gender"),birth_date:val("s_birth"),enrollment_date:val("s_enroll"),address:val("s_address"),notes:composedNotes,is_active:true};
    const {data:created,error}=await db.from("students").insert(payload).select("id").single();
    if(error)throw error;
    const studentId=created.id;
@@ -1997,6 +2030,15 @@ function newStudent(){
 }
 function editStudent(id){
  const s=cache.students.find(x=>x.id===id);if(!s)return;
+ const activeCm=cache.classMembers.find(x=>x.student_id===id && x.is_active);
+ const activeSp=cache.studentPrograms.find(x=>x.student_id===id && (!x.status || x.status==="active")) || cache.studentPrograms.find(x=>x.student_id===id);
+ const currentProgId=activeSp?.program_id || "";
+ const currentClassId=activeCm?.class_id || "";
+ const allPrograms=cache.programs.map(p=>({value:p.id,label:p.name+" ("+programTypeLabel(p.program_type)+")"}));
+ const initialClasses=(currentProgId ? cache.classes.filter(c=>c.program_id===currentProgId || c.id===currentClassId) : cache.classes).map(c=>({value:c.id,label:c.name}));
+ const currentSchoolClass=extractSchoolClass(s.notes);
+ const currentCleanNotes=extractCleanNotes(s.notes);
+
  openModal("Edit Data Siswa",`
  <div class="modal-grid">
   ${field("s_name","Nama lengkap","text",s.full_name,true)}
@@ -2005,12 +2047,50 @@ function editStudent(id){
   ${selectField("s_gender","Jenis kelamin",[{value:"male",label:"Laki-laki"},{value:"female",label:"Perempuan"}],s.gender,true)}
   ${field("s_birth","Tanggal lahir","date",s.birth_date)}
   ${field("s_enroll","Tanggal masuk","date",s.enrollment_date)}
+  ${field("s_school_class","Kelas di sekolah","text",currentSchoolClass,false,'placeholder="Contoh: Kelas 7 / 8A"')}
+  ${selectField("s_program","Program pembelajaran",allPrograms,currentProgId,false)}
+  ${selectField("s_class","Kelas",initialClasses,currentClassId,false)}
  </div>
  <div class="field"><label>Alamat</label><textarea id="s_address">${esc(s.address||"")}</textarea></div>
- <div class="field"><label>Catatan</label><textarea id="s_notes">${esc(s.notes||"")}</textarea></div>`,
+ <div class="field"><label>Catatan</label><textarea id="s_notes">${esc(currentCleanNotes)}</textarea></div>`,
  async()=>{
-  const {error}=await db.from("students").update({full_name:val("s_name"),student_code:val("s_code"),nickname:val("s_nick"),gender:val("s_gender"),birth_date:val("s_birth"),enrollment_date:val("s_enroll"),address:val("s_address"),notes:val("s_notes")}).eq("id",id).eq("institution_id",institution.id);
+  const composedNotes=composeNotesWithSchoolClass(val("s_school_class"),val("s_notes"));
+  const {error}=await db.from("students").update({
+    full_name:val("s_name"),
+    student_code:val("s_code"),
+    nickname:val("s_nick"),
+    gender:val("s_gender"),
+    birth_date:val("s_birth"),
+    enrollment_date:val("s_enroll"),
+    address:val("s_address"),
+    notes:composedNotes
+  }).eq("id",id).eq("institution_id",institution.id);
   if(error)throw error;
+
+  const newClassId=val("s_class");
+  const newProgId=val("s_program");
+  const today=new Date().toISOString().slice(0,10);
+
+  if(newClassId && newClassId!==currentClassId){
+    await db.from("class_members").update({is_active:false}).eq("student_id",id).eq("is_active",true);
+    await db.from("class_members").insert({class_id:newClassId,student_id:id,is_active:true,joined_at:today});
+  }
+  if(newProgId && newProgId!==currentProgId){
+    const existingSp=cache.studentPrograms.find(x=>x.student_id===id);
+    if(existingSp){
+      await db.from("student_programs").update({program_id:newProgId,status:"active"}).eq("id",existingSp.id);
+    }else{
+      await db.from("student_programs").insert({student_id:id,program_id:newProgId,started_at:today,status:"active"});
+    }
+  }
+ });
+
+ $("s_program").addEventListener("change",()=>{
+  const progId=$("s_program")?.value;
+  const classSelect=$("s_class");
+  if(!classSelect)return;
+  const matching=progId ? cache.classes.filter(c=>c.program_id===progId || c.id===currentClassId) : cache.classes;
+  classSelect.innerHTML='<option value="">Pilih kelas</option>'+matching.map(c=>`<option value="${esc(c.id)}" ${c.id===currentClassId?"selected":""}>${esc(c.name)}</option>`).join("");
  });
 }
 async function deleteStudentPermanent(id){
