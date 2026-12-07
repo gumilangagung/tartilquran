@@ -477,7 +477,10 @@ function mergeRaportsList(primaryList, secondaryList){
 }
 
 function loadLocalExtras(){
- try{ mentorAttendances = JSON.parse(localStorage.getItem(storageKey('attendances'))||localStorage.getItem(fallbackStorageKey('attendances'))||'[]'); }catch(_){mentorAttendances=[];}
+ try{
+  const rawAtt = JSON.parse(localStorage.getItem(storageKey('attendances'))||localStorage.getItem(fallbackStorageKey('attendances'))||'[]');
+  mentorAttendances = Array.isArray(rawAtt) ? rawAtt.filter(isOwnAttendance) : [];
+ }catch(_){mentorAttendances=[];}
  try{
   const scopedRp = JSON.parse(localStorage.getItem(storageKey('raports'))||'[]');
   const globalRp = JSON.parse(localStorage.getItem(fallbackStorageKey('raports'))||'[]');
@@ -759,13 +762,51 @@ const ATTENDANCE_SESSIONS = [
 function getSessionLabel(sessionVal){
  const found = ATTENDANCE_SESSIONS.find(s => s.value === String(sessionVal || '').trim());
  if(found) return found.label;
- const m = String(sessionVal || '').match(/sesi[_\s-]*([1-4])/i);
+ const m = String(sessionVal || '').match(/sesi[\s-]*([1-4])/i);
  return m ? `Sesi ${m[1]}` : (sessionVal || 'Sesi 1');
+}
+
+function currentTimeHHMM(){
+ const now = new Date();
+ return `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function getAttendanceTime(att){
+ if(att?.attendance_time) return String(att.attendance_time);
+ if(att?.created_at){
+  const d = new Date(att.created_at);
+  if(!isNaN(d.getTime())){
+   return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+ }
+ return '-';
+}
+
+function isOwnAttendance(att){
+ if(!att) return false;
+ const uid = String(user?.id || '').trim();
+ const uemail = String(user?.email || profile?.email || '').trim().toLowerCase();
+ const uname = String(profile?.full_name || '').trim().toLowerCase();
+
+ const attUid = String(att.mentor_user_id || att.user_id || '').trim();
+ if(uid && attUid) return attUid === uid;
+
+ const attEmail = String(att.mentor_email || att.email || '').trim().toLowerCase();
+ if(uemail && attEmail) return attEmail === uemail;
+
+ const attName = String(att.mentor_name || '').trim().toLowerCase();
+ if(uname && attName) return attName === uname;
+
+ return false;
+}
+
+function getOwnAttendances(){
+ return (mentorAttendances || []).filter(isOwnAttendance);
 }
 
 function getTodayAttendances(){
  const t = today();
- return mentorAttendances.filter(a => String(a.attendance_date || '') === t);
+ return getOwnAttendances().filter(a => String(a.attendance_date || '') === t);
 }
 
 function getCompletedSessionsToday(){
@@ -806,7 +847,8 @@ function buildReplacementWaText(att){
  const namaLembaga = institution?.name || 'Lembaga';
  const hariTgl = formatHariTanggalIndo(att.attendance_date);
  const sesiTxt = getSessionLabel(att.session_key || att.session);
- return `Assalamualaikum ${namaPengganti}, izin konfirmasi menggantikan ${namaPembimbing} untuk mengajar Al-Qur'an di lembaga ${namaLembaga} pada hari ${hariTgl} (${sesiTxt}). Semoga sehat ya, dan mohon diinformasikan apabila ada kendala teknis. Jazakallahu khairan atas ketersediaannya.`;
+ const jamTxt = getAttendanceTime(att);
+ return `Assalamualaikum ${namaPengganti}, izin konfirmasi menggantikan ${namaPembimbing} untuk mengajar Al-Qur'an di lembaga ${namaLembaga} pada hari ${hariTgl} (${sesiTxt}, pukul ${jamTxt} WIB). Semoga sehat ya, dan mohon diinformasikan apabila ada kendala teknis. Jazakallahu khairan atas ketersediaannya.`;
 }
 function getReplacementWaUrl(att){
  const phone=formatWaNumber(att.replacement_phone);
@@ -815,25 +857,28 @@ function getReplacementWaUrl(att){
 }
 
 function renderAbsenPage(){
+ const ownList = getOwnAttendances();
  const availableSessions = getAvailableSessionsToday();
  const completedSessions = getCompletedSessionsToday();
  const allSessionsDoneToday = availableSessions.length === 0;
+ const jamSekarang = currentTimeHHMM();
 
  const sessionStatusChips = ATTENDANCE_SESSIONS.map(s => {
   const isDone = completedSessions.has(s.value);
   return `<span class="pill ${isDone ? 'ok' : ''}">${esc(s.label)}: ${isDone ? 'Sudah Absen' : 'Tersedia'}</span>`;
  }).join(' ');
 
- const listHtml = mentorAttendances.length ? mentorAttendances.map(att=>{
+ const listHtml = ownList.length ? ownList.map(att=>{
   const isHadir = att.status === 'hadir';
   const waUrl = !isHadir ? getReplacementWaUrl(att) : '';
   const sesiLbl = getSessionLabel(att.session_key || att.session);
+  const jamLbl = getAttendanceTime(att);
   return `<div class="history-item">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <b>${esc(formatHariTanggalIndo(att.attendance_date))} • <span style="color:#1d63b8">${esc(sesiLbl)}</span> • ${esc(att.class_name||'Semua Kelas')}</b>
+    <b>${esc(formatHariTanggalIndo(att.attendance_date))} • <span style="color:#1d63b8">${esc(sesiLbl)}</span> • Jam ${esc(jamLbl)}</b>
     <span class="pill ${isHadir?'':'warn'}">${isHadir?'Hadir':'Tidak Hadir (Digantikan)'}</span>
    </div>
-   <p>Pembimbing: <b>${esc(att.mentor_name)}</b> • Sesi: <b>${esc(sesiLbl)}</b></p>
+   <p>Pembimbing: <b>${esc(att.mentor_name || profile?.full_name || 'Pembimbing')}</b> • Kelas: <b>${esc(att.class_name||'Semua Kelas')}</b> • Jam Absen: <b>${esc(jamLbl)}</b></p>
    ${!isHadir ? `
     <p style="margin-top:6px;color:#162838">
      Digantikan oleh: <a href="${esc(waUrl)}" target="_blank" rel="noopener" style="color:#1d63b8;font-weight:800;text-decoration:underline">${esc(att.replacement_name)}</a>
@@ -843,9 +888,9 @@ function renderAbsenPage(){
    ` : ''}
    ${att.notes ? `<p>Catatan: ${esc(att.notes)}</p>` : ''}
   </div>`;
- }).join('') : '<div class="empty">Belum ada catatan absen kehadiran.</div>';
+ }).join('') : '<div class="empty">Belum ada riwayat absen kehadiran milik Anda.</div>';
 
- shellPage('Absen Kehadiran','Catat kehadiran pertemuan hingga 4 sesi per hari (Sesi 1–4). Setiap sesi hanya bisa diabsen satu kali per hari.',`
+ shellPage('Absen Kehadiran','Riwayat hanya menampilkan absensi akun Anda sendiri. Maksimal 4 sesi per hari (Sesi 1–4).',`
   <button class="profile-setting-link" type="button" onclick="render('home')"><b>‹ Kembali ke Beranda</b><span> </span></button>
   <div class="quick-panel">
    <div class="panel-head"><h3>Status 4 Sesi Hari Ini (${esc(today())})</h3><span class="pill">${completedSessions.size} / 4 Sesi</span></div>
@@ -855,7 +900,10 @@ function renderAbsenPage(){
    ? `<div class="notice"><b>Seluruh 4 Sesi Hari Ini (${esc(today())}) Sudah Tercatat.</b> Anda sudah absen untuk Sesi 1 sampai Sesi 4 hari ini sehingga tidak dapat absen lagi pada hari ini.</div>`
    : `<div class="form-card">
       <form id="absenForm">
-       <div class="field"><label for="abDate">Tanggal Pertemuan (Terkunci)</label><input id="abDate" type="date" value="${today()}" readonly required></div>
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="field"><label for="abDate">Tanggal Pertemuan</label><input id="abDate" type="date" value="${today()}" readonly required></div>
+        <div class="field"><label for="abTime">Jam Absen</label><input id="abTime" type="time" value="${jamSekarang}" required></div>
+       </div>
        <div class="field"><label for="abSession">Pilih Sesi (1 s.d. 4)</label>
         <select id="abSession" required>
          ${availableSessions.map(s=>`<option value="${esc(s.value)}">${esc(s.label)}</option>`).join('')}
@@ -882,7 +930,7 @@ function renderAbsenPage(){
        <button type="submit" class="btn full" id="saveAbsenBtn">Simpan Absen Kehadiran</button>
       </form>
      </div>`}
-  <h3 class="section-title">Riwayat Kehadiran</h3>
+  <h3 class="section-title">Riwayat Kehadiran Anda</h3>
   <div class="history">${listHtml}</div>
  `);
 
@@ -912,6 +960,7 @@ function renderAbsenPage(){
     notify('Isi nama dan nomor kontak pembimbing pengganti.');
     return;
    }
+   const timeVal = ($('abTime')?.value || currentTimeHHMM()).trim();
    const clsId=$('abClass').value;
    const clsName=clsId ? classLabel(clsId) : (assignedClasses.map(c=>c.name).join(', ')||'Kelas');
    const item={
@@ -919,10 +968,12 @@ function renderAbsenPage(){
     institution_id: institution.id,
     institution_name: institution.name,
     mentor_user_id: user.id,
+    mentor_email: profile?.email || user?.email || null,
     mentor_name: profile?.full_name || 'Pembimbing',
     class_id: clsId||null,
     class_name: clsName,
     attendance_date: today(),
+    attendance_time: timeVal,
     session_key: sessionVal,
     session_label: getSessionLabel(sessionVal),
     status,
@@ -934,7 +985,7 @@ function renderAbsenPage(){
    mentorAttendances.unshift(item);
    saveLocalExtras();
    try{ await db.from('mentor_attendances').insert(item); }catch(_){}
-   notify(`Absen ${getSessionLabel(sessionVal)} tersimpan.`);
+   notify(`Absen ${getSessionLabel(sessionVal)} (${timeVal}) tersimpan.`);
    renderAbsenPage();
   });
  }
@@ -946,6 +997,7 @@ async function establish(){
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){showLogin();return;}
  user=session.user;
  loadLocalExtras();
+ mentorAttendances = (mentorAttendances || []).filter(isOwnAttendance);
  const p=await db.from('profiles').select('id,full_name,email,phone,address,occupation,avatar_url,is_active').eq('id',user.id).maybeSingle();if(p.error)throw p.error;if(!p.data)throw new Error('Profil akun belum ditemukan. Hubungi Admin Lembaga.');profile=p.data;if(profile.is_active===false)throw new Error('Akun pembimbing sedang nonaktif.');
  const registeredResult=await db.rpc('get_my_registered_institution');
  if(registeredResult.error)throw new Error('Gagal mengambil lembaga pendaftar: '+registeredResult.error.message);
