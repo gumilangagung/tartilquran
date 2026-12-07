@@ -1,17 +1,3 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>YPI AT-TARTIL | Admin Lembaga</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
-<style>
-:root{--navy:#102942;--navy2:#1b3e61;--gold:#c99b45;--bg:#f3f6fa;--ink:#1c2938;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#158058;--red:#c24141;--blue:#154b8e;--blue2:#1d63b8;--blue3:#2b7fe3}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
 .ico{width:17px;height:17px;stroke-width:2.1;vertical-align:middle;flex-shrink:0}
 .hidden{display:none!important}
 
@@ -1328,86 +1314,53 @@ async function loadInstitutionWarnings(){
 }
 async function loadAll(){
   const inst=institution.id;
+  await loadSuperAdminLogo();
+  await loadMentorAttendancesForInstitution();
+  await loadEventResponses();
   const requests=await Promise.all([
     db.from("students").select("*").eq("institution_id",inst).order("full_name"),
     db.from("classes").select("*").eq("institution_id",inst).order("name"),
     db.from("programs").select("*").eq("institution_id",inst).order("name"),
     db.from("institution_members").select("id,user_id,role,is_active").eq("institution_id",inst).eq("role","mentor"),
-    db.from("portal_contents").select("*").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
-    loadMentorAttendancesForInstitution(),
-    loadEventResponses(),
-    loadSuperAdminLogo()
+    db.from("portal_contents").select("*").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false})
   ]);
   for(let i=0;i<4;i++) if(requests[i].error) throw requests[i].error;
   cache.students=requests[0].data||[]; cache.classes=requests[1].data||[]; cache.programs=requests[2].data||[];
   cache.portalContents=requests[4].data||[];
 
   const studentIdsForLinks=cache.students.map(s=>s.id);
-  const mentorMembers=requests[3].data||[];
-  const ids=mentorMembers.map(x=>x.user_id);
-  const classIds=cache.classes.map(c=>c.id);
-
-  const secondaryTasks=[];
   if(studentIdsForLinks.length){
-    secondaryTasks.push(
+    const [cm,sp,lr]=await Promise.all([
       db.from("class_members").select("id,student_id,class_id,is_active").in("student_id",studentIdsForLinks).eq("is_active",true),
       db.from("student_programs").select("id,student_id,program_id,status").in("student_id",studentIdsForLinks),
-      db.from("mentor_learning_records").select("id,student_id,class_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").in("student_id",studentIdsForLinks).order("assessment_date",{ascending:false}).order("created_at",{ascending:false}).limit(3000),
-      db.from("student_guardians").select("*").in("student_id",studentIdsForLinks)
-    );
-  } else {
-    cache.classMembers=[]; cache.studentPrograms=[]; cache.learningRecords=[]; cache.guardians=[];
-  }
-  if(ids.length){
-    secondaryTasks.push(db.from("profiles").select("id,full_name,phone,email,address,occupation,avatar_url,is_active").in("id",ids));
-  }
-  if(classIds.length){
-    secondaryTasks.push(db.from("class_mentors").select("id,class_id,mentor_user_id,is_active,assigned_at").in("class_id",classIds));
-  } else {
-    cache.mentorAssignments=[];
-  }
-
-  const secRes=await Promise.all(secondaryTasks);
-  let idx=0;
-  if(studentIdsForLinks.length){
-    const cm=secRes[idx++], sp=secRes[idx++], lr=secRes[idx++], g=secRes[idx++];
+      db.from("mentor_learning_records").select("id,student_id,class_id,learning_type,juz_number,surah_number,surah_name,book_code,page_number,block_number,status,notes,assessment_date,created_at").in("student_id",studentIdsForLinks).order("assessment_date",{ascending:false}).order("created_at",{ascending:false}).limit(3000)
+    ]);
     if(cm.error) throw cm.error;
     if(sp.error) throw sp.error;
     if(lr.error) throw lr.error;
-    if(g.error) throw g.error;
     cache.classMembers=cm.data||[];
     cache.studentPrograms=sp.data||[];
     cache.learningRecords=lr.data||[];
-    const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];
-    let gp=[];
-    if(gids.length){
-      const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);
-      if(p.error) throw p.error;
-      gp=p.data||[];
-    }
-    cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{id:x.guardian_user_id,full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
+  } else {
+    cache.classMembers=[]; cache.studentPrograms=[]; cache.learningRecords=[];
   }
-
+  const mentorMembers=requests[3].data||[];
+  const ids=mentorMembers.map(x=>x.user_id);
   let profiles=[];
-  if(ids.length){
-    const p=secRes[idx++];
-    if(p.error) throw p.error;
-    profiles=p.data||[];
-  }
+  if(ids.length){const p=await db.from("profiles").select("id,full_name,phone,email,address,occupation,avatar_url,is_active").in("id",ids);if(p.error)throw p.error;profiles=p.data||[];}
   cache.mentors=mentorMembers.map(m=>({...m,profile:profiles.find(p=>p.id===m.user_id)||{full_name:"Profil tidak ditemukan"}}));
-
-  if(classIds.length){
-    const a=secRes[idx++];
-    if(a.error) throw a.error;
-    cache.mentorAssignments=a.data||[];
-  }
-
+  const classIds=cache.classes.map(c=>c.id);
+  if(classIds.length){const a=await db.from("class_mentors").select("id,class_id,mentor_user_id,is_active,assigned_at").in("class_id",classIds);if(a.error)throw a.error;cache.mentorAssignments=a.data||[];}else cache.mentorAssignments=[];
   cache.mentorPayments=[];
-  if(ids.length){
-    db.functions.invoke("super-admin",{body:{action:"list_mentor_payment_details",user_ids:ids,institution_id:institution.id}})
-      .then(pay=>{ if(!pay.error&&!pay.data?.error) cache.mentorPayments=pay.data?.details||[]; })
-      .catch(()=>{});
-  }
+  if(ids.length){const pay=await db.functions.invoke("super-admin",{body:{action:"list_mentor_payment_details",user_ids:ids,institution_id:institution.id}});if(!pay.error&&!pay.data?.error)cache.mentorPayments=pay.data?.details||[];}
+  const studentIds=cache.students.map(s=>s.id);
+  if(studentIds.length){
+    const g=await db.from("student_guardians").select("*").in("student_id",studentIds);
+    if(g.error) throw g.error;
+    const gids=[...new Set((g.data||[]).map(x=>x.guardian_user_id))];let gp=[];
+    if(gids.length){const p=await db.from("profiles").select("id,full_name,phone,email").in("id",gids);if(p.error)throw p.error;gp=p.data||[];}
+    cache.guardians=(g.data||[]).map(x=>({...x,profile:gp.find(p=>p.id===x.guardian_user_id)||{id:x.guardian_user_id,full_name:"Profil tidak ditemukan"},student:cache.students.find(s=>s.id===x.student_id)}));
+  }else cache.guardians=[];
 }
 
 function statCard(label,value){return `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`}
@@ -1573,7 +1526,8 @@ function renderEventSectionHtml(events){
     </div>`;
 }
 
-function renderDashboard(){
+async function renderDashboard(){
+  const warningsHtml=await loadInstitutionWarnings();
   const banners=cache.portalContents.filter(x=>x.content_type==="banner");
   const topBanner=banners[0];
   const bannerHtml=topBanner?`<div class="promo-banner"><div><small>${esc(topBanner.category||"PENGUMUMAN PUSAT")}</small><h2>${esc(topBanner.title)}</h2><p>${esc(topBanner.subtitle||topBanner.body||"")}</p></div>${isValidLogoUrl(topBanner.media_url)?`<img src="${esc(topBanner.media_url)}" alt="Banner">`:""}</div>`:"";
@@ -1609,8 +1563,10 @@ function renderDashboard(){
     </div>`:"";
 
   $("pageContent").innerHTML=`
-    <div id="institutionWarningsSlot"></div>
+    ${warningsHtml}
     ${bannerHtml}
+    ${renderVideoSectionHtml(videos)}
+    ${renderEventSectionHtml(events)}
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -1623,8 +1579,6 @@ function renderDashboard(){
       </div>
     </div>
     <div class="grid">${statCard("Total Siswa",cache.students.length)}${statCard("Siswa Aktif",cache.students.filter(x=>x.is_active).length)}${statCard("Jumlah Kelas",cache.classes.length)}${statCard("Pembimbing Aktif",cache.mentors.filter(x=>x.is_active).length)}</div>
-    ${renderVideoSectionHtml(videos)}
-    ${renderEventSectionHtml(events)}
     ${otherHtml}
     <div class="panel"><div class="panel-head"><h2>Informasi Lembaga</h2></div>
       <p><b>${esc(institution.name)}</b></p><p class="muted">Kode: ${esc(institution.code)}</p>
@@ -1634,14 +1588,6 @@ function renderDashboard(){
       ${cache.learningRecords.slice(0,8).map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee"><div><b>${esc(cache.students.find(s=>s.id===r.student_id)?.full_name||"Santri")}</b><div class="muted">${esc(learningUnitLabel(r))}</div><div class="muted">${esc(r.assessment_date||"")}</div></div><div class="badge ${['ulang','perbaiki','perlu_ulang'].includes(r.status)?'off':''}">${esc(learningStatusLabel(r.status))}</div></div>`).join("")||'<p class="muted">Belum ada catatan penilaian dari pembimbing.</p>'}
     </div>`;
   renderIcons();
-
-  loadInstitutionWarnings().then(warningsHtml=>{
-    const slot=$("institutionWarningsSlot");
-    if(slot && warningsHtml && activePage==="dashboard"){
-      slot.innerHTML=warningsHtml;
-      renderIcons();
-    }
-  }).catch(()=>{});
 }
 
 function learningStatusLabel(status){return ({lanjut:"Lanjut",perbaiki:"Perbaiki",ulang:"Ulang",lancar:"Lancar",perlu_ulang:"Perlu diulang",hafal:"Hafal",murojaah:"Murojaah",belum_setor:"Belum disetor"})[status]||status||"Belum dinilai";}
@@ -1675,10 +1621,10 @@ function inferProgramTypeFromText(text){
   if(t.includes("tahf")) return "tahfidz";
   if(t.includes("tahsin")) return "tahsin";
   if(t.includes("iqro")||t.includes("iqra")) return "iqro";
-  return "other";
+  return "tahsin";
 }
 
-async function ensureProgramByName(rawProgName, fallbackType="tahsin", seq=0){
+async function ensureProgramByName(rawProgName, fallbackType="tahsin"){
   const clean=String(rawProgName||"").trim();
   if(!clean) return null;
   const norm=normalizeLookupName(clean);
@@ -1686,7 +1632,7 @@ async function ensureProgramByName(rawProgName, fallbackType="tahsin", seq=0){
   if(found) return found;
 
   const baseCode=(clean.toUpperCase().replace(/[^A-Z0-9]+/g,"_").replace(/^_|_$/g,"")||"PROG").slice(0,12);
-  const code=`${baseCode}_${Date.now().toString(36).slice(-4)}_${seq+1}`;
+  const code=`${baseCode}_${Math.floor(100+Math.random()*900)}`;
   const {data:created,error}=await db.from("programs").insert({
     institution_id:institution.id,
     code,
@@ -1699,7 +1645,7 @@ async function ensureProgramByName(rawProgName, fallbackType="tahsin", seq=0){
   return created;
 }
 
-async function ensureClassByName(rawClassName, programId=null, seq=0){
+async function ensureClassByName(rawClassName, programId=null){
   const clean=String(rawClassName||"").trim();
   if(!clean) return null;
   const norm=normalizeLookupName(clean);
@@ -1714,7 +1660,7 @@ async function ensureClassByName(rawClassName, programId=null, seq=0){
 
   let targetProgId=programId;
   if(!targetProgId){
-    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin", seq);
+    const defaultProg=cache.programs.find(p=>p.is_active) || await ensureProgramByName("Program Reguler","tahsin");
     targetProgId=defaultProg?.id||null;
   }
 
@@ -1764,89 +1710,10 @@ function downloadStudentImportTemplate(){
   XLSX.writeFile(wb,"Template_Import_Siswa.xlsx");
 }
 
-function normalizeExcelHeaderKey(k){
-  return String(k || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_|_$/g, "");
-}
-
-function normalizeExcelRowKeys(row){
-  const out = {};
-  Object.keys(row || {}).forEach(k => {
-    out[normalizeExcelHeaderKey(k)] = row[k];
-  });
-  return out;
-}
-
-function parseExcelSheetRowsSmart(sheet){
-  const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-  if(!matrix || !matrix.length) return [];
-
-  const nameAliases = new Set([
-    "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
-    "santri","siswa","student_name","nama_peserta","peserta","nama_anak",
-    "nama_murid","murid"
-  ]);
-  let headerRowIdx = 0;
-
-  for(let i = 0; i < Math.min(matrix.length, 20); i++){
-    const rowCells = (matrix[i] || []).map(c => normalizeExcelHeaderKey(c));
-    if(rowCells.some(c => nameAliases.has(c) || c.includes("nama") || c.includes("name") || c.includes("santri") || c.includes("siswa"))){
-      headerRowIdx = i;
-      break;
-    }
-  }
-
-  const headers = (matrix[headerRowIdx] || []).map((h, idx) => {
-    const norm = normalizeExcelHeaderKey(h);
-    return norm || `col_${idx}`;
-  });
-
-  const rows = [];
-  for(let r = headerRowIdx + 1; r < matrix.length; r++){
-    const line = matrix[r] || [];
-    if(line.every(cell => String(cell ?? "").trim() === "")) continue;
-    const obj = {};
-    headers.forEach((h, idx) => {
-      obj[h] = line[idx] !== undefined ? line[idx] : "";
-    });
-    rows.push(obj);
-  }
-  return rows;
-}
-
-function pickRowField(r, keys){
-  for(const k of keys){
-    if(r[k] !== undefined && String(r[k]).trim() !== ""){
-      return r[k];
-    }
-  }
-  return "";
-}
-
-function extractStudentNameFromRow(r){
-  const direct = String(pickRowField(r, [
-    "nama_lengkap","full_name","nama","nama_siswa","nama_santri",
-    "santri","siswa","student_name","nama_peserta","peserta","nama_anak",
-    "nama_murid","murid"
-  ])).trim();
-  if(direct) return direct;
-
-  for(const k of Object.keys(r || {})){
-    if(k.includes("nama") || k.includes("name") || k.includes("santri") || k.includes("siswa") || k.includes("murid")){
-      const v = String(r[k] ?? "").trim();
-      if(v) return v;
-    }
-  }
-  return "";
-}
-
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Semua data siswa di Excel akan diproses dan dimasukkan semuanya beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis.
+      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Profil Siswa</b>.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -1857,58 +1724,62 @@ function openImportStudentsModal(){
     const buf=await file.arrayBuffer();
     const wb=XLSX.read(buf,{type:"array"});
     const firstSheet=wb.Sheets[wb.SheetNames[0]];
-    const rows=parseExcelSheetRowsSmart(firstSheet);
-    if(!rows.length) throw new Error("File Excel kosong atau data siswa tidak ditemukan.");
+    const rawRows=XLSX.utils.sheet_to_json(firstSheet,{defval:""});
+    if(!rawRows.length) throw new Error("File Excel kosong atau tidak memiliki baris data.");
 
-    const usedCodes = new Set(
-      cache.students
-        .map(s => String(s.student_code || "").trim().toLowerCase())
-        .filter(Boolean)
+    const existingCodes=new Set(
+      (cache.students||[]).map(s=>String(s.student_code||"").trim().toLowerCase()).filter(Boolean)
     );
 
     let insertedCount=0;
-    let emptyCount=0;
-    let errorMessages=[];
-    const todayStr = new Date().toISOString().slice(0,10);
 
-    for(let i=0; i<rows.length; i++){
-      const r=rows[i];
-      const fullName=extractStudentNameFromRow(r);
-      if(!fullName){
-        emptyCount++;
-        continue;
+    for(let i=0;i<rawRows.length;i++){
+      const r=rawRows[i];
+      const fullName=String(r.nama_lengkap ?? r.full_name ?? r.nama ?? r.nama_siswa ?? r.nama_santri ?? "").trim();
+      if(!fullName) continue;
+
+      const rawGender=String(r.jenis_kelamin ?? r.gender ?? "").trim().toLowerCase();
+      const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f") ? "female" : "male";
+
+      const rawCode=String(r.kode_siswa ?? r.student_code ?? r.nis ?? "").trim() || null;
+      let studentCode=rawCode;
+      if(studentCode && existingCodes.has(studentCode.toLowerCase())){
+        studentCode=`${rawCode}-${Date.now().toString(36).slice(-4)}-${i+1}`;
       }
 
-      try{
-        const rawCode=String(pickRowField(r, ["kode_siswa","student_code","nis","nisn","kode","id_siswa","no_induk"])).trim();
-        let studentCodeToUse = rawCode || null;
-        if(studentCodeToUse && usedCodes.has(studentCodeToUse.toLowerCase())){
-          studentCodeToUse = `${rawCode}-${i+1}`;
-        }
-        if(studentCodeToUse && usedCodes.has(studentCodeToUse.toLowerCase())){
-          studentCodeToUse = `${rawCode}-${Date.now().toString(36).slice(-4)}-${i+1}`;
-        }
+      const nickname=String(r.nama_panggilan ?? r.nickname ?? r.panggilan ?? "").trim() || null;
+      const birthDate=parseExcelDate(r.tanggal_lahir ?? r.birth_date);
+      const enrollDate=parseExcelDate(r.tanggal_masuk ?? r.enrollment_date) || new Date().toISOString().slice(0,10);
+      const address=String(r.alamat ?? r.address ?? "").trim() || null;
+      const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
 
-        const rawGender=String(pickRowField(r, ["jenis_kelamin","gender","jk","kelamin","l_p"])).trim().toLowerCase();
-        const gender=(rawGender==="p" || rawGender==="perempuan" || rawGender==="female" || rawGender==="f" || rawGender==="wanita" || rawGender==="akhwat") ? "female" : "male";
+      const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
+      const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
 
-        const nickname=String(pickRowField(r, ["nama_panggilan","nickname","panggilan"])).trim() || null;
-        const birthDate=parseExcelDate(pickRowField(r, ["tanggal_lahir","birth_date","tgl_lahir","lahir"]));
-        const enrollDate=parseExcelDate(pickRowField(r, ["tanggal_masuk","enrollment_date","tgl_masuk","masuk"])) || todayStr;
-        const address=String(pickRowField(r, ["alamat","address","domisili"])).trim() || null;
-        const notes=String(pickRowField(r, ["catatan","notes","keterangan","ket"])).trim() || null;
+      const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName) : null;
+      const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null) : null;
+      const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
 
-        const rowClassName=String(pickRowField(r, ["nama_kelas","class_name","kelas","rombel"])).trim();
-        const rowProgName=String(pickRowField(r, ["nama_program","program_name","program","jenjang"])).trim();
+      let res=await db.from("students").insert({
+        institution_id:institution.id,
+        full_name:fullName,
+        student_code:studentCode,
+        nickname,
+        gender,
+        birth_date:birthDate,
+        enrollment_date:enrollDate,
+        address,
+        notes,
+        is_active:true
+      }).select("id").single();
 
-        const matchedProg=rowProgName ? await ensureProgramByName(rowProgName, rowClassName, i) : null;
-        const matchedClass=rowClassName ? await ensureClassByName(rowClassName, matchedProg?.id || null, i) : null;
-        const targetProgId=matchedProg?.id || matchedClass?.program_id || null;
-
-        const basePayload = {
+      if(res.error){
+        const fallbackCode=`${rawCode||"SNT"}-${Date.now().toString(36).slice(-4)}-${i+1}`;
+        studentCode=fallbackCode;
+        res=await db.from("students").insert({
           institution_id:institution.id,
           full_name:fullName,
-          student_code:studentCodeToUse,
+          student_code:studentCode,
           nickname,
           gender,
           birth_date:birthDate,
@@ -1916,66 +1787,37 @@ function openImportStudentsModal(){
           address,
           notes,
           is_active:true
-        };
-
-        let insertRes = await db.from("students").insert(basePayload).select("id").single();
-
-        if(insertRes.error){
-          const fallbackCode = `${rawCode || "SNT"}-${Date.now().toString(36).slice(-4)}-${i+1}`;
-          studentCodeToUse = fallbackCode;
-          insertRes = await db.from("students").insert({
-            ...basePayload,
-            student_code: fallbackCode
-          }).select("id").single();
-        }
-
-        if(insertRes.error || !insertRes.data?.id){
-          errorMessages.push(`Baris ${i+1} (${fullName}): ${insertRes.error?.message || "Gagal menyimpan"}`);
-          continue;
-        }
-
-        const createdId = insertRes.data.id;
-        cache.students.push({
-          id: createdId,
-          institution_id: institution.id,
-          full_name: fullName,
-          student_code: studentCodeToUse,
-          nickname,
-          gender,
-          birth_date: birthDate,
-          enrollment_date: enrollDate,
-          address,
-          notes,
-          is_active: true
-        });
-        if(studentCodeToUse) usedCodes.add(studentCodeToUse.toLowerCase());
-
-        if(matchedClass?.id){
-          await db.from("class_members").insert({
-            class_id:matchedClass.id,
-            student_id:createdId,
-            is_active:true,
-            joined_at:todayStr
-          });
-        }
-        if(targetProgId){
-          await db.from("student_programs").insert({
-            student_id:createdId,
-            program_id:targetProgId,
-            started_at:todayStr,
-            status:"active"
-          });
-        }
-        insertedCount++;
-      }catch(err){
-        errorMessages.push(`Baris ${i+1} (${fullName}): ${errText(err)}`);
+        }).select("id").single();
       }
+
+      if(res.error || !res.data?.id){
+        throw new Error(`Baris "${fullName}" gagal disimpan: ${res.error?.message || "Gagal"}`);
+      }
+
+      if(studentCode) existingCodes.add(studentCode.toLowerCase());
+      const createdId=res.data.id;
+
+      if(matchedClass?.id){
+        await db.from("class_members").insert({
+          class_id:matchedClass.id,
+          student_id:createdId,
+          is_active:true,
+          joined_at:new Date().toISOString().slice(0,10)
+        });
+      }
+      if(targetProgId){
+        await db.from("student_programs").insert({
+          student_id:createdId,
+          program_id:targetProgId,
+          started_at:new Date().toISOString().slice(0,10),
+          status:"active"
+        });
+      }
+      insertedCount++;
     }
 
-    let summary = `Proses import selesai.\n• Berhasil masuk: ${insertedCount} siswa`;
-    if(emptyCount) summary += `\n• Baris kosong: ${emptyCount} baris`;
-    if(errorMessages.length) summary += `\n• Gagal: ${errorMessages.length} baris\n\nDetail:\n${errorMessages.slice(0,5).join("\n")}`;
-    alert(summary);
+    if(!insertedCount) throw new Error("Tidak ada baris valid dengan kolom nama_lengkap.");
+    alert(`Berhasil mengimpor ${insertedCount} data siswa beserta kelas dan programnya.`);
   });
   renderIcons();
 }
@@ -2186,12 +2028,8 @@ async function deleteClassPermanent(id){
  const c=cache.classes.find(x=>x.id===id);if(!c)return;
  if(!confirm(`HAPUS PERMANEN kelas ${c.name}?`))return;
  try{
-  for(const table of ["mentor_learning_records","class_members","class_mentors"]){
-   const {error:relErr}=await db.from(table).delete().eq("class_id",id);
-   if(relErr) throw relErr;
-  }
-  const {error}=await db.from("classes").delete().eq("id",id).eq("institution_id",institution.id);
-  if(error)throw error;
+  for(const table of ["mentor_learning_records","class_members","class_mentors"]){await db.from(table).delete().eq("class_id",id);}
+  const {error}=await db.from("classes").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
   await loadAll();renderPage("classes");
  }catch(e){alert("Penghapusan kelas gagal: "+errText(e));}
 }
@@ -2199,17 +2037,7 @@ async function deleteProgramPermanent(id){
  const p=cache.programs.find(x=>x.id===id);if(!p)return;
  if(!confirm(`HAPUS PERMANEN program ${p.name}?`))return;
  try{
-  await db.from("student_programs").delete().eq("program_id",id);
-  const {data:linkedClasses}=await db.from("classes").select("id").eq("program_id",id).eq("institution_id",institution.id);
-  const linkedClassIds=(linkedClasses||[]).map(x=>x.id);
-  if(linkedClassIds.length){
-   for(const table of ["mentor_learning_records","class_members","class_mentors"]){
-    await db.from(table).delete().in("class_id",linkedClassIds);
-   }
-   await db.from("classes").delete().in("id",linkedClassIds).eq("institution_id",institution.id);
-  }
-  const {error}=await db.from("programs").delete().eq("id",id).eq("institution_id",institution.id);
-  if(error)throw error;
+  const {error}=await db.from("programs").delete().eq("id",id).eq("institution_id",institution.id);if(error)throw error;
   await loadAll();renderPage("programs");
  }catch(e){alert("Penghapusan program gagal: "+errText(e));}
 }
