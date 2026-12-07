@@ -1699,8 +1699,9 @@ function downloadStudentImportTemplate(){
       "jenis_kelamin":"L",
       "tanggal_lahir":"2016-05-12",
       "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "kelas_sekolah":"Kelas 7",
       "nama_kelas":"Madinah",
-      "nama_program":"Tahfidz",
+      "nama_program":"Iqro",
       "alamat":"Jl. Merdeka No. 10",
       "catatan":""
     },
@@ -1711,6 +1712,7 @@ function downloadStudentImportTemplate(){
       "jenis_kelamin":"P",
       "tanggal_lahir":"2017-02-20",
       "tanggal_masuk":new Date().toISOString().slice(0,10),
+      "kelas_sekolah":"Kelas 8",
       "nama_kelas":"Palestin",
       "nama_program":"Tahsin",
       "alamat":"Jl. Sudirman No. 5",
@@ -1718,7 +1720,7 @@ function downloadStudentImportTemplate(){
     }
   ];
   const ws=XLSX.utils.json_to_sheet(sample);
-  ws["!cols"]=[{wch:22},{wch:14},{wch:15},{wch:15},{wch:15},{wch:15},{wch:18},{wch:18},{wch:24},{wch:20}];
+  ws["!cols"]=[{wch:22},{wch:14},{wch:15},{wch:15},{wch:15},{wch:15},{wch:16},{wch:18},{wch:18},{wch:24},{wch:20}];
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,"Template_Siswa");
   XLSX.writeFile(wb,"Template_Import_Siswa.xlsx");
@@ -1727,7 +1729,7 @@ function downloadStudentImportTemplate(){
 function openImportStudentsModal(){
   openModal("Import Data Siswa dari Excel",`
     <div class="notice">
-      Semua siswa di Excel akan diinput otomatis beserta <b>nama_kelas</b> dan <b>nama_program</b>-nya (misalnya Madinah ke kelas Madinah, Palestina ke kelas Palestina). Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Profil Siswa</b>.
+      Semua siswa di Excel akan diinput otomatis beserta <b>kelas_sekolah</b> (kelas di sekolah), <b>nama_kelas</b>, dan <b>nama_program</b>-nya. Jika nama kelas atau program di Excel belum ada di daftar lembaga, sistem akan membuatnya otomatis. Kelas &amp; program siswa tetap dapat diubah kapan saja melalui <b>Edit Data Siswa</b> atau <b>Profil Siswa</b>.
       <div style="margin-top:8px"><button type="button" class="btn light small" onclick="downloadStudentImportTemplate()"><i data-lucide="download" class="ico"></i> Unduh Template Excel</button></div>
     </div>
     <div class="field"><label>Pilih File Excel (.xlsx, .xls, .csv) *</label><input id="excel_student_file" type="file" accept=".xlsx,.xls,.csv" required></div>
@@ -1765,7 +1767,9 @@ function openImportStudentsModal(){
       const birthDate=parseExcelDate(r.tanggal_lahir ?? r.birth_date);
       const enrollDate=parseExcelDate(r.tanggal_masuk ?? r.enrollment_date) || new Date().toISOString().slice(0,10);
       const address=String(r.alamat ?? r.address ?? "").trim() || null;
-      const notes=String(r.catatan ?? r.notes ?? "").trim() || null;
+      const schoolClass=String(r.kelas_sekolah ?? r["kelas di sekolah"] ?? r.kelas_di_sekolah ?? r.school_class ?? "").trim();
+      const rawNotes=String(r.catatan ?? r.notes ?? "").trim();
+      const notes=composeNotesWithSchoolClass(schoolClass, rawNotes);
 
       const rowClassName=String(r.nama_kelas ?? r.class_name ?? r.kelas ?? "").trim();
       const rowProgName=String(r.nama_program ?? r.program_name ?? r.program ?? "").trim();
